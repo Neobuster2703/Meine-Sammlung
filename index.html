@@ -478,6 +478,15 @@
       let editingId = null;
       let catMode = "main";
 
+      function escapeAttr(val) {
+        return String(val == null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
       function toast(msg) {
         const el = document.getElementById("toast");
         el.textContent = msg; el.classList.add("show");
@@ -557,7 +566,7 @@
         const mainRow = document.getElementById("mainCatRow");
         mainRow.innerHTML = mains.map(m => {
           const icon = (state.mainIcons && state.mainIcons[m]) || "📁";
-          return `<button type="button" class="chip ${m === state.activeMain ? "active" : ""}" data-main="${m}">${icon} ${m}</button>`;
+          return `<button type="button" class="chip ${m === state.activeMain ? "active" : ""}" data-main="${escapeAttr(m)}">${icon} ${m}</button>`;
         }).join("") + `<button type="button" class="chip dashed" id="addMainBtn">+ Hauptkategorie</button>`;
 
         mainRow.querySelectorAll("[data-main]").forEach(btn => {
@@ -588,7 +597,7 @@
 
         const subRow = document.getElementById("subCatRow");
         subRow.innerHTML = `<span class="row-label">Unter:</span>` + subs.map(s =>
-          `<button type="button" class="chip ${s === state.activeSub ? "active" : ""}" data-sub="${s}">${s}</button>`
+          `<button type="button" class="chip ${s === state.activeSub ? "active" : ""}" data-sub="${escapeAttr(s)}">${s}</button>`
         ).join("");
         subRow.querySelectorAll("[data-sub]").forEach(btn => {
           btn.onclick = () => {
@@ -602,7 +611,7 @@
         if (types.indexOf(state.activeType) === -1) state.activeType = "Alle";
         const typeRow = document.getElementById("typeRow");
         typeRow.innerHTML = `<span class="row-label">Typ:</span>` + types.map(t =>
-          `<button type="button" class="chip ${t === state.activeType ? "active" : ""}" data-type="${t}">${t}</button>`
+          `<button type="button" class="chip ${t === state.activeType ? "active" : ""}" data-type="${escapeAttr(t)}">${t}</button>`
         ).join("") + `<button type="button" class="chip dashed" id="addTypeChip">+ Typ</button>`;
 
         typeRow.querySelectorAll("[data-type]").forEach(btn => {
@@ -681,7 +690,7 @@
           const idealoUrl = it.url || ("https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc);
           const ebayUrl = "https://www.ebay.de/sch/i.html?_nkw=" + enc;
           const cardStyle = getSubStyle(it.sub);
-          return `<article class="item-card" ${cardStyle ? `data-substyle="${cardStyle}"` : ""}>
+          return `<article class="item-card" ${cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""}>
             <div class="thumb">
               ${it.img ? `<img src="${it.img}" alt="${it.name}" loading="lazy" />` : `<span class="thumb-emoji">${defaultThumbEmoji(it)}</span>`}
               <span class="sub-tag">${it.sub}</span>
@@ -844,10 +853,7 @@
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(json).catch(() => {});
         }
-        window.addEventListener("error", function (ev) {
-        try { toast("Fehler: " + (ev.message || "Script")); } catch (e) {}
-      });
-      render();
+
         toast(downloaded ? "Backup heruntergeladen & kopiert" : "Backup in Zwischenablage kopiert");
       };
 
@@ -855,18 +861,23 @@
 
       function applyImportText(text) {
         const trimmed = (text || "").trim();
-        if (!trimmed) return;
+        if (!trimmed) { toast("Kein Import-Text vorhanden"); return false; }
         if (trimmed[0] === "{") {
-          const parsed = JSON.parse(trimmed);
-          if (Array.isArray(parsed.items)) { state = Object.assign(cloneDefault(), parsed); save(); render(); toast("JSON importiert"); }
-          return;
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (!Array.isArray(parsed.items)) { toast("JSON enthält keine items-Liste"); return false; }
+            state = Object.assign(cloneDefault(), parsed);
+            save(); render(); toast("JSON importiert");
+            return true;
+          } catch (err) {
+            toast("Ungültiges JSON");
+            return false;
+          }
         }
-        const lines = trimmed.split(/
-?
-/).filter(Boolean);
+        const lines = trimmed.split(/\r?\n/).filter(Boolean);
         let count = 0;
         for (let i = 0; i < lines.length; i++) {
-          const parts = lines[i].split(/[;	]/).map(s => s.trim());
+          const parts = lines[i].split(/[;\t]/).map(s => s.trim());
           if (i === 0 && (parts[0] || "").toLowerCase().indexOf("haupt") === 0) continue;
           const [main, sub, type, name, status, min, max] = parts;
           if (!name) continue;
@@ -877,16 +888,26 @@
           });
           count++;
         }
+        if (!count) { toast("Keine gültigen CSV-Zeilen gefunden"); return false; }
         save(); render(); toast(count + " Einträge importiert");
+        return true;
       }
 
       document.getElementById("fileInput").onchange = async e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        applyImportText(await file.text()); closeModal("importModal"); e.target.value = "";
+        const ok = applyImportText(await file.text());
+        if (ok) closeModal("importModal");
+        e.target.value = "";
       };
-      document.getElementById("runImportBtn").onclick = () => { applyImportText(document.getElementById("importText").value); closeModal("importModal"); };
+      document.getElementById("runImportBtn").onclick = () => {
+        const ok = applyImportText(document.getElementById("importText").value);
+        if (ok) closeModal("importModal");
+      };
 
+      window.addEventListener("error", function (ev) {
+        try { toast("JS-Fehler: " + (ev.message || "Unbekannt")); } catch (e) {}
+      });
       render();
     })();
   </script>
