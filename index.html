@@ -338,6 +338,9 @@
                         <button type="button" onclick="searchCoverCandidates()" class="tap-active shrink-0 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs font-semibold transition">
                             🔎 Cover suchen
                         </button>
+                        <button type="button" onclick="openGoogleImageSearch()" title="Auf Google Bilder suchen" class="tap-active shrink-0 px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-zinc-200 text-xs font-semibold transition">
+                            ↗
+                        </button>
                     </div>
                     <div id="coverPickerBox" class="hidden mt-2 p-2.5 rounded-xl bg-zinc-950 border border-white/10 space-y-2">
                         <div class="flex items-center justify-between gap-2">
@@ -1555,6 +1558,12 @@
             return { title, mainId, subName, typeName };
         }
 
+        function openGoogleImageSearch() {
+            const { title, subName, typeName } = buildCoverQuery();
+            const q = encodeURIComponent(`${title} ${subName} ${typeName} cover`.trim() || 'cover');
+            window.open(`https://www.google.com/search?tbm=isch&q=${q}`, '_blank', 'noopener,noreferrer');
+        }
+
         async function searchCoverCandidates() {
             const { title, mainId, subName, typeName } = buildCoverQuery();
             const box = document.getElementById('coverPickerBox');
@@ -1577,13 +1586,48 @@
                 candidates.push({ url: safe, label, source });
             };
 
-            const qText = `${title} ${subName}`.trim();
-            const searchTasks = [];
+            const tasks = [];
 
-            // 1) Open Library (books / guides / editions)
-            searchTasks.push((async () => {
+            // 1) Pokémon-Karten: TCGdex (kein API-Key nötig)
+            if (mainId === 'pokemon' || /karten|pokemon|pok\.|holo|lv\.x/i.test(`${title} ${subName}`)) {
+                tasks.push((async () => {
+                    try {
+                        const cleanName = title.replace(/\(.*?\)/g, '').replace(/^pok\.?\s*/i, 'Pokémon ').trim();
+                        const res = await fetch(`https://api.tcgdex.net/v2/de/cards?name=${encodeURIComponent(cleanName)}`);
+                        const data = res.ok ? await res.json() : [];
+                        const list = Array.isArray(data) && data.length ? data : await (async () => {
+                            const r2 = await fetch(`https://api.tcgdex.net/v2/en/cards?name=${encodeURIComponent(cleanName)}`);
+                            return r2.ok ? await r2.json() : [];
+                        })();
+                        (list || []).slice(0, 6).forEach(card => {
+                            if (card?.image) {
+                                addCandidate(`${card.image}/high.webp`, card.name || title, 'TCGdex');
+                            }
+                        });
+                    } catch (_) {}
+                })());
+            }
+
+            // 2) Kosmetik / Pflege: Open Beauty Facts
+            if (mainId === 'kosmetik' || /beauty|parfum|pflege|aloe|creme/i.test(`${title} ${subName}`)) {
+                tasks.push((async () => {
+                    try {
+                        const res = await fetch(`https://world.openbeautyfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(title)}&search_simple=1&action=process&json=1&page_size=5`);
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        (data.products || []).forEach(p => {
+                            if (p.image_front_small_url || p.image_url) {
+                                addCandidate(p.image_front_small_url || p.image_url, p.product_name || title, 'BeautyFacts');
+                            }
+                        });
+                    } catch (_) {}
+                })());
+            }
+
+            // 3) Open Library (für Bücher/Guides)
+            tasks.push((async () => {
                 try {
-                    const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(qText)}&limit=4`);
+                    const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(title)}&limit=3`);
                     if (!res.ok) return;
                     const data = await res.json();
                     (data.docs || []).forEach(doc => {
@@ -1594,44 +1638,25 @@
                 } catch (_) {}
             })());
 
-            // 2) Wikimedia Commons API (games, consoles, cards, products)
-            searchTasks.push((async () => {
+            // 4) Wikipedia als ruhiger Fallback (ohne erzwungenes "cover OR box OR card")
+            tasks.push((async () => {
                 try {
+                    const q = mainId === 'pokemon' ? `${title} Pokemon` : `${title} ${subName}`.trim();
                     const params = new URLSearchParams({
                         action: 'query',
                         format: 'json',
                         origin: '*',
                         generator: 'search',
-                        gsrnamespace: '6',
-                        gsrsearch: `${qText} cover OR box OR card`,
-                        gsrlimit: '6',
-                        prop: 'imageinfo',
-                        iiprop: 'url|mime',
-                        iiurlwidth: '320'
+                        gsrsearch: q,
+                        gsrlimit: '4',
+                        prop: 'pageimages',
+                        piprop: 'thumbnail',
+                        pithumbsize: '360'
                     });
-                    const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`);
+                    const res = await fetch(`https://en.wikipedia.org/w/api.php?${params.toString()}`);
                     if (!res.ok) return;
                     const data = await res.json();
-                    const pages = Object.values(data?.query?.pages || {});
-                    pages.forEach(p => {
-                        const info = p?.imageinfo?.[0];
-                        const mime = info?.mime || '';
-                        if (mime.startsWith('image/') && !mime.includes('svg')) {
-                            addCandidate(info.thumburl || info.url, p.title?.replace(/^File:/i, '') || title, 'Commons');
-                        }
-                    });
-                } catch (_) {}
-            })());
-
-            // 3) Wikipedia page lead thumbnail (good for games/franchises/consoles)
-            searchTasks.push((async () => {
-                try {
-                    const q = encodeURIComponent(mainId === 'pokemon' ? `${title} Pokemon` : `${title} ${subName}`);
-                    const res = await fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${q}&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=320`);
-                    if (!res.ok) return;
-                    const data = await res.json();
-                    const pages = Object.values(data?.query?.pages || {});
-                    pages.forEach(p => {
+                    Object.values(data?.query?.pages || {}).forEach(p => {
                         if (p?.thumbnail?.source) {
                             addCandidate(p.thumbnail.source, p.title || title, 'Wikipedia');
                         }
@@ -1639,11 +1664,11 @@
                 } catch (_) {}
             })());
 
-            await Promise.allSettled(searchTasks);
+            await Promise.allSettled(tasks);
 
             if (!candidates.length) {
-                const webQuery = encodeURIComponent(`${title} ${subName} ${typeName} cover`.trim());
-                status.innerHTML = `Keine direkten Treffer (CORS/API). <a href="https://www.google.com/search?tbm=isch&q=${webQuery}" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline">Bildersuche öffnen ↗</a>`;
+                const webQuery = encodeURIComponent(`${title} ${subName} ${typeName}`.trim());
+                status.innerHTML = `Keine direkten Treffer. <a href="https://www.google.com/search?tbm=isch&q=${webQuery}" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline">Bildersuche öffnen ↗</a>`;
                 return;
             }
 
@@ -1651,7 +1676,7 @@
             status.textContent = `${top.length} Vorschläge – antippen zum Übernehmen:`;
             grid.innerHTML = top.map((c, idx) => `
                 <button type="button" onclick="applyCoverCandidate(${idx})" class="group relative aspect-[4/3] rounded-lg overflow-hidden border border-white/15 hover:border-sky-400 bg-zinc-900 text-left transition">
-                    <img src="${escapeHtml(c.url)}" alt="${escapeHtml(c.label)}" loading="lazy" onerror="this.closest('button').classList.add('opacity-30')" class="w-full h-full object-cover">
+                    <img src="${escapeHtml(c.url)}" alt="${escapeHtml(c.label)}" loading="lazy" onerror="this.closest('button').classList.add('hidden')" class="w-full h-full object-cover">
                     <span class="absolute bottom-0 inset-x-0 bg-black/75 text-[9px] text-zinc-200 px-1.5 py-0.5 truncate">${escapeHtml(c.source)}</span>
                 </button>
             `).join('');
