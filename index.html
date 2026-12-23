@@ -1,0 +1,2025 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sammlungs-Vault 2.3</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        :root { color-scheme: dark; }
+        html, body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .vault-header {
+            background: rgba(12, 12, 15, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .shelf-card {
+            background: rgba(24, 24, 30, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .shelf-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.45);
+        }
+        .retro-card {
+            background: linear-gradient(180deg, #1d1729 0%, #14101d 100%);
+            border: 2px solid #433461;
+            box-shadow: 3px 3px 0px #090610;
+        }
+        .retro-xp-bar {
+            background: #100b18;
+            border: 1px solid #4e3d70;
+        }
+        .vault-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(160deg, #111c33 0%, #0a1120 100%);
+            border: 1px solid rgba(234, 179, 8, 0.45);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(253, 224, 71, 0.22);
+        }
+        .vault-card::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -85%;
+            width: 55%;
+            height: 200%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(253, 224, 71, 0.18) 35%,
+                rgba(125, 211, 252, 0.22) 55%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: rotate(24deg);
+            pointer-events: none;
+            transition: left 0.6s ease;
+        }
+        .vault-card:hover::after, .vault-card:active::after { left: 145%; }
+        .minimal-row {
+            background: rgba(22, 22, 27, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .kanban-col {
+            background: rgba(18, 18, 22, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .tap-active:active { transform: scale(0.97); }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen pb-24 selection:bg-amber-400/30 selection:text-amber-200">
+
+    <!-- Error Banner -->
+    <div id="errorBanner" class="hidden bg-rose-950/95 border-b border-rose-500/40 text-rose-100 px-4 py-2.5 text-xs flex items-center justify-between gap-3">
+        <span id="errorBannerMsg">Ein Fehler ist aufgetreten.</span>
+        <button onclick="document.getElementById('errorBanner').classList.add('hidden')" class="px-2 py-0.5 rounded bg-rose-800/80 text-white font-semibold shrink-0">OK</button>
+    </div>
+
+    <!-- Sticky Header -->
+    <header class="sticky top-0 z-30 vault-header border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-3 sm:px-5 pt-3 pb-2.5 space-y-2.5">
+            <!-- Top Row -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/20 text-zinc-950 font-black text-xs shrink-0">
+                        SV2.3
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">Sammlungs-Vault 2.3</h1>
+                        <p class="text-[10px] text-zinc-400 leading-tight hidden sm:block">3-Ebenen-Sammlung · Unterkategorie-Typen · Backup</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <button onclick="openBackupModal()" title="Backup & Export" class="tap-active flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-800/95 hover:bg-zinc-700 border border-white/10 text-[11px] font-semibold text-zinc-200 transition">
+                        <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-8m0 8l-3-3m3 3l3-3M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+                        </svg>
+                        <span>Backup</span>
+                    </button>
+                    <button onclick="triggerCsvPicker()" title="CSV Import" class="tap-active flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-800/95 hover:bg-zinc-700 border border-white/10 text-[11px] font-semibold text-zinc-200 transition">
+                        <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                        </svg>
+                        <span>CSV Import</span>
+                    </button>
+                    <input id="headerCsvInput" type="file" accept=".csv,text/csv,text/plain" class="hidden" onchange="handleCsvFileSelected(event)">
+                    <button onclick="openItemModal()" class="tap-active flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-[11px] font-bold shadow transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        <span>Neu</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tier 1: Main Categories -->
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                <div id="mainCatChips" class="flex items-center gap-1.5 shrink-0"></div>
+                <button onclick="openMainCatModal()" class="tap-active shrink-0 px-2.5 py-1.5 rounded-xl bg-zinc-800/80 hover:bg-zinc-700 border border-dashed border-white/20 text-[11px] font-semibold text-zinc-300 transition">
+                    + Hauptkategorie
+                </button>
+                <button onclick="openMainCatModal(activeMainCatId)" title="Aktive Hauptkategorie bearbeiten" class="tap-active shrink-0 px-2 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-[11px] text-zinc-400 hover:text-white transition">
+                    ✎
+                </button>
+            </div>
+
+            <!-- Search + Status Tabs -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <div class="relative sm:col-span-5">
+                    <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+                    </svg>
+                    <input type="text" id="searchInput" oninput="renderAll()" placeholder="Suche in aktiver Hauptkategorie..." class="w-full bg-zinc-900/95 border border-white/10 rounded-xl pl-9 pr-8 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-white/25">
+                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1">✕</button>
+                </div>
+                <div class="sm:col-span-7 grid grid-cols-4 gap-1 bg-zinc-900/95 p-1 rounded-xl border border-white/5">
+                    <button onclick="setStatusFilter('ALL')" data-status="ALL" class="status-tab py-1 px-1 rounded-lg text-[11px] font-semibold transition truncate">Alle</button>
+                    <button onclick="setStatusFilter('❌ Fehlt')" data-status="❌ Fehlt" class="status-tab py-1 px-1 rounded-lg text-[11px] font-semibold transition truncate">❌ Fehlt</button>
+                    <button onclick="setStatusFilter('🚚 Bestellt')" data-status="🚚 Bestellt" class="status-tab py-1 px-1 rounded-lg text-[11px] font-semibold transition truncate">🚚 Bestellt</button>
+                    <button onclick="setStatusFilter('✅ Habe ich')" data-status="✅ Habe ich" class="status-tab py-1 px-1 rounded-lg text-[11px] font-semibold transition truncate">✅ Hab ich</button>
+                </div>
+            </div>
+
+            <!-- Tier 2 (Subcategories) & Tier 3 (Subcategory-Scoped Types) -->
+            <div class="flex flex-col gap-1.5 pt-0.5">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <span class="text-[10px] uppercase tracking-wider text-zinc-500 font-bold shrink-0 mr-0.5">Unter:</span>
+                    <div id="subCatChips" class="flex items-center gap-1 shrink-0"></div>
+                    <button onclick="openSubCatModal()" class="tap-active shrink-0 px-2 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-dashed border-white/15 text-[10px] font-semibold text-zinc-300">+ Unterkategorie</button>
+                    <button onclick="openSubCatModal(activeSubCat)" title="Unterkategorie bearbeiten" id="editSubCatBtn" class="hidden tap-active shrink-0 px-1.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-[10px] text-zinc-400 hover:text-white">✎</button>
+                </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <span class="text-[10px] uppercase tracking-wider text-zinc-500 font-bold shrink-0 mr-0.5">Typ:</span>
+                    <div id="typeChips" class="flex items-center gap-1 shrink-0"></div>
+                    <button id="addTypeBtn" onclick="openTypeModal(false)" class="tap-active shrink-0 px-2 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-dashed border-sky-400/50 text-[10px] font-semibold text-sky-200">+ Typ</button>
+                    <button id="editTypeBtn" onclick="openTypeModal(false, activeType)" title="Aktiven Typ bearbeiten" class="hidden tap-active shrink-0 px-1.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-[10px] text-zinc-400 hover:text-white">✎</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-3 sm:px-5 pt-3 space-y-4">
+
+        <!-- Compact Per-Main-Category Budget Bar -->
+        <section class="bg-zinc-900/80 border border-white/10 rounded-xl px-3 py-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
+                <div class="flex items-center gap-2 tabular-nums flex-wrap">
+                    <span id="catTitleBadge" class="font-bold text-white">🎮 Konsolen</span>
+                    <span class="text-zinc-600">|</span>
+                    <span class="text-emerald-400">✅ <strong id="catStatHave" class="text-white">0</strong></span>
+                    <span class="text-amber-400">🚚 <strong id="catStatOrdered" class="text-white">0</strong></span>
+                    <span class="text-rose-400">❌ <strong id="catStatMissing" class="text-white">0</strong></span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-zinc-400">Offen:</span>
+                    <strong id="catBudget" class="text-zinc-100 font-bold tabular-nums">0 €</strong>
+                    <span id="catPct" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] text-zinc-300 font-semibold tabular-nums">0%</span>
+                    <button onclick="openThemeModal()" title="Optik dieser Hauptkategorie ändern" class="tap-active flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-[10px] font-semibold text-zinc-200 transition">
+                        <span>🎨</span>
+                        <span id="activeThemeLabel" class="hidden sm:inline">Digitales Regal</span>
+                    </button>
+                </div>
+            </div>
+            <div class="w-full h-[3px] bg-zinc-800 rounded-full overflow-hidden flex mt-2">
+                <div id="catBarHave" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
+                <div id="catBarOrdered" class="h-full bg-amber-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <div class="flex items-center justify-between mt-1.5 text-[10px] text-zinc-500">
+                <span id="lastBackupCompact">Letztes Backup: noch keins</span>
+                <button onclick="openBackupModal()" class="text-zinc-400 hover:text-emerald-300 transition">Backup & Export →</button>
+            </div>
+        </section>
+
+        <!-- Dynamic Items Container -->
+        <div id="itemsContainer" class="space-y-4"></div>
+
+        <!-- Empty State -->
+        <div id="emptyState" class="hidden text-center py-14 px-5 bg-zinc-900/70 border border-white/10 rounded-3xl">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-zinc-800 border border-white/10 flex items-center justify-center text-2xl">🔍</div>
+            <h3 class="text-base font-bold text-white mb-1">Keine Einträge in diesem Filter</h3>
+            <p class="text-xs text-zinc-400 mb-4">Lege einen neuen Eintrag an, importiere eine CSV oder wechsle den Filter.</p>
+            <div class="flex items-center justify-center gap-2">
+                <button onclick="openItemModal()" class="tap-active px-4 py-2 rounded-xl bg-white text-zinc-950 text-xs font-bold">+ Neuen Eintrag</button>
+                <button onclick="triggerCsvPicker()" class="tap-active px-4 py-2 rounded-xl bg-zinc-800 text-zinc-200 border border-white/10 text-xs font-semibold">CSV Import</button>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2 text-[11px] text-zinc-500">
+            <button onclick="openBackupModal()" class="hover:text-zinc-300 underline underline-offset-2 transition">Backup & CSV-Export</button>
+            <span>·</span>
+            <button onclick="resetDemoData()" class="hover:text-zinc-300 underline underline-offset-2 transition">Beispieldaten zurücksetzen</button>
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 max-w-[92vw]">
+        <div class="bg-zinc-800/95 backdrop-blur border border-white/15 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 truncate">
+            <span id="toastIcon">✅</span>
+            <span id="toastMsg" class="truncate">Gespeichert</span>
+        </div>
+    </div>
+
+    <!-- Modal: Add / Edit Item -->
+    <div id="itemModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full sm:max-w-lg bg-zinc-900 border border-white/10 rounded-t-3xl sm:rounded-3xl max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div class="sticky top-0 vault-header px-5 py-4 border-b border-white/10 flex items-center justify-between rounded-t-3xl z-10">
+                <h2 class="text-base font-bold text-white" id="itemModalTitle">Neuer Eintrag</h2>
+                <button onclick="closeModal('itemModal')" class="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+            <form id="itemForm" onsubmit="saveItem(event)" class="p-5 space-y-3.5">
+                <input type="hidden" id="editItemId">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Titel *</label>
+                    <input type="text" id="inputTitle" required placeholder="z. B. Silent Hill 2, Gengar LV.X..." class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-white/30">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Hauptkategorie</label>
+                        <select id="inputMainCat" onchange="syncItemSubCatOptions()" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-2.5 py-2.5 text-xs text-white"></select>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-semibold text-zinc-400">Unterkategorie</label>
+                            <button type="button" onclick="openSubCatModal(null, true)" class="text-[10px] text-emerald-400 hover:underline">+ Neu</button>
+                        </div>
+                        <select id="inputSubCat" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-2.5 py-2.5 text-xs text-white"></select>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-semibold text-zinc-400">Typ</label>
+                            <button type="button" onclick="openTypeModal(true)" class="text-[10px] text-sky-400 font-bold hover:underline">+ Neu</button>
+                        </div>
+                        <select id="inputType" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-2.5 py-2.5 text-xs text-white"></select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Status</label>
+                        <select id="inputStatus" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-2.5 py-2.5 text-xs text-white">
+                            <option value="❌ Fehlt">❌ Fehlt</option>
+                            <option value="🚚 Bestellt">🚚 Bestellt</option>
+                            <option value="✅ Habe ich">✅ Habe ich</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Preis Min (€)</label>
+                        <input type="number" step="0.01" min="0" id="inputPriceMin" placeholder="z. B. 25" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Preis Max (€)</label>
+                        <input type="number" step="0.01" min="0" id="inputPriceMax" placeholder="z. B. 45" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Bezahlt (€)</label>
+                        <input type="number" step="0.01" min="0" id="inputPaidPrice" placeholder="Deal-Log" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-400 mb-1">Zustand</label>
+                        <select id="inputCondition" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-2.5 py-2 text-xs text-white">
+                            <option value="">—</option>
+                            <option value="CIB">CIB</option>
+                            <option value="OVP">OVP</option>
+                            <option value="Modul">Modul</option>
+                            <option value="Mint">Mint</option>
+                            <option value="Near Mint">Near Mint</option>
+                            <option value="Neu">Neu</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Link (optional)</label>
+                    <input type="url" id="inputLink" placeholder="https://..." class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Notizen / Einkauf</label>
+                    <textarea id="inputNotes" rows="2" placeholder="z. B. Flohmarkt, inkl. Controller..." class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white resize-none"></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Foto / Cover</label>
+                    <div class="flex items-center gap-2 mb-2">
+                        <label class="tap-active flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-medium text-zinc-200 cursor-pointer">
+                            <span>📷 Foto wählen</span>
+                            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                        </label>
+                        <button type="button" onclick="clearImagePreview()" class="px-3 py-2 rounded-xl bg-zinc-800 text-zinc-400 hover:text-rose-400 text-xs border border-white/10">Entfernen</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="url" id="inputImageUrl" placeholder="Oder Bild-URL (https://...)" oninput="previewImageUrl(this.value)" class="flex-1 bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white">
+                        <button type="button" onclick="searchCoverCandidates()" class="tap-active shrink-0 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs font-semibold transition">
+                            🔎 Cover suchen
+                        </button>
+                    </div>
+                    <div id="coverPickerBox" class="hidden mt-2 p-2.5 rounded-xl bg-zinc-950 border border-white/10 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="coverPickerStatus" class="text-[11px] text-zinc-400">Suche läuft...</span>
+                            <button type="button" onclick="closeCoverPicker()" class="text-[11px] text-zinc-400 hover:text-white">Schließen</button>
+                        </div>
+                        <div id="coverPickerGrid" class="grid grid-cols-3 gap-2"></div>
+                    </div>
+                    <div id="imagePreviewBox" class="hidden mt-2 w-full h-32 rounded-xl overflow-hidden border border-white/10 bg-zinc-950">
+                        <img id="imagePreview" src="" alt="Vorschau" class="w-full h-full object-cover">
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" id="deleteItemBtn" onclick="deleteCurrentItem()" class="hidden px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-semibold">Löschen</button>
+                    <button type="submit" class="tap-active flex-1 py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-zinc-950 text-sm font-bold">Speichern</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Theme Picker -->
+    <div id="themeModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full sm:max-w-md bg-zinc-900 border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 class="text-base font-bold text-white">🎨 Optik wählen</h2>
+                    <p class="text-[11px] text-zinc-400" id="themeModalSubtitle">Für aktive Hauptkategorie</p>
+                </div>
+                <button onclick="closeModal('themeModal')" class="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+            <div id="themeOptionsList" class="space-y-2 max-h-[65vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- Modal: Main Category -->
+    <div id="mainCatModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full sm:max-w-md bg-zinc-900 border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base font-bold text-white" id="mainCatModalTitle">Neue Hauptkategorie</h2>
+                <button onclick="closeModal('mainCatModal')" class="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+            <form onsubmit="saveMainCat(event)" class="space-y-3">
+                <input type="hidden" id="editMainCatId">
+                <div class="grid grid-cols-4 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Emoji</label>
+                        <input type="text" id="mainCatIcon" value="📦" maxlength="4" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-2 py-2 text-center text-base text-white">
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Name *</label>
+                        <input type="text" id="mainCatName" required placeholder="z. B. Brettspiele" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Design-Optik</label>
+                    <select id="mainCatTheme" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"></select>
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" id="deleteMainCatBtn" onclick="deleteMainCat()" class="hidden px-3 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-semibold">Löschen</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-white text-zinc-950 text-xs font-bold">Speichern</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Subcategory -->
+    <div id="subCatModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full sm:max-w-md bg-zinc-900 border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-base font-bold text-white" id="subCatModalTitle">Neue Unterkategorie</h2>
+                <button onclick="closeModal('subCatModal')" class="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+            <form onsubmit="saveSubCat(event)" class="space-y-3">
+                <input type="hidden" id="editSubCatOriginalName">
+                <div>
+                    <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Hauptkategorie</label>
+                    <select id="subCatMainCat" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"></select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Name *</label>
+                    <input type="text" id="subCatName" required placeholder="z. B. PS5, Switch, Booster" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Standard-Typ</label>
+                    <select id="subCatDefaultType" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-xs text-white"></select>
+                </div>
+                <div class="flex items-center gap-2 pt-2">
+                    <button type="button" id="deleteSubCatBtn" onclick="deleteSubCat()" class="hidden px-3 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-semibold">Löschen</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-white text-zinc-950 text-xs font-bold">Speichern</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Subcategory-Scoped Type -->
+    <div id="typeModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full sm:max-w-md bg-zinc-900 border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 class="text-base font-bold text-white" id="typeModalTitle">Neuer Typ</h2>
+                    <p class="text-[11px] text-sky-300 font-medium" id="typeModalSubtitle">Für Unterkategorie</p>
+                </div>
+                <button onclick="closeModal('typeModal')" class="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+            <form onsubmit="saveCustomType(event)" class="space-y-3">
+                <input type="hidden" id="editTypeId">
+                <input type="hidden" id="typeTargetSubcatId">
+                <div class="grid grid-cols-4 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Emoji</label>
+                        <input type="text" id="typeIcon" value="🏷️" maxlength="4" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-2 py-2 text-center text-base text-white">
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-[11px] font-semibold text-zinc-400 mb-1">Typ-Name *</label>
+                        <input type="text" id="typeName" required placeholder="z. B. Steelbook, Booster, Figur" class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                    </div>
+                </div>
+                <div>
+                    <span class="block text-[10px] text-zinc-500 mb-1.5">Schnell-Emojis:</span>
+                    <div id="typeEmojiChips" class="flex flex-wrap gap-1.5">
+                        <button type="button" onclick="setTypeEmoji('🎮')" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs">🎮</button>
+                        <button type="button" onclick="setTypeEmoji('🕹️')" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs">🕹️</button>
+                        <button type="button" onclick="setTypeEmoji('💎')" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs">💎</button>
+                        <button type="button" onclick="setTypeEmoji('✨')" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs">✨</button>
+                        <button type="button" onclick="setTypeEmoji('🃏')" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs">🃏</button>
+                        <button type="button" onclick="setTypeEmoji('⚡')" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs">⚡</button>
+                        <button type="button" onclick="setTypeEmoji('📦')" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs">📦</button>
+                        <button type="button" onclick="setTypeEmoji('🎧')" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs">🎧</button>
+                        <button type="button" onclick="setTypeEmoji('🏷️')" class="px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs">🏷️</button>
+                    </div>
+                </div>
+                <p id="typeModalError" class="hidden text-xs text-rose-400 font-medium"></p>
+                <div class="flex items-center gap-2 pt-1">
+                    <button type="button" id="deleteTypeBtn" onclick="deleteCustomType()" class="hidden px-3 py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 text-xs font-semibold">Löschen</button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-zinc-950 text-xs font-extrabold">Typ speichern</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: CSV Import Mode Choice -->
+    <div id="csvModeModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full sm:max-w-md bg-zinc-900 border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-base font-bold text-white">📥 CSV Import</h2>
+                <button onclick="cancelCsvImport()" class="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+            <p id="csvPreviewInfo" class="text-xs text-zinc-300 bg-zinc-950 border border-white/10 rounded-xl p-3">0 Einträge erkannt.</p>
+            <div class="grid grid-cols-1 gap-2">
+                <button onclick="confirmCsvImport('merge')" class="tap-active w-full p-3.5 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-left">
+                    <p class="text-sm font-bold text-sky-200">Mit aktueller Sammlung zusammenführen</p>
+                    <p class="text-[11px] text-zinc-400">Behält bestehende Einträge & Fotos, ergänzt neue oder aktualisiert Treffer.</p>
+                </button>
+                <button onclick="confirmCsvImport('replace')" class="tap-active w-full p-3.5 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-left">
+                    <p class="text-sm font-bold text-rose-200">Aktuelle Sammlung ersetzen</p>
+                    <p class="text-[11px] text-zinc-400">Überschreibt alle lokalen Einträge mit der CSV-Datei.</p>
+                </button>
+            </div>
+            <button onclick="cancelCsvImport()" class="w-full py-2.5 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-semibold">Abbrechen</button>
+        </div>
+    </div>
+
+    <!-- Modal: Backup & Export -->
+    <div id="backupModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+        <div class="w-full sm:max-w-md bg-zinc-900 border border-white/10 rounded-t-3xl sm:rounded-3xl p-5 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h2 class="text-base font-bold text-white">🛡️ Backup & Export</h2>
+                    <p class="text-[11px] text-zinc-400" id="lastBackupModalLabel">Letztes Backup: noch keins</p>
+                </div>
+                <button onclick="closeModal('backupModal')" class="p-1.5 rounded-full bg-zinc-800 text-zinc-400 hover:text-white">✕</button>
+            </div>
+            <div class="space-y-2.5">
+                <button onclick="exportJsonBackup()" class="tap-active w-full text-left p-3.5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/30 transition flex items-center justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-bold text-emerald-300">Backup (JSON)</p>
+                        <p class="text-[11px] text-zinc-400">Kompletter Stand inkl. Kategorien, Typen & Designs</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-emerald-500 text-zinc-950 text-[11px] font-bold shrink-0">Download</span>
+                </button>
+                <label class="tap-active w-full text-left p-3.5 rounded-2xl bg-zinc-950/80 hover:bg-zinc-800/80 border border-white/10 transition flex items-center justify-between gap-3 cursor-pointer">
+                    <div>
+                        <p class="text-sm font-bold text-white">Restore / Import JSON</p>
+                        <p class="text-[11px] text-zinc-400">Gesichertes JSON-Backup wiederherstellen</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-white/10 text-zinc-200 text-[11px] font-semibold shrink-0">Datei</span>
+                    <input type="file" accept=".json,application/json" class="hidden" onchange="stageJsonRestore(event)">
+                </label>
+                <div id="jsonRestoreConfirmBox" class="hidden p-3.5 rounded-2xl bg-amber-500/10 border border-amber-400/40 space-y-2.5">
+                    <p class="text-xs font-semibold text-amber-200" id="jsonRestoreSummary">Backup prüfen...</p>
+                    <p class="text-[11px] text-zinc-400">Aktuelle lokale Daten werden durch dieses Backup ersetzt.</p>
+                    <div class="flex items-center gap-2">
+                        <button onclick="cancelJsonRestore()" class="flex-1 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-semibold">Abbrechen</button>
+                        <button onclick="applyStagedJsonRestore()" class="flex-1 py-2 rounded-xl bg-amber-400 text-zinc-950 text-xs font-bold">Wiederherstellen</button>
+                    </div>
+                </div>
+                <div class="pt-1 border-t border-white/10 grid grid-cols-2 gap-2">
+                    <button onclick="exportCsv('filtered')" class="tap-active p-3 rounded-2xl bg-sky-500/10 hover:bg-sky-500/15 border border-sky-500/30 text-left transition">
+                        <p class="text-xs font-bold text-sky-300">Export CSV (Filter)</p>
+                        <p class="text-[10px] text-zinc-400 mt-0.5" id="exportFilteredCount">Aktuelle Ansicht</p>
+                    </button>
+                    <button onclick="exportCsv('all')" class="tap-active p-3 rounded-2xl bg-zinc-950/80 hover:bg-zinc-800/80 border border-white/10 text-left transition">
+                        <p class="text-xs font-bold text-white">Export CSV (Alle)</p>
+                        <p class="text-[10px] text-zinc-400 mt-0.5" id="exportAllCount">Komplette Liste</p>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_ITEMS_KEY = 'sv2_items_v1';
+        const STORAGE_CATS_KEY = 'sv2_maincats_v1';
+        const STORAGE_SUBCATS_KEY = 'sv2_subcats_v1';
+        const STORAGE_TYPES_BY_SUBCAT_KEY = 'sv2_types_by_subcat_v1';
+        const STORAGE_META_KEY = 'sv2_backup_meta_v1';
+
+        const memoryStorage = new Map();
+
+        function safeStorageGet(key) {
+            try {
+                return window.localStorage.getItem(key);
+            } catch (e) {
+                return memoryStorage.has(key) ? memoryStorage.get(key) : null;
+            }
+        }
+
+        function safeStorageSet(key, val) {
+            memoryStorage.set(key, val);
+            try {
+                window.localStorage.setItem(key, val);
+                return true;
+            } catch (e) {
+                showErrorBanner('Lokaler Speicher eingeschränkt – Änderungen laufen im Arbeitsspeicher. Bitte regelmäßig ein JSON-Backup exportieren.');
+                return false;
+            }
+        }
+
+        function safeParse(raw, fallback) {
+            if (!raw) return structuredCloneFallback(fallback);
+            try {
+                const parsed = JSON.parse(raw);
+                return parsed ?? structuredCloneFallback(fallback);
+            } catch (e) {
+                return structuredCloneFallback(fallback);
+            }
+        }
+
+        function structuredCloneFallback(val) {
+            return JSON.parse(JSON.stringify(val));
+        }
+
+        function showErrorBanner(msg) {
+            const banner = document.getElementById('errorBanner');
+            document.getElementById('errorBannerMsg').textContent = msg;
+            banner.classList.remove('hidden');
+        }
+
+        const THEMES = [
+            { id: 'shelf', label: 'Digitales Regal', desc: 'Cover-Galerie im Konsolen-Stil' },
+            { id: 'retro', label: 'Retro-Arcade', desc: 'RPG-Rahmen & XP-Fortschrittsbalken' },
+            { id: 'pokemon', label: 'Pokémon Holo-Vault', desc: 'Goldrahmen & Holo-Schimmer' },
+            { id: 'minimal', label: 'Clean & Minimal', desc: 'Aufgeräumte Zeilenansicht' },
+            { id: 'table', label: 'Kompakte Tabelle', desc: 'Dichte Übersicht mit Preisen' },
+            { id: 'checklist', label: 'Classic Checklist', desc: 'Schnelle Abhakt-Liste' },
+            { id: 'kanban', label: 'Kanban-Spalten', desc: 'Fehlt · Bestellt · Habe ich' }
+        ];
+
+        const DEFAULT_MAIN_CATS = [
+            { id: 'konsolen', name: 'Konsolen', icon: '🎮', theme: 'shelf' },
+            { id: 'pokemon', name: 'Pokémon Karten', icon: '✨', theme: 'pokemon' },
+            { id: 'zubehoer', name: 'Zubehör', icon: '🗿', theme: 'minimal' },
+            { id: 'kosmetik', name: 'Kosmetik', icon: '🧴', theme: 'minimal' }
+        ];
+
+        const DEFAULT_SUBCATS = [
+            { id: 'sub-ps5', name: 'PS5', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-ps4', name: 'PS4', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-ps3', name: 'PS3', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-ps2', name: 'PS2', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-ps1', name: 'PS1', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-xbox', name: 'Xbox', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-xbox360', name: 'Xbox360', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-xboxone', name: 'Xbox One', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-gamecube', name: 'Game Cube', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-n64', name: 'N64', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-snes', name: 'Snes', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-gameboy', name: 'Game Boy', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-ds', name: 'DS', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-wii', name: 'Wii', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-switch', name: 'Switch', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-switch2', name: 'Switch 2', mainCategory: 'konsolen', defaultType: 'Spiel' },
+            { id: 'sub-hgss', name: 'Heartgold/Soulsilver Set Karten', mainCategory: 'pokemon', defaultType: 'Holo' },
+            { id: 'sub-dpp', name: 'Diamant/Perl und Platin Set Karten', mainCategory: 'pokemon', defaultType: 'LV.X' },
+            { id: 'sub-nicecards', name: 'Schöne Karten', mainCategory: 'pokemon', defaultType: 'Promo' },
+            { id: 'sub-amiibo', name: 'Amiibo', mainCategory: 'zubehoer', defaultType: 'Figur' },
+            { id: 'sub-bands', name: 'Power-Up Bänder', mainCategory: 'zubehoer', defaultType: 'Band' },
+            { id: 'sub-beauty', name: 'Beauty', mainCategory: 'kosmetik', defaultType: 'Pflege' },
+            { id: 'sub-parfum', name: 'Parfum', mainCategory: 'kosmetik', defaultType: 'Duft' }
+        ];
+
+        const DEFAULT_ITEMS = [
+            { id: 'd-1', title: 'Silent Hill 2', mainCategory: 'konsolen', subCategory: 'PS5', subCategoryId: 'sub-ps5', type: 'Spiel', status: '✅ Habe ich', priceMin: null, priceMax: null, paidPrice: null, condition: 'CIB', link: '', notes: 'Remake', image: '' },
+            { id: 'd-2', title: 'Forza Horizon 6', mainCategory: 'konsolen', subCategory: 'PS5', subCategoryId: 'sub-ps5', type: 'Spiel', status: '🚚 Bestellt', priceMin: null, priceMax: null, paidPrice: null, condition: 'OVP', link: '', notes: 'Vorbestellt', image: '' },
+            { id: 'd-3', title: 'Dragon Quest 1&2', mainCategory: 'konsolen', subCategory: 'PS5', subCategoryId: 'sub-ps5', type: 'Spiel', status: '❌ Fehlt', priceMin: 35, priceMax: 55, paidPrice: null, condition: '', link: '', notes: '', image: '' },
+            { id: 'd-4', title: 'Pokémon XD', mainCategory: 'konsolen', subCategory: 'Game Cube', subCategoryId: 'sub-gamecube', type: 'Spiel', status: '✅ Habe ich', priceMin: null, priceMax: null, paidPrice: null, condition: 'CIB', link: '', notes: '', image: '' },
+            { id: 'd-5', title: 'Pok. Smaragd', mainCategory: 'konsolen', subCategory: 'Game Boy', subCategoryId: 'sub-gameboy', type: 'Spiel', status: '❌ Fehlt', priceMin: 110, priceMax: 180, paidPrice: null, condition: 'Modul', link: '', notes: '', image: '' },
+            { id: 'd-6', title: 'Garados (HS 123)', mainCategory: 'pokemon', subCategory: 'Heartgold/Soulsilver Set Karten', subCategoryId: 'sub-hgss', type: 'Holo', status: '❌ Fehlt', priceMin: 50, priceMax: 379, paidPrice: null, condition: 'Near Mint', link: '', notes: '', image: '' },
+            { id: 'd-7', title: 'Tulin (Zelda TotK)', mainCategory: 'zubehoer', subCategory: 'Amiibo', subCategoryId: 'sub-amiibo', type: 'Figur', status: '✅ Habe ich', priceMin: null, priceMax: null, paidPrice: null, condition: 'OVP', link: '', notes: '', image: '' },
+            { id: 'd-8', title: 'Spanische Aloe Vera', mainCategory: 'kosmetik', subCategory: 'Beauty', subCategoryId: 'sub-beauty', type: 'Pflege', status: '❌ Fehlt', priceMin: null, priceMax: null, paidPrice: null, condition: '', link: 'https://amzn.eu/d/aLH6j0v', notes: '', image: '' }
+        ];
+
+        let mainCats = [];
+        let subCats = [];
+        let typesBySubcat = {};
+        let items = [];
+
+        let activeMainCatId = 'konsolen';
+        let activeSubCat = 'ALL';
+        let activeType = 'ALL';
+        let activeStatus = 'ALL';
+
+        let pendingImageBase64 = '';
+        let returnToItemModalAfterSubCat = false;
+        let returnToItemModalAfterType = false;
+        let lastBackupTimestamp = null;
+        let pendingRestorePayload = null;
+        let pendingCsvRows = [];
+
+        function makeTypeId(name, idx = 0) {
+            return 't-' + String(name || 'typ').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + idx + '-' + Math.random().toString(36).slice(2, 6);
+        }
+
+        function getDefaultTypesForSubcat(subName, mainCategoryId) {
+            const lower = String(subName || '').toLowerCase();
+            if (lower.includes('amiibo')) {
+                return [
+                    { id: makeTypeId('Figur', 1), name: 'Figur', emoji: '🗿' },
+                    { id: makeTypeId('Zubehör', 2), name: 'Zubehör', emoji: '🎧' }
+                ];
+            }
+            if (lower.includes('band') || lower.includes('bänder')) {
+                return [
+                    { id: makeTypeId('Band', 1), name: 'Band', emoji: '⌚' },
+                    { id: makeTypeId('Zubehör', 2), name: 'Zubehör', emoji: '🎧' }
+                ];
+            }
+            if (lower.includes('karten') || lower.includes('set') || mainCategoryId === 'pokemon') {
+                return [
+                    { id: makeTypeId('Holo', 1), name: 'Holo', emoji: '✨' },
+                    { id: makeTypeId('LV.X', 2), name: 'LV.X', emoji: '💎' },
+                    { id: makeTypeId('Energie', 3), name: 'Energie', emoji: '⚡' },
+                    { id: makeTypeId('Promo', 4), name: 'Promo', emoji: '🇯🇵' },
+                    { id: makeTypeId('Booster', 5), name: 'Booster', emoji: '📦' }
+                ];
+            }
+            if (mainCategoryId === 'kosmetik' || lower.includes('beauty') || lower.includes('parfum')) {
+                return [
+                    { id: makeTypeId('Pflege', 1), name: 'Pflege', emoji: '🧴' },
+                    { id: makeTypeId('Duft', 2), name: 'Duft', emoji: '🫧' },
+                    { id: makeTypeId('Nachfüllung', 3), name: 'Nachfüllung', emoji: '♻️' }
+                ];
+            }
+            if (mainCategoryId === 'zubehoer') {
+                return [
+                    { id: makeTypeId('Figur', 1), name: 'Figur', emoji: '🗿' },
+                    { id: makeTypeId('Band', 2), name: 'Band', emoji: '⌚' },
+                    { id: makeTypeId('Zubehör', 3), name: 'Zubehör', emoji: '🎧' }
+                ];
+            }
+            return [
+                { id: makeTypeId('Spiel', 1), name: 'Spiel', emoji: '🎮' },
+                { id: makeTypeId('Konsole', 2), name: 'Konsole', emoji: '🕹️' },
+                { id: makeTypeId('Zubehör', 3), name: 'Zubehör', emoji: '🎧' },
+                { id: makeTypeId('Steelbook', 4), name: 'Steelbook', emoji: '💎' }
+            ];
+        }
+
+        function normalizeSubcatsAndTypes(rawSubcats, rawTypesBySubcat, legacyFlatTypes = null) {
+            const normalizedSubs = [];
+            const seenIds = new Set();
+            const source = Array.isArray(rawSubcats) && rawSubcats.length ? rawSubcats : DEFAULT_SUBCATS;
+            source.forEach((s, idx) => {
+                const name = String(s.name || 'Allgemein').trim() || 'Allgemein';
+                const mainCategory = s.mainCategory || 'konsolen';
+                let id = s.id || ('sub-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + idx);
+                if (seenIds.has(id)) id = `${id}-${idx}`;
+                seenIds.add(id);
+                normalizedSubs.push({ id, name, mainCategory, defaultType: s.defaultType || '' });
+            });
+
+            const nextMap = {};
+            const incoming = (rawTypesBySubcat && typeof rawTypesBySubcat === 'object') ? rawTypesBySubcat : {};
+            normalizedSubs.forEach(sub => {
+                const list = incoming[sub.id];
+                if (Array.isArray(list) && list.length > 0) {
+                    nextMap[sub.id] = list.map((t, i) => ({
+                        id: t.id || makeTypeId(t.name, i),
+                        name: String(t.name || 'Typ').trim(),
+                        emoji: t.emoji || t.icon || '🏷️'
+                    }));
+                } else {
+                    const base = getDefaultTypesForSubcat(sub.name, sub.mainCategory);
+                    if (Array.isArray(legacyFlatTypes)) {
+                        legacyFlatTypes.forEach((lt, i) => {
+                            const ltName = String(typeof lt === 'string' ? lt : lt?.name || '').trim();
+                            if (!ltName) return;
+                            if (!base.some(b => b.name.toLowerCase() === ltName.toLowerCase())) {
+                                const isCard = sub.mainCategory === 'pokemon' || sub.name.toLowerCase().includes('karten');
+                                const isGameType = /spiel|konsole|steelbook|collector/i.test(ltName);
+                                if ((isCard && !isGameType) || (!isCard && sub.mainCategory === 'konsolen')) {
+                                    base.push({ id: makeTypeId(ltName, i + 20), name: ltName, emoji: lt?.emoji || '🏷️' });
+                                }
+                            }
+                        });
+                    }
+                    nextMap[sub.id] = base;
+                }
+            });
+            return { normalizedSubs, nextMap };
+        }
+
+        function findSubcatObj(mainCategoryId, subName, subId = '') {
+            if (subId) {
+                const byId = subCats.find(s => s.id === subId);
+                if (byId) return byId;
+            }
+            return subCats.find(s => s.mainCategory === mainCategoryId && s.name === subName)
+                || subCats.find(s => s.name === subName)
+                || null;
+        }
+
+        function ensureSubcatTypes(subId) {
+            if (!subId) return [];
+            if (!Array.isArray(typesBySubcat[subId]) || typesBySubcat[subId].length === 0) {
+                const sub = subCats.find(s => s.id === subId);
+                typesBySubcat[subId] = getDefaultTypesForSubcat(sub?.name || '', sub?.mainCategory || 'konsolen');
+            }
+            return typesBySubcat[subId];
+        }
+
+        // Dedicated, reliable helper for adding custom types per subcategory
+        function addTypeForSubcategory(subcatId, name, emoji = '🏷️') {
+            const sub = subCats.find(s => s.id === subcatId);
+            if (!sub) {
+                return { ok: false, error: 'Bitte eine gültige Unterkategorie auswählen.' };
+            }
+            const cleanName = String(name || '').trim().replace(/\s+/g, ' ');
+            if (!cleanName) {
+                return { ok: false, error: 'Bitte einen Typ-Namen eingeben.' };
+            }
+            const cleanEmoji = String(emoji || '').trim() || '🏷️';
+            const list = ensureSubcatTypes(sub.id);
+            const duplicate = list.find(t => t.name.toLowerCase() === cleanName.toLowerCase());
+            if (duplicate) {
+                duplicate.emoji = cleanEmoji;
+                typesBySubcat[sub.id] = list;
+                saveState();
+                return { ok: true, type: duplicate, existed: true };
+            }
+            const newType = {
+                id: makeTypeId(cleanName, list.length),
+                name: cleanName,
+                emoji: cleanEmoji
+            };
+            list.push(newType);
+            typesBySubcat[sub.id] = list;
+            saveState();
+            return { ok: true, type: newType, existed: false };
+        }
+
+        function normalizeItemTypeForSubcat(item, subObj) {
+            if (!subObj) return item.type || 'Spiel';
+            const list = ensureSubcatTypes(subObj.id);
+            const current = String(item.type || '').trim();
+            const exact = list.find(t => t.name.toLowerCase() === current.toLowerCase());
+            if (exact) return exact.name;
+            const lower = current.toLowerCase();
+            if (subObj.mainCategory === 'pokemon' || lower.includes('karte')) {
+                if (lower.includes('lv.x')) return list.find(t => t.name.toLowerCase().includes('lv.x'))?.name || list[0].name;
+                if (lower.includes('holo')) return list.find(t => t.name.toLowerCase().includes('holo'))?.name || list[0].name;
+                if (lower.includes('energie')) return list.find(t => t.name.toLowerCase().includes('energie'))?.name || list[0].name;
+                if (lower.includes('promo')) return list.find(t => t.name.toLowerCase().includes('promo'))?.name || list[0].name;
+                return list[0].name;
+            }
+            if (subObj.mainCategory === 'kosmetik') {
+                if (lower.includes('duft') || lower.includes('parfum')) return list.find(t => t.name.toLowerCase().includes('duft'))?.name || list[0].name;
+                return list[0].name;
+            }
+            if (subObj.mainCategory === 'zubehoer') {
+                if (lower.includes('band')) return list.find(t => t.name.toLowerCase().includes('band'))?.name || list[0].name;
+                if (lower.includes('figur') || lower.includes('amiibo')) return list.find(t => t.name.toLowerCase().includes('figur'))?.name || list[0].name;
+                return list[list.length - 1].name;
+            }
+            if (lower.includes('zubehör')) return list.find(t => t.name.toLowerCase().includes('zubehör'))?.name || list[0].name;
+            if (lower.includes('konsole')) return list.find(t => t.name.toLowerCase().includes('konsole'))?.name || list[0].name;
+            if (lower.includes('steelbook')) return list.find(t => t.name.toLowerCase().includes('steelbook'))?.name || list[0].name;
+            return list[0]?.name || current || 'Spiel';
+        }
+
+        function init() {
+            mainCats = safeParse(safeStorageGet(STORAGE_CATS_KEY), DEFAULT_MAIN_CATS);
+            const rawSubs = safeParse(safeStorageGet(STORAGE_SUBCATS_KEY), DEFAULT_SUBCATS);
+            const rawTypes = safeParse(safeStorageGet(STORAGE_TYPES_BY_SUBCAT_KEY), {});
+            const legacyFlat = safeParse(safeStorageGet('sv2_custom_types_v1'), null);
+            const migrated = normalizeSubcatsAndTypes(rawSubs, rawTypes, legacyFlat);
+            subCats = migrated.normalizedSubs;
+            typesBySubcat = migrated.nextMap;
+
+            items = safeParse(safeStorageGet(STORAGE_ITEMS_KEY), DEFAULT_ITEMS).map(item => {
+                const subObj = findSubcatObj(item.mainCategory, item.subCategory, item.subCategoryId);
+                return {
+                    ...item,
+                    subCategoryId: subObj ? subObj.id : '',
+                    subCategory: subObj ? subObj.name : (item.subCategory || 'Allgemein'),
+                    type: normalizeItemTypeForSubcat(item, subObj)
+                };
+            });
+
+            const meta = safeParse(safeStorageGet(STORAGE_META_KEY), {});
+            lastBackupTimestamp = meta.lastBackupAt || null;
+
+            if (!mainCats.some(c => c.id === activeMainCatId)) {
+                activeMainCatId = mainCats[0]?.id || 'konsolen';
+            }
+            saveState();
+            populateThemeSelect();
+            updateStatusTabsUI();
+            renderAll();
+        }
+
+        function saveState() {
+            safeStorageSet(STORAGE_CATS_KEY, JSON.stringify(mainCats));
+            safeStorageSet(STORAGE_SUBCATS_KEY, JSON.stringify(subCats));
+            safeStorageSet(STORAGE_TYPES_BY_SUBCAT_KEY, JSON.stringify(typesBySubcat));
+            safeStorageSet(STORAGE_ITEMS_KEY, JSON.stringify(items));
+        }
+
+        function saveBackupMeta() {
+            safeStorageSet(STORAGE_META_KEY, JSON.stringify({ lastBackupAt: lastBackupTimestamp }));
+        }
+
+        function formatBackupDate(iso) {
+            if (!iso) return 'noch keins';
+            const d = new Date(iso);
+            if (Number.isNaN(d.getTime())) return 'noch keins';
+            return d.toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function renderBackupIndicators() {
+            const label = `Letztes Backup: ${formatBackupDate(lastBackupTimestamp)}`;
+            document.getElementById('lastBackupCompact').textContent = label;
+            document.getElementById('lastBackupModalLabel').textContent = label;
+            document.getElementById('exportFilteredCount').textContent = `${getFilteredItems().length} Einträge`;
+            document.getElementById('exportAllCount').textContent = `${items.length} Einträge`;
+        }
+
+        function triggerDownload(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function getActiveMainCat() {
+            return mainCats.find(c => c.id === activeMainCatId) || mainCats[0] || { id: 'konsolen', name: 'Konsolen', icon: '🎮', theme: 'shelf' };
+        }
+
+        function populateThemeSelect() {
+            document.getElementById('mainCatTheme').innerHTML = THEMES.map(t => `<option value="${t.id}">${t.label}</option>`).join('');
+        }
+
+        function setMainCat(id) { activeMainCatId = id; activeSubCat = 'ALL'; activeType = 'ALL'; renderAll(); }
+        function setStatusFilter(s) { activeStatus = s; updateStatusTabsUI(); renderAll(); }
+        function setSubCatFilter(s) { activeSubCat = s; activeType = 'ALL'; renderAll(); }
+        function setTypeFilter(t) { activeType = t; renderAll(); }
+        function clearSearch() { document.getElementById('searchInput').value = ''; renderAll(); }
+
+        function updateStatusTabsUI() {
+            document.querySelectorAll('.status-tab').forEach(btn => {
+                const active = btn.dataset.status === activeStatus;
+                btn.className = 'status-tab py-1 px-1 rounded-lg text-[11px] font-semibold transition truncate ' + (
+                    active ? 'bg-white text-zinc-950 shadow-sm' : 'text-zinc-400 hover:text-zinc-200'
+                );
+            });
+        }
+
+        function getFilteredItems() {
+            const search = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+            return items.filter(item => {
+                if (item.mainCategory !== activeMainCatId) return false;
+                if (activeSubCat !== 'ALL' && item.subCategory !== activeSubCat) return false;
+                if (activeType !== 'ALL' && item.type !== activeType) return false;
+                if (activeStatus !== 'ALL' && item.status !== activeStatus) return false;
+                if (search) {
+                    const hay = `${item.title} ${item.subCategory} ${item.type} ${item.condition || ''} ${item.notes || ''}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                return true;
+            });
+        }
+
+        function formatEuro(v) {
+            if (v === null || v === undefined || v === '' || isNaN(v)) return '';
+            const n = Number(v);
+            return n.toLocaleString('de-DE', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }) + ' €';
+        }
+
+        function formatRange(min, max) {
+            const hMin = min !== null && min !== undefined && min !== '' && !isNaN(min);
+            const hMax = max !== null && max !== undefined && max !== '' && !isNaN(max);
+            if (hMin && hMax) return Number(min) === Number(max) ? formatEuro(min) : `${formatEuro(min).replace(' €', '')}–${formatEuro(max)}`;
+            if (hMin) return `ab ${formatEuro(min)}`;
+            if (hMax) return `bis ${formatEuro(max)}`;
+            return '';
+        }
+
+        function statusBadge(status) {
+            if (status === '✅ Habe ich') return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+            if (status === '🚚 Bestellt') return 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+            return 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+        }
+
+        function statusShort(status) {
+            if (status === '✅ Habe ich') return '✅ Hab ich';
+            if (status === '🚚 Bestellt') return '🚚 Bestellt';
+            return '❌ Fehlt';
+        }
+
+        function cycleStatus(id, e) {
+            if (e) e.stopPropagation();
+            const item = items.find(i => i.id === id);
+            if (!item) return;
+            const order = ['❌ Fehlt', '🚚 Bestellt', '✅ Habe ich'];
+            item.status = order[(order.indexOf(item.status) + 1) % order.length];
+            saveState();
+            renderAll();
+            showToast(item.status.split(' ')[0], `${item.title} → ${statusShort(item.status)}`);
+        }
+
+        function getLinks(item) {
+            const q = encodeURIComponent(`${item.title} ${item.subCategory || ''}`.trim());
+            return {
+                ebay: `https://www.ebay.de/sch/i.html?_nkw=${q}&LH_Sold=1&LH_Complete=1`,
+                idealo: `https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=${q}`,
+                cm: `https://www.cardmarket.com/de/Pokemon/Products/Search?searchString=${encodeURIComponent(item.title)}`
+            };
+        }
+
+        function renderChips() {
+            const activeCat = getActiveMainCat();
+            document.getElementById('mainCatChips').innerHTML = mainCats.map(c => {
+                const active = c.id === activeCat.id;
+                return `<button onclick="setMainCat('${c.id}')" class="tap-active shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${active ? 'bg-white text-zinc-950 border-white font-bold' : 'bg-zinc-900 text-zinc-300 border-white/10 hover:border-white/25'}">${escapeHtml(c.icon)} ${escapeHtml(c.name)}</button>`;
+            }).join('');
+
+            const catSubs = subCats.filter(s => s.mainCategory === activeCat.id);
+            document.getElementById('subCatChips').innerHTML = [
+                `<button onclick="setSubCatFilter('ALL')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${activeSubCat === 'ALL' ? 'bg-emerald-400 text-zinc-950 border-emerald-400' : 'bg-zinc-900 text-zinc-300 border-white/10'}">Alle</button>`,
+                ...catSubs.map(s => `<button onclick="setSubCatFilter('${escapeJs(s.name)}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${activeSubCat === s.name ? 'bg-emerald-400 text-zinc-950 border-emerald-400' : 'bg-zinc-900 text-zinc-300 border-white/10'}">${escapeHtml(s.name)}</button>`)
+            ].join('');
+            document.getElementById('editSubCatBtn').classList.toggle('hidden', activeSubCat === 'ALL');
+
+            const addTypeBtn = document.getElementById('addTypeBtn');
+            const editTypeBtn = document.getElementById('editTypeBtn');
+            const subObj = activeSubCat !== 'ALL' ? findSubcatObj(activeCat.id, activeSubCat) : null;
+
+            if (subObj) {
+                const subTypes = ensureSubcatTypes(subObj.id);
+                if (activeType !== 'ALL' && !subTypes.some(t => t.name === activeType)) activeType = 'ALL';
+                addTypeBtn.classList.remove('hidden');
+                editTypeBtn.classList.toggle('hidden', activeType === 'ALL');
+                document.getElementById('typeChips').innerHTML = [
+                    `<button onclick="setTypeFilter('ALL')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${activeType === 'ALL' ? 'bg-sky-400 text-zinc-950 border-sky-400' : 'bg-zinc-900 text-zinc-300 border-white/10'}">Alle</button>`,
+                    ...subTypes.map(t => `<button onclick="setTypeFilter('${escapeJs(t.name)}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${activeType === t.name ? 'bg-sky-400 text-zinc-950 border-sky-400' : 'bg-zinc-900 text-zinc-300 border-white/10'}">${escapeHtml(t.emoji || '🏷️')} ${escapeHtml(t.name)}</button>`)
+                ].join('');
+            } else {
+                addTypeBtn.classList.add('hidden');
+                editTypeBtn.classList.add('hidden');
+                const visibleTypes = [...new Set(items.filter(i => i.mainCategory === activeCat.id).map(i => i.type).filter(Boolean))];
+                if (activeType !== 'ALL' && !visibleTypes.includes(activeType)) activeType = 'ALL';
+                document.getElementById('typeChips').innerHTML = [
+                    `<button onclick="setTypeFilter('ALL')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${activeType === 'ALL' ? 'bg-sky-400 text-zinc-950 border-sky-400' : 'bg-zinc-900 text-zinc-300 border-white/10'}">Alle</button>`,
+                    ...visibleTypes.map(t => `<button onclick="setTypeFilter('${escapeJs(t)}')" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border ${activeType === t ? 'bg-sky-400 text-zinc-950 border-sky-400' : 'bg-zinc-900 text-zinc-300 border-white/10'}">${escapeHtml(t)}</button>`)
+                ].join('');
+            }
+        }
+
+        function renderBudgetBar() {
+            const cat = getActiveMainCat();
+            const catItems = items.filter(i => i.mainCategory === cat.id);
+            let have = 0, ordered = 0, missing = 0, bMin = 0, bMax = 0, priced = 0;
+            catItems.forEach(i => {
+                if (i.status === '✅ Habe ich') have++;
+                else if (i.status === '🚚 Bestellt') ordered++;
+                else {
+                    missing++;
+                    const min = Number(i.priceMin), max = Number(i.priceMax);
+                    const hMin = i.priceMin !== null && i.priceMin !== '' && !isNaN(min);
+                    const hMax = i.priceMax !== null && i.priceMax !== '' && !isNaN(max);
+                    if (hMin || hMax) { priced++; bMin += hMin ? min : max; bMax += hMax ? max : min; }
+                }
+            });
+            const total = catItems.length;
+            const pct = total ? Math.round((have / total) * 100) : 0;
+            const oPct = total ? Math.round((ordered / total) * 100) : 0;
+
+            document.getElementById('catTitleBadge').textContent = `${cat.icon} ${cat.name}`;
+            document.getElementById('catStatHave').textContent = have;
+            document.getElementById('catStatOrdered').textContent = ordered;
+            document.getElementById('catStatMissing').textContent = missing;
+            document.getElementById('catBudget').textContent = priced > 0 ? formatRange(bMin, bMax) : '0 €';
+            document.getElementById('catPct').textContent = `${pct}%`;
+            document.getElementById('catBarHave').style.width = `${pct}%`;
+            document.getElementById('catBarOrdered').style.width = `${oPct}%`;
+            const themeObj = THEMES.find(t => t.id === cat.theme) || THEMES[0];
+            document.getElementById('activeThemeLabel').textContent = themeObj.label;
+        }
+
+        function renderItems() {
+            const cat = getActiveMainCat();
+            const list = getFilteredItems();
+            const container = document.getElementById('itemsContainer');
+            const empty = document.getElementById('emptyState');
+
+            if (list.length === 0) {
+                container.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            const theme = cat.theme || 'shelf';
+            if (theme === 'table') {
+                container.innerHTML = `<div class="overflow-x-auto rounded-2xl border border-white/10 bg-zinc-900/80"><table class="w-full text-left text-xs"><thead class="border-b border-white/10 text-zinc-400"><tr><th class="p-3">Titel</th><th class="p-3">Unter</th><th class="p-3">Typ</th><th class="p-3">Preis</th><th class="p-3">Status</th></tr></thead><tbody class="divide-y divide-white/5">${list.map(i => `<tr onclick="openItemModal('${i.id}')" class="hover:bg-zinc-800/60 cursor-pointer"><td class="p-3 font-semibold text-white">${escapeHtml(i.title)}</td><td class="p-3 text-zinc-300">${escapeHtml(i.subCategory)}</td><td class="p-3 text-zinc-400">${escapeHtml(i.type)}</td><td class="p-3 font-mono">${formatRange(i.priceMin, i.priceMax) || '—'}</td><td class="p-3"><button onclick="cycleStatus('${i.id}',event)" class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${statusBadge(i.status)}">${statusShort(i.status)}</button></td></tr>`).join('')}</tbody></table></div>`;
+                return;
+            }
+            if (theme === 'checklist') {
+                container.innerHTML = `<div class="space-y-1.5">${list.map(i => `<div onclick="openItemModal('${i.id}')" class="tap-active minimal-row rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer"><div class="flex items-center gap-3 min-w-0"><button onclick="cycleStatus('${i.id}',event)" class="w-5 h-5 rounded border ${i.status === '✅ Habe ich' ? 'bg-emerald-400 border-emerald-400 text-zinc-950' : 'border-zinc-500 text-transparent'} text-xs font-black flex items-center justify-center shrink-0">✓</button><span class="text-sm font-medium text-white truncate ${i.status === '✅ Habe ich' ? 'line-through text-zinc-400' : ''}">${escapeHtml(i.title)}</span></div><span class="text-[11px] text-zinc-400 shrink-0">${formatRange(i.priceMin, i.priceMax) || escapeHtml(i.subCategory)}</span></div>`).join('')}</div>`;
+                return;
+            }
+            if (theme === 'kanban') {
+                const cols = ['❌ Fehlt', '🚚 Bestellt', '✅ Habe ich'];
+                container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-3">${cols.map(col => {
+                    const colItems = list.filter(i => i.status === col);
+                    return `<div class="kanban-col rounded-2xl p-3 space-y-2"><div class="flex items-center justify-between text-xs font-bold text-white pb-1 border-b border-white/10"><span>${col}</span><span class="text-zinc-400">${colItems.length}</span></div>${colItems.map(i => `<div onclick="openItemModal('${i.id}')" class="tap-active bg-zinc-950/90 border border-white/10 rounded-xl p-2.5 cursor-pointer space-y-1"><p class="text-xs font-bold text-white">${escapeHtml(i.title)}</p><p class="text-[10px] text-zinc-400">${escapeHtml(i.subCategory)} · ${escapeHtml(i.type)}</p>${formatRange(i.priceMin, i.priceMax) ? `<p class="text-[10px] font-mono text-amber-300">${formatRange(i.priceMin, i.priceMax)}</p>` : ''}</div>`).join('')}</div>`;
+                }).join('')}</div>`;
+                return;
+            }
+            if (theme === 'retro') {
+                const subs = [...new Set(list.map(i => i.subCategory))];
+                const xpHtml = subs.map(s => {
+                    const all = items.filter(i => i.mainCategory === cat.id && i.subCategory === s);
+                    const own = all.filter(i => i.status === '✅ Habe ich').length;
+                    const pct = all.length ? Math.round((own / all.length) * 100) : 0;
+                    return `<div class="px-2.5 py-1.5 rounded bg-[#181224] border border-purple-500/30 min-w-[125px] shrink-0"><div class="flex justify-between font-mono text-[10px] mb-1"><span class="text-teal-300 font-bold">${escapeHtml(s)}</span><span class="text-lime-300">${pct}%</span></div><div class="retro-xp-bar h-1.5 rounded-sm overflow-hidden"><div class="h-full bg-gradient-to-r from-teal-400 to-lime-400" style="width:${pct}%"></div></div></div>`;
+                }).join('');
+                container.innerHTML = `<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${xpHtml}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${list.map(i => {
+                    const links = getLinks(i);
+                    return `<article onclick="openItemModal('${i.id}')" class="tap-active retro-card rounded-lg p-3 cursor-pointer flex items-start gap-3"><div class="w-11 h-11 rounded bg-[#0f0b17] border border-teal-500/40 shrink-0 overflow-hidden flex items-center justify-center text-xl">${safeMediaUrl(i.image, true) ? `<img src="${escapeHtml(safeMediaUrl(i.image, true))}" class="w-full h-full object-cover">` : '👾'}</div><div class="flex-1 min-w-0"><div class="flex items-start justify-between gap-2"><h3 class="text-sm font-bold text-teal-100 font-mono truncate">${escapeHtml(i.title)}</h3><button onclick="cycleStatus('${i.id}',event)" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${statusBadge(i.status)}">${statusShort(i.status)}</button></div><div class="flex flex-wrap gap-1.5 mt-1.5"><span class="px-1.5 py-0.5 rounded-sm bg-teal-500/15 text-teal-300 font-mono text-[10px]">${escapeHtml(i.subCategory)}</span><span class="px-1.5 py-0.5 rounded-sm bg-purple-500/20 text-purple-200 font-mono text-[10px]">${escapeHtml(i.type)}</span>${formatRange(i.priceMin, i.priceMax) ? `<span class="px-1.5 py-0.5 rounded-sm bg-lime-400/15 text-lime-300 font-mono text-[10px]">${formatRange(i.priceMin, i.priceMax)}</span>` : ''}</div><div class="flex gap-2 mt-2 text-[10px] font-mono"><a href="${links.ebay}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-teal-300 hover:underline">eBay ↗</a><a href="${links.idealo}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-sky-300 hover:underline">Idealo ↗</a></div></div></article>`;
+                }).join('')}</div>`;
+                return;
+            }
+            if (theme === 'pokemon') {
+                container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">${list.map(i => {
+                    const links = getLinks(i);
+                    return `<article onclick="openItemModal('${i.id}')" class="tap-active vault-card rounded-2xl p-2.5 cursor-pointer flex flex-col justify-between"><div class="relative aspect-[3/4] w-full rounded-xl bg-gradient-to-b from-slate-800/80 to-slate-950 border border-amber-400/25 overflow-hidden flex flex-col items-center justify-center mb-2 p-2 text-center">${safeMediaUrl(i.image, true) ? `<img src="${escapeHtml(safeMediaUrl(i.image, true))}" class="w-full h-full object-cover rounded-lg">` : `<span class="text-4xl mb-1">🃏</span><span class="text-[9px] font-bold text-amber-300/80">${escapeHtml(i.type)}</span>`}<button onclick="cycleStatus('${i.id}',event)" class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-slate-950/85 border border-amber-400/40 text-[10px] font-bold text-white">${i.status.split(' ')[0]}</button></div><div class="space-y-1.5 relative z-10"><h3 class="text-xs sm:text-sm font-bold text-amber-50 line-clamp-2">${escapeHtml(i.title)}</h3><div class="flex flex-wrap gap-1">${formatRange(i.priceMin, i.priceMax) ? `<span class="px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[10px] font-extrabold">${formatRange(i.priceMin, i.priceMax)}</span>` : ''}<span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-100/80 text-[9px]">${escapeHtml(i.type)}</span></div><div class="flex gap-1 pt-1"><a href="${links.cm}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 text-center py-1 rounded-lg bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold">Cardmarket ↗</a><a href="${links.ebay}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[10px]">eBay</a></div></div></article>`;
+                }).join('')}</div>`;
+                return;
+            }
+            if (theme === 'minimal') {
+                container.innerHTML = `<div class="space-y-2">${list.map(i => {
+                    const links = getLinks(i);
+                    return `<article onclick="openItemModal('${i.id}')" class="tap-active minimal-row rounded-2xl px-3.5 py-3 cursor-pointer flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><div class="w-10 h-10 rounded-full bg-zinc-800 border border-white/10 shrink-0 overflow-hidden flex items-center justify-center text-lg">${safeMediaUrl(i.image, true) ? `<img src="${escapeHtml(safeMediaUrl(i.image, true))}" class="w-full h-full object-cover">` : cat.icon}</div><div class="min-w-0"><h3 class="text-sm font-semibold text-white truncate">${escapeHtml(i.title)}</h3><div class="flex items-center gap-1.5 text-[11px] text-zinc-400 flex-wrap"><span>${escapeHtml(i.subCategory)}</span><span>·</span><span>${escapeHtml(i.type)}</span>${i.condition ? `<span class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 text-[10px]">${escapeHtml(i.condition)}</span>` : ''}${i.paidPrice ? `<span class="text-emerald-400 font-semibold">gezahlt ${formatEuro(i.paidPrice)}</span>` : ''}${safeMediaUrl(i.link, false) ? `<a href="${escapeHtml(safeMediaUrl(i.link, false))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-sky-400 hover:underline">Link ↗</a>` : ''}</div></div></div><div class="flex items-center gap-2 shrink-0">${formatRange(i.priceMin, i.priceMax) ? `<span class="text-xs font-bold text-white tabular-nums">${formatRange(i.priceMin, i.priceMax)}</span>` : ''}<a href="${links.idealo}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="hidden sm:inline-block px-2 py-1 rounded-lg bg-zinc-800 text-zinc-300 text-[10px]">Idealo</a><button onclick="cycleStatus('${i.id}',event)" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${statusBadge(i.status)}">${statusShort(i.status)}</button></div></article>`;
+                }).join('')}</div>`;
+                return;
+            }
+
+            // Default: shelf (Digitales Regal)
+            container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">${list.map(i => {
+                const links = getLinks(i);
+                return `<article onclick="openItemModal('${i.id}')" class="tap-active shelf-card rounded-2xl overflow-hidden cursor-pointer flex flex-col"><div class="relative aspect-[4/3] w-full bg-gradient-to-br from-blue-600/25 to-zinc-900 flex items-center justify-center overflow-hidden">${safeMediaUrl(i.image, true) ? `<img src="${escapeHtml(safeMediaUrl(i.image, true))}" class="w-full h-full object-cover">` : `<span class="text-4xl">${cat.icon}</span>`}<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/60 border border-white/10 text-white">${escapeHtml(i.subCategory)}</span><button onclick="cycleStatus('${i.id}',event)" class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/70 border border-white/15 text-[10px] font-semibold text-white">${i.status.split(' ')[0]}</button></div><div class="p-3 flex-1 flex flex-col justify-between gap-2"><div><h3 class="text-sm font-bold text-white leading-snug line-clamp-2">${escapeHtml(i.title)}</h3><p class="text-[10px] text-zinc-400 mt-0.5">${escapeHtml(i.type)}${i.condition ? ` · ${escapeHtml(i.condition)}` : ''}</p></div><div class="flex items-center justify-between gap-1 pt-1.5 border-t border-white/5"><span class="text-xs font-extrabold text-zinc-100">${formatRange(i.priceMin, i.priceMax) || '—'}</span><div class="flex gap-1"><a href="${links.idealo}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-semibold">Idealo</a><a href="${links.ebay}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 text-[10px] font-semibold">eBay</a></div></div></div></article>`;
+            }).join('')}</div>`;
+        }
+
+        function renderAll() {
+            renderChips();
+            renderBudgetBar();
+            renderItems();
+            renderBackupIndicators();
+        }
+
+        // CSV Import
+        function triggerCsvPicker() {
+            document.getElementById('headerCsvInput').click();
+        }
+
+        function detectCsvDelimiter(text) {
+            const firstLines = text.split(/\r?\n/).slice(0, 5).filter(l => l.trim().length > 0);
+            const sample = firstLines.join('\n');
+            const counts = {
+                '\t': (sample.match(/\t/g) || []).length,
+                ';': (sample.match(/;/g) || []).length,
+                ',': (sample.match(/,/g) || []).length
+            };
+            let best = ',';
+            let max = -1;
+            for (const [delim, cnt] of Object.entries(counts)) {
+                if (cnt > max) { max = cnt; best = delim; }
+            }
+            return best;
+        }
+
+        function parseCsvRows(rawText) {
+            const text = String(rawText || '').replace(/^\uFEFF/, '');
+            const delim = detectCsvDelimiter(text);
+            const rows = [];
+            let row = [];
+            let field = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const next = text[i + 1];
+                if (ch === '"') {
+                    if (inQuotes && next === '"') { field += '"'; i++; }
+                    else inQuotes = !inQuotes;
+                } else if (ch === delim && !inQuotes) {
+                    row.push(field.trim());
+                    field = '';
+                } else if ((ch === '\n' || ch === '\r') && !inQuotes) {
+                    if (ch === '\r' && next === '\n') i++;
+                    row.push(field.trim());
+                    if (row.some(c => c !== '')) rows.push(row);
+                    row = [];
+                    field = '';
+                } else {
+                    field += ch;
+                }
+            }
+            if (field.length > 0 || row.length > 0) {
+                row.push(field.trim());
+                if (row.some(c => c !== '')) rows.push(row);
+            }
+            return rows;
+        }
+
+        function parseGermanPrice(raw) {
+            if (!raw) return null;
+            const cleaned = String(raw).replace(/€/g, '').replace(/\s+/g, '').trim();
+            if (!cleaned || /^(k\.?a\.?|\/|-|n\/a)$/i.test(cleaned)) return null;
+            const normalized = cleaned.includes(',') && !cleaned.includes('.')
+                ? cleaned.replace(',', '.')
+                : cleaned.replace(/\.(?=\d{3}(?:,|$))/g, '').replace(',', '.');
+            const num = parseFloat(normalized);
+            return Number.isFinite(num) ? num : null;
+        }
+
+        function mapMainCatFromCsv(catText, subText) {
+            const s = `${catText || ''} ${subText || ''}`.toLowerCase();
+            if (s.includes('pokémon') || s.includes('pokemon') || s.includes('heartgold') || s.includes('diamant') || s.includes('karten')) return 'pokemon';
+            if (s.includes('kosmetik') || s.includes('beauty') || s.includes('parfum')) return 'kosmetik';
+            if (s.includes('amiibo') || s.includes('band') || s.includes('bänder') || s.includes('zubehör') || s.includes('merch')) return 'zubehoer';
+            return 'konsolen';
+        }
+
+        function handleCsvFileSelected(event) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const rows = parseCsvRows(e.target.result || '');
+                    if (rows.length < 2) {
+                        showToast('⚠️', 'CSV enthält keine Datenzeilen');
+                        return;
+                    }
+                    const header = rows[0].map(h => h.toLowerCase());
+                    const idxTitle = header.findIndex(h => h.includes('titel') || h.includes('name'));
+                    const idxCat = header.findIndex(h => h.includes('hauptkategorie'));
+                    const idxSub = header.findIndex(h => h.includes('unterkategorie') || h.includes('kategorie'));
+                    const idxType = header.findIndex(h => h.includes('typ'));
+                    const idxStatus = header.findIndex(h => h.includes('status'));
+                    const idxMin = header.findIndex(h => h.includes('min') || h.includes('preis'));
+                    const idxMax = header.findIndex(h => h.includes('max'));
+                    const idxLink = header.findIndex(h => h.includes('link') || h.includes('url'));
+                    const idxNotes = header.findIndex(h => h.includes('notiz') || h.includes('memo'));
+
+                    const parsedItems = [];
+                    for (let r = 1; r < rows.length; r++) {
+                        const cols = rows[r];
+                        const title = cols[idxTitle >= 0 ? idxTitle : 0] || '';
+                        if (!title) continue;
+                        const subName = (cols[idxSub >= 0 ? idxSub : 1] || 'Allgemein').trim() || 'Allgemein';
+                        const mainCat = mapMainCatFromCsv(idxCat >= 0 ? cols[idxCat] : '', subName);
+                        let subObj = findSubcatObj(mainCat, subName);
+                        if (!subObj) {
+                            const newId = 'sub-' + subName.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + r;
+                            subObj = { id: newId, name: subName, mainCategory: mainCat, defaultType: 'Spiel' };
+                            subCats.push(subObj);
+                            typesBySubcat[newId] = getDefaultTypesForSubcat(subName, mainCat);
+                        }
+                        const rawStatus = (cols[idxStatus >= 0 ? idxStatus : 3] || '').toLowerCase();
+                        let status = '❌ Fehlt';
+                        if (rawStatus.includes('✅') || rawStatus.includes('habe') || rawStatus.includes('hab ich')) status = '✅ Habe ich';
+                        else if (rawStatus.includes('🚚') || rawStatus.includes('bestellt') || rawStatus.includes('vorbestellt')) status = '🚚 Bestellt';
+
+                        const rawType = idxType >= 0 ? cols[idxType] : '';
+                        const type = normalizeItemTypeForSubcat({ type: rawType }, subObj);
+
+                        parsedItems.push({
+                            id: 'csv-' + r + '-' + Date.now().toString(36),
+                            title,
+                            mainCategory: mainCat,
+                            subCategoryId: subObj.id,
+                            subCategory: subObj.name,
+                            type,
+                            status,
+                            priceMin: idxMin >= 0 ? parseGermanPrice(cols[idxMin]) : null,
+                            priceMax: idxMax >= 0 ? parseGermanPrice(cols[idxMax]) : null,
+                            paidPrice: null,
+                            condition: '',
+                            link: idxLink >= 0 ? (cols[idxLink] || '') : '',
+                            notes: idxNotes >= 0 ? (cols[idxNotes] || '') : '',
+                            image: ''
+                        });
+                    }
+
+                    if (!parsedItems.length) {
+                        showToast('⚠️', 'Keine gültigen Einträge gefunden');
+                        return;
+                    }
+                    pendingCsvRows = parsedItems;
+                    document.getElementById('csvPreviewInfo').textContent = `${parsedItems.length} Einträge aus „${file.name}“ erkannt.`;
+                    openModal('csvModeModal');
+                } catch (err) {
+                    showErrorBanner('CSV-Import fehlgeschlagen: ' + err.message);
+                    showToast('⚠️', 'CSV-Fehler');
+                }
+            };
+            reader.onerror = () => showToast('⚠️', 'Datei konnte nicht gelesen werden');
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function cancelCsvImport() {
+            pendingCsvRows = [];
+            closeModal('csvModeModal');
+        }
+
+        function confirmCsvImport(mode) {
+            if (!pendingCsvRows.length) return;
+            const count = pendingCsvRows.length;
+            if (mode === 'replace') {
+                items = pendingCsvRows;
+            } else {
+                const indexByKey = new Map(items.map((it, idx) => [`${it.mainCategory}::${it.subCategory.toLowerCase()}::${it.title.toLowerCase()}`, idx]));
+                pendingCsvRows.forEach(incoming => {
+                    const key = `${incoming.mainCategory}::${incoming.subCategory.toLowerCase()}::${incoming.title.toLowerCase()}`;
+                    if (indexByKey.has(key)) {
+                        const existing = items[indexByKey.get(key)];
+                        items[indexByKey.get(key)] = {
+                            ...existing,
+                            status: incoming.status,
+                            priceMin: incoming.priceMin ?? existing.priceMin,
+                            priceMax: incoming.priceMax ?? existing.priceMax,
+                            link: incoming.link || existing.link,
+                            notes: incoming.notes || existing.notes
+                        };
+                    } else {
+                        items.push(incoming);
+                    }
+                });
+            }
+            pendingCsvRows = [];
+            activeSubCat = 'ALL';
+            activeType = 'ALL';
+            saveState();
+            renderAll();
+            closeModal('csvModeModal');
+            showToast('🎉', `${count} Einträge importiert (${mode === 'replace' ? 'Ersetzt' : 'Zusammengeführt'})`);
+        }
+
+        // Backup & Export
+        function openBackupModal() {
+            document.getElementById('jsonRestoreConfirmBox').classList.add('hidden');
+            pendingRestorePayload = null;
+            renderBackupIndicators();
+            openModal('backupModal');
+        }
+
+        function exportJsonBackup() {
+            try {
+                const now = new Date();
+                const stamp = now.toISOString().replace(/[:.]/g, '-').slice(0, 19);
+                const payload = {
+                    app: 'Sammlungs-Vault',
+                    version: '2.3',
+                    exportedAt: now.toISOString(),
+                    data: { items, mainCategories: mainCats, subcategories: subCats, typesBySubcat },
+                    filters: { activeMainCatId, activeSubCat, activeType, activeStatus }
+                };
+                triggerDownload(JSON.stringify(payload, null, 2), `sammlungs-vault-backup-${stamp}.json`, 'application/json;charset=utf-8');
+                lastBackupTimestamp = now.toISOString();
+                saveBackupMeta();
+                renderBackupIndicators();
+                showToast('🛡️', 'JSON-Backup heruntergeladen');
+            } catch (err) {
+                showToast('⚠️', 'JSON-Export fehlgeschlagen');
+            }
+        }
+
+        function stageJsonRestore(event) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const src = parsed?.data ? parsed.data : parsed;
+                    if (!Array.isArray(src.items) || !Array.isArray(src.mainCategories)) {
+                        showToast('⚠️', 'Ungültiges Backup-Format');
+                        return;
+                    }
+                    const migrated = normalizeSubcatsAndTypes(src.subcategories, src.typesBySubcat, src.customTypes || null);
+                    pendingRestorePayload = {
+                        items: src.items,
+                        mainCategories: src.mainCategories,
+                        subcategories: migrated.normalizedSubs,
+                        typesBySubcat: migrated.nextMap,
+                        filters: parsed.filters || null
+                    };
+                    document.getElementById('jsonRestoreSummary').textContent = `${src.items.length} Einträge · ${src.mainCategories.length} Hauptkategorien`;
+                    document.getElementById('jsonRestoreConfirmBox').classList.remove('hidden');
+                } catch (err) {
+                    showToast('⚠️', 'JSON konnte nicht gelesen werden');
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        function cancelJsonRestore() {
+            pendingRestorePayload = null;
+            document.getElementById('jsonRestoreConfirmBox').classList.add('hidden');
+        }
+
+        function applyStagedJsonRestore() {
+            if (!pendingRestorePayload) return;
+            mainCats = pendingRestorePayload.mainCategories;
+            subCats = pendingRestorePayload.subcategories;
+            typesBySubcat = pendingRestorePayload.typesBySubcat;
+            items = pendingRestorePayload.items.map(item => {
+                const subObj = findSubcatObj(item.mainCategory, item.subCategory, item.subCategoryId);
+                return {
+                    ...item,
+                    subCategoryId: subObj ? subObj.id : '',
+                    subCategory: subObj ? subObj.name : (item.subCategory || 'Allgemein'),
+                    type: normalizeItemTypeForSubcat(item, subObj)
+                };
+            });
+            const f = pendingRestorePayload.filters;
+            activeMainCatId = (f && mainCats.some(c => c.id === f.activeMainCatId)) ? f.activeMainCatId : (mainCats[0]?.id || 'konsolen');
+            activeSubCat = f?.activeSubCat || 'ALL';
+            activeType = f?.activeType || 'ALL';
+            activeStatus = f?.activeStatus || 'ALL';
+            pendingRestorePayload = null;
+            document.getElementById('jsonRestoreConfirmBox').classList.add('hidden');
+            saveState();
+            renderAll();
+            closeModal('backupModal');
+            showToast('✅', 'Backup wiederhergestellt');
+        }
+
+        function csvCell(v) { return `"${String(v ?? '').replace(/"/g, '""')}"`; }
+
+        function exportCsv(mode) {
+            const list = mode === 'filtered' ? getFilteredItems() : items;
+            const mainMap = Object.fromEntries(mainCats.map(c => [c.id, c.name]));
+            const header = ['Titel', 'Hauptkategorie', 'Unterkategorie', 'Typ', 'Status', 'Preis Min (€)', 'Preis Max (€)', 'Bezahlt (€)', 'Zustand', 'Link', 'Notiz'];
+            const lines = list.map(i => [
+                csvCell(i.title), csvCell(mainMap[i.mainCategory] || i.mainCategory), csvCell(i.subCategory),
+                csvCell(i.type), csvCell(i.status), csvCell(i.priceMin ?? ''), csvCell(i.priceMax ?? ''),
+                csvCell(i.paidPrice ?? ''), csvCell(i.condition || ''), csvCell(i.link || ''), csvCell(i.notes || '')
+            ].join(';'));
+            triggerDownload('\uFEFF' + [header.map(csvCell).join(';'), ...lines].join('\r\n'), `sammlungs-vault-${mode}-${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8');
+            showToast('📊', `CSV (${list.length}) exportiert`);
+        }
+
+        // Item Modal
+        function openItemModal(id = null) {
+            pendingImageBase64 = '';
+            closeCoverPicker();
+            document.getElementById('imagePreviewBox').classList.add('hidden');
+            document.getElementById('inputImageUrl').value = '';
+            const mainSel = document.getElementById('inputMainCat');
+            mainSel.innerHTML = mainCats.map(c => `<option value="${c.id}">${escapeHtml(c.icon)} ${escapeHtml(c.name)}</option>`).join('');
+            const delBtn = document.getElementById('deleteItemBtn');
+
+            if (id) {
+                const item = items.find(i => i.id === id);
+                if (!item) return;
+                document.getElementById('itemModalTitle').textContent = 'Eintrag bearbeiten';
+                document.getElementById('editItemId').value = item.id;
+                document.getElementById('inputTitle').value = item.title;
+                mainSel.value = item.mainCategory;
+                syncItemSubCatOptions(item.subCategory, item.type);
+                document.getElementById('inputStatus').value = item.status;
+                document.getElementById('inputPriceMin').value = item.priceMin ?? '';
+                document.getElementById('inputPriceMax').value = item.priceMax ?? '';
+                document.getElementById('inputPaidPrice').value = item.paidPrice ?? '';
+                document.getElementById('inputCondition').value = item.condition || '';
+                document.getElementById('inputLink').value = item.link || '';
+                document.getElementById('inputNotes').value = item.notes || '';
+                if (item.image) {
+                    if (item.image.startsWith('data:')) pendingImageBase64 = item.image;
+                    else document.getElementById('inputImageUrl').value = item.image;
+                    document.getElementById('imagePreview').src = item.image;
+                    document.getElementById('imagePreviewBox').classList.remove('hidden');
+                }
+                delBtn.classList.remove('hidden');
+            } else {
+                document.getElementById('itemModalTitle').textContent = 'Neuer Eintrag';
+                document.getElementById('itemForm').reset();
+                document.getElementById('editItemId').value = '';
+                mainSel.value = activeMainCatId;
+                syncItemSubCatOptions(activeSubCat !== 'ALL' ? activeSubCat : '', activeType !== 'ALL' ? activeType : '');
+                document.getElementById('inputStatus').value = activeStatus !== 'ALL' ? activeStatus : '❌ Fehlt';
+                delBtn.classList.add('hidden');
+            }
+            openModal('itemModal');
+        }
+
+        function syncItemSubCatOptions(selectedSubName = '', selectedTypeName = '') {
+            const mainId = document.getElementById('inputMainCat').value;
+            let subs = subCats.filter(s => s.mainCategory === mainId);
+            if (!subs.length) {
+                const fallbackId = `sub-${mainId}-allgemein`;
+                const fallback = { id: fallbackId, name: 'Allgemein', mainCategory: mainId, defaultType: 'Sonstiges' };
+                subCats.push(fallback);
+                typesBySubcat[fallbackId] = getDefaultTypesForSubcat('Allgemein', mainId);
+                subs = [fallback];
+                saveState();
+            }
+            const subSel = document.getElementById('inputSubCat');
+            subSel.onchange = () => syncItemTypeOptionsForSelectedSubcat();
+            subSel.innerHTML = subs.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+            const match = subs.find(s => s.name === selectedSubName) || subs[0];
+            subSel.value = match.id;
+            syncItemTypeOptionsForSelectedSubcat(selectedTypeName);
+        }
+
+        function syncItemTypeOptionsForSelectedSubcat(selectedTypeName = '') {
+            const subId = document.getElementById('inputSubCat').value;
+            const typeSel = document.getElementById('inputType');
+            if (!subId) { typeSel.innerHTML = '<option value="Sonstiges">📦 Sonstiges</option>'; return; }
+            const list = ensureSubcatTypes(subId);
+            typeSel.innerHTML = list.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.emoji || '🏷️')} ${escapeHtml(t.name)}</option>`).join('');
+            if (selectedTypeName && list.some(t => t.name === selectedTypeName)) {
+                typeSel.value = selectedTypeName;
+            } else if (list.length) {
+                typeSel.value = list[0].name;
+            }
+        }
+
+        function handleImageUpload(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                pendingImageBase64 = ev.target.result;
+                document.getElementById('inputImageUrl').value = '';
+                document.getElementById('imagePreview').src = pendingImageBase64;
+                document.getElementById('imagePreviewBox').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function previewImageUrl(url) {
+            if (url && url.startsWith('http')) {
+                pendingImageBase64 = '';
+                document.getElementById('imagePreview').src = url;
+                document.getElementById('imagePreviewBox').classList.remove('hidden');
+            } else if (!pendingImageBase64) {
+                document.getElementById('imagePreviewBox').classList.add('hidden');
+            }
+        }
+
+        function clearImagePreview() {
+            pendingImageBase64 = '';
+            document.getElementById('inputImageUrl').value = '';
+            document.getElementById('imagePreviewBox').classList.add('hidden');
+        }
+
+        function closeCoverPicker() {
+            const box = document.getElementById('coverPickerBox');
+            const grid = document.getElementById('coverPickerGrid');
+            if (box) box.classList.add('hidden');
+            if (grid) grid.innerHTML = '';
+        }
+
+        function buildCoverQuery() {
+            const title = (document.getElementById('inputTitle')?.value || '').trim();
+            const mainId = document.getElementById('inputMainCat')?.value || '';
+            const subId = document.getElementById('inputSubCat')?.value || '';
+            const subObj = subCats.find(s => s.id === subId);
+            const subName = subObj ? subObj.name : '';
+            const typeName = (document.getElementById('inputType')?.value || '').trim();
+            return { title, mainId, subName, typeName };
+        }
+
+        async function searchCoverCandidates() {
+            const { title, mainId, subName, typeName } = buildCoverQuery();
+            const box = document.getElementById('coverPickerBox');
+            const status = document.getElementById('coverPickerStatus');
+            const grid = document.getElementById('coverPickerGrid');
+            if (!title) {
+                showToast('ℹ️', 'Bitte zuerst einen Titel eingeben');
+                return;
+            }
+            box.classList.remove('hidden');
+            grid.innerHTML = '';
+            status.textContent = `Suche Vorschläge für „${title}“...`;
+
+            const candidates = [];
+            const seen = new Set();
+            const addCandidate = (url, label, source) => {
+                const safe = safeMediaUrl(url, false);
+                if (!safe || seen.has(safe)) return;
+                seen.add(safe);
+                candidates.push({ url: safe, label, source });
+            };
+
+            const qText = `${title} ${subName}`.trim();
+            const searchTasks = [];
+
+            // 1) Open Library (books / guides / editions)
+            searchTasks.push((async () => {
+                try {
+                    const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(qText)}&limit=4`);
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    (data.docs || []).forEach(doc => {
+                        if (doc.cover_i) {
+                            addCandidate(`https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`, doc.title || title, 'OpenLibrary');
+                        }
+                    });
+                } catch (_) {}
+            })());
+
+            // 2) Wikimedia Commons API (games, consoles, cards, products)
+            searchTasks.push((async () => {
+                try {
+                    const params = new URLSearchParams({
+                        action: 'query',
+                        format: 'json',
+                        origin: '*',
+                        generator: 'search',
+                        gsrnamespace: '6',
+                        gsrsearch: `${qText} cover OR box OR card`,
+                        gsrlimit: '6',
+                        prop: 'imageinfo',
+                        iiprop: 'url|mime',
+                        iiurlwidth: '320'
+                    });
+                    const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params.toString()}`);
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const pages = Object.values(data?.query?.pages || {});
+                    pages.forEach(p => {
+                        const info = p?.imageinfo?.[0];
+                        const mime = info?.mime || '';
+                        if (mime.startsWith('image/') && !mime.includes('svg')) {
+                            addCandidate(info.thumburl || info.url, p.title?.replace(/^File:/i, '') || title, 'Commons');
+                        }
+                    });
+                } catch (_) {}
+            })());
+
+            // 3) Wikipedia page lead thumbnail (good for games/franchises/consoles)
+            searchTasks.push((async () => {
+                try {
+                    const q = encodeURIComponent(mainId === 'pokemon' ? `${title} Pokemon` : `${title} ${subName}`);
+                    const res = await fetch(`https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrsearch=${q}&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=320`);
+                    if (!res.ok) return;
+                    const data = await res.json();
+                    const pages = Object.values(data?.query?.pages || {});
+                    pages.forEach(p => {
+                        if (p?.thumbnail?.source) {
+                            addCandidate(p.thumbnail.source, p.title || title, 'Wikipedia');
+                        }
+                    });
+                } catch (_) {}
+            })());
+
+            await Promise.allSettled(searchTasks);
+
+            if (!candidates.length) {
+                const webQuery = encodeURIComponent(`${title} ${subName} ${typeName} cover`.trim());
+                status.innerHTML = `Keine direkten Treffer (CORS/API). <a href="https://www.google.com/search?tbm=isch&q=${webQuery}" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline">Bildersuche öffnen ↗</a>`;
+                return;
+            }
+
+            const top = candidates.slice(0, 6);
+            status.textContent = `${top.length} Vorschläge – antippen zum Übernehmen:`;
+            grid.innerHTML = top.map((c, idx) => `
+                <button type="button" onclick="applyCoverCandidate(${idx})" class="group relative aspect-[4/3] rounded-lg overflow-hidden border border-white/15 hover:border-sky-400 bg-zinc-900 text-left transition">
+                    <img src="${escapeHtml(c.url)}" alt="${escapeHtml(c.label)}" loading="lazy" onerror="this.closest('button').classList.add('opacity-30')" class="w-full h-full object-cover">
+                    <span class="absolute bottom-0 inset-x-0 bg-black/75 text-[9px] text-zinc-200 px-1.5 py-0.5 truncate">${escapeHtml(c.source)}</span>
+                </button>
+            `).join('');
+            window.__coverCandidates = top;
+        }
+
+        function applyCoverCandidate(idx) {
+            const list = window.__coverCandidates || [];
+            const chosen = list[idx];
+            if (!chosen) return;
+            pendingImageBase64 = '';
+            document.getElementById('inputImageUrl').value = chosen.url;
+            document.getElementById('imagePreview').src = chosen.url;
+            document.getElementById('imagePreviewBox').classList.remove('hidden');
+            closeCoverPicker();
+            showToast('🖼️', 'Cover übernommen');
+        }
+
+        function saveItem(e) {
+            e.preventDefault();
+            const id = document.getElementById('editItemId').value;
+            const pMin = document.getElementById('inputPriceMin').value;
+            const pMax = document.getElementById('inputPriceMax').value;
+            const paid = document.getElementById('inputPaidPrice').value;
+            const mainCategory = document.getElementById('inputMainCat').value;
+            const subCategoryId = document.getElementById('inputSubCat').value;
+            const subObj = subCats.find(s => s.id === subCategoryId);
+            const entry = {
+                id: id || 'item-' + Date.now(),
+                title: document.getElementById('inputTitle').value.trim(),
+                mainCategory,
+                subCategoryId,
+                subCategory: subObj ? subObj.name : 'Allgemein',
+                type: document.getElementById('inputType').value || 'Spiel',
+                status: document.getElementById('inputStatus').value,
+                priceMin: pMin !== '' ? parseFloat(pMin) : null,
+                priceMax: pMax !== '' ? parseFloat(pMax) : null,
+                paidPrice: paid !== '' ? parseFloat(paid) : null,
+                condition: document.getElementById('inputCondition').value || '',
+                link: document.getElementById('inputLink').value.trim(),
+                notes: document.getElementById('inputNotes').value.trim(),
+                image: pendingImageBase64 || document.getElementById('inputImageUrl').value.trim() || ''
+            };
+            if (id) {
+                const idx = items.findIndex(i => i.id === id);
+                if (idx !== -1) items[idx] = entry;
+            } else items.unshift(entry);
+            saveState();
+            renderAll();
+            closeModal('itemModal');
+            showToast('💾', 'Gespeichert');
+        }
+
+        function deleteCurrentItem() {
+            const id = document.getElementById('editItemId').value;
+            if (!id) return;
+            items = items.filter(i => i.id !== id);
+            saveState();
+            renderAll();
+            closeModal('itemModal');
+            showToast('🗑️', 'Eintrag gelöscht');
+        }
+
+        // Theme, MainCat, SubCat, Type Modals
+        function openThemeModal() {
+            const cat = getActiveMainCat();
+            document.getElementById('themeModalSubtitle').textContent = `${cat.icon} ${cat.name}`;
+            document.getElementById('themeOptionsList').innerHTML = THEMES.map(t => `<button onclick="selectCategoryTheme('${t.id}')" class="w-full text-left p-3 rounded-2xl border flex items-center justify-between ${cat.theme === t.id ? 'bg-white/15 border-white/40' : 'bg-zinc-950/70 border-white/10 hover:bg-zinc-800/70'}"><div><p class="text-sm font-bold text-white">${t.label}</p><p class="text-[11px] text-zinc-400">${t.desc}</p></div>${cat.theme === t.id ? '<span class="text-emerald-400 text-xs font-bold">Aktiv</span>' : ''}</button>`).join('');
+            openModal('themeModal');
+        }
+
+        function selectCategoryTheme(themeId) {
+            getActiveMainCat().theme = themeId;
+            saveState();
+            renderAll();
+            closeModal('themeModal');
+            showToast('🎨', 'Optik aktualisiert');
+        }
+
+        function openMainCatModal(editId = null) {
+            const del = document.getElementById('deleteMainCatBtn');
+            if (editId) {
+                const cat = mainCats.find(c => c.id === editId);
+                if (!cat) return;
+                document.getElementById('mainCatModalTitle').textContent = 'Hauptkategorie bearbeiten';
+                document.getElementById('editMainCatId').value = cat.id;
+                document.getElementById('mainCatIcon').value = cat.icon;
+                document.getElementById('mainCatName').value = cat.name;
+                document.getElementById('mainCatTheme').value = cat.theme;
+                del.classList.toggle('hidden', mainCats.length <= 1);
+            } else {
+                document.getElementById('mainCatModalTitle').textContent = 'Neue Hauptkategorie';
+                document.getElementById('editMainCatId').value = '';
+                document.getElementById('mainCatIcon').value = '📦';
+                document.getElementById('mainCatName').value = '';
+                document.getElementById('mainCatTheme').value = 'shelf';
+                del.classList.add('hidden');
+            }
+            openModal('mainCatModal');
+        }
+
+        function saveMainCat(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editMainCatId').value;
+            const name = document.getElementById('mainCatName').value.trim();
+            const icon = document.getElementById('mainCatIcon').value.trim() || '📦';
+            const theme = document.getElementById('mainCatTheme').value;
+            if (editId) {
+                const cat = mainCats.find(c => c.id === editId);
+                if (cat) { cat.name = name; cat.icon = icon; cat.theme = theme; }
+            } else {
+                const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString().slice(-4);
+                mainCats.push({ id, name, icon, theme });
+                activeMainCatId = id;
+                activeSubCat = 'ALL';
+            }
+            saveState(); renderAll(); closeModal('mainCatModal'); showToast('✨', 'Hauptkategorie gespeichert');
+        }
+
+        function deleteMainCat() {
+            const editId = document.getElementById('editMainCatId').value;
+            if (mainCats.length <= 1) return;
+            const fb = mainCats.find(c => c.id !== editId).id;
+            items.forEach(i => { if (i.mainCategory === editId) i.mainCategory = fb; });
+            subCats.forEach(s => { if (s.mainCategory === editId) s.mainCategory = fb; });
+            mainCats = mainCats.filter(c => c.id !== editId);
+            activeMainCatId = fb; activeSubCat = 'ALL';
+            saveState(); renderAll(); closeModal('mainCatModal'); showToast('🗑️', 'Hauptkategorie gelöscht');
+        }
+
+        function openSubCatModal(editName = null, fromItemModal = false) {
+            returnToItemModalAfterSubCat = fromItemModal;
+            const mainSel = document.getElementById('subCatMainCat');
+            mainSel.innerHTML = mainCats.map(c => `<option value="${c.id}">${escapeHtml(c.icon)} ${escapeHtml(c.name)}</option>`).join('');
+            const targetMain = fromItemModal ? (document.getElementById('inputMainCat').value || activeMainCatId) : activeMainCatId;
+            const typeSel = document.getElementById('subCatDefaultType');
+            const sample = subCats.find(s => s.mainCategory === targetMain);
+            const choices = sample ? ensureSubcatTypes(sample.id) : getDefaultTypesForSubcat('', targetMain);
+            typeSel.innerHTML = choices.map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join('');
+            const del = document.getElementById('deleteSubCatBtn');
+            if (editName && editName !== 'ALL') {
+                const sub = subCats.find(s => s.name === editName && s.mainCategory === activeMainCatId);
+                document.getElementById('subCatModalTitle').textContent = 'Unterkategorie bearbeiten';
+                document.getElementById('editSubCatOriginalName').value = editName;
+                mainSel.value = sub?.mainCategory || activeMainCatId;
+                document.getElementById('subCatName').value = editName;
+                if (sub) typeSel.innerHTML = ensureSubcatTypes(sub.id).map(t => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}</option>`).join('');
+                typeSel.value = sub?.defaultType || choices[0]?.name || 'Spiel';
+                del.classList.remove('hidden');
+            } else {
+                document.getElementById('subCatModalTitle').textContent = 'Neue Unterkategorie';
+                document.getElementById('editSubCatOriginalName').value = '';
+                mainSel.value = targetMain;
+                document.getElementById('subCatName').value = '';
+                typeSel.value = choices[0]?.name || 'Spiel';
+                del.classList.add('hidden');
+            }
+            openModal('subCatModal');
+        }
+
+        function saveSubCat(e) {
+            e.preventDefault();
+            const orig = document.getElementById('editSubCatOriginalName').value;
+            const mainCategory = document.getElementById('subCatMainCat').value;
+            const name = document.getElementById('subCatName').value.trim();
+            const defaultType = document.getElementById('subCatDefaultType').value;
+            let savedId = '';
+            if (orig) {
+                const idx = subCats.findIndex(s => s.name === orig && s.mainCategory === mainCategory);
+                if (idx !== -1) { savedId = subCats[idx].id; subCats[idx] = { ...subCats[idx], name, mainCategory, defaultType }; ensureSubcatTypes(savedId); }
+                items.forEach(i => { if (i.mainCategory === mainCategory && (i.subCategoryId === savedId || i.subCategory === orig)) { i.subCategory = name; i.subCategoryId = savedId; } });
+                if (activeSubCat === orig) activeSubCat = name;
+            } else {
+                const existing = subCats.find(s => s.name === name && s.mainCategory === mainCategory);
+                if (existing) savedId = existing.id;
+                else {
+                    savedId = 'sub-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now().toString().slice(-4);
+                    subCats.push({ id: savedId, name, mainCategory, defaultType });
+                    typesBySubcat[savedId] = getDefaultTypesForSubcat(name, mainCategory);
+                }
+            }
+            saveState(); closeModal('subCatModal');
+            if (returnToItemModalAfterSubCat) { document.getElementById('inputMainCat').value = mainCategory; syncItemSubCatOptions(name); returnToItemModalAfterSubCat = false; }
+            renderAll(); showToast('✨', 'Unterkategorie gespeichert');
+        }
+
+        function deleteSubCat() {
+            const orig = document.getElementById('editSubCatOriginalName').value;
+            const mainCategory = document.getElementById('subCatMainCat').value;
+            const target = subCats.find(s => s.name === orig && s.mainCategory === mainCategory);
+            if (target) {
+                delete typesBySubcat[target.id];
+                subCats = subCats.filter(s => s.id !== target.id);
+                items.forEach(i => { if (i.subCategoryId === target.id || (i.mainCategory === mainCategory && i.subCategory === orig)) { i.subCategory = 'Allgemein'; i.subCategoryId = ''; } });
+            }
+            if (activeSubCat === orig) activeSubCat = 'ALL';
+            saveState(); renderAll(); closeModal('subCatModal'); showToast('🗑️', 'Unterkategorie gelöscht');
+        }
+
+        function setTypeEmoji(emoji) {
+            document.getElementById('typeIcon').value = emoji;
+        }
+
+        function openTypeModal(fromItemModal = false, editTypeName = null) {
+            returnToItemModalAfterType = fromItemModal;
+            const cat = getActiveMainCat();
+            let targetSub = null;
+            if (fromItemModal) {
+                const subId = document.getElementById('inputSubCat').value;
+                targetSub = subCats.find(s => s.id === subId) || null;
+            } else {
+                targetSub = activeSubCat !== 'ALL' ? findSubcatObj(cat.id, activeSubCat) : null;
+                if (!targetSub) {
+                    const catSubs = subCats.filter(s => s.mainCategory === cat.id);
+                    targetSub = catSubs[0] || null;
+                    if (targetSub) {
+                        activeSubCat = targetSub.name;
+                    }
+                }
+            }
+            if (!targetSub) {
+                showToast('ℹ️', 'Bitte zuerst eine Unterkategorie anlegen.');
+                return;
+            }
+            const list = ensureSubcatTypes(targetSub.id);
+            document.getElementById('typeTargetSubcatId').value = targetSub.id;
+            document.getElementById('typeModalSubtitle').textContent = `${cat.name} → ${targetSub.name}`;
+            document.getElementById('typeModalError').classList.add('hidden');
+            const del = document.getElementById('deleteTypeBtn');
+
+            if (editTypeName && editTypeName !== 'ALL') {
+                const ex = list.find(t => t.name === editTypeName);
+                if (!ex) return;
+                document.getElementById('typeModalTitle').textContent = 'Typ bearbeiten';
+                document.getElementById('editTypeId').value = ex.id;
+                document.getElementById('typeIcon').value = ex.emoji || '🏷️';
+                document.getElementById('typeName').value = ex.name;
+                del.classList.toggle('hidden', list.length <= 1);
+            } else {
+                document.getElementById('typeModalTitle').textContent = 'Neuer Typ';
+                document.getElementById('editTypeId').value = '';
+                document.getElementById('typeIcon').value = '🏷️';
+                document.getElementById('typeName').value = '';
+                del.classList.add('hidden');
+            }
+            openModal('typeModal');
+            setTimeout(() => document.getElementById('typeName')?.focus(), 50);
+        }
+
+        function saveCustomType(e) {
+            e.preventDefault();
+            const subId = document.getElementById('typeTargetSubcatId').value;
+            const editId = document.getElementById('editTypeId').value;
+            const emoji = document.getElementById('typeIcon').value.trim() || '🏷️';
+            const name = document.getElementById('typeName').value.trim();
+            const errEl = document.getElementById('typeModalError');
+
+            if (!name) {
+                errEl.textContent = 'Bitte einen Typ-Namen eingeben.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if (editId) {
+                const list = ensureSubcatTypes(subId);
+                const idx = list.findIndex(t => t.id === editId);
+                if (idx !== -1) {
+                    const oldName = list[idx].name;
+                    list[idx] = { ...list[idx], name, emoji };
+                    typesBySubcat[subId] = list;
+                    items.forEach(i => { if (i.subCategoryId === subId && i.type === oldName) i.type = name; });
+                    if (activeType === oldName) activeType = name;
+                    saveState();
+                }
+            } else {
+                const res = addTypeForSubcategory(subId, name, emoji);
+                if (!res.ok) {
+                    errEl.textContent = res.error;
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+                if (!returnToItemModalAfterType) {
+                    activeType = res.type.name;
+                }
+            }
+
+            closeModal('typeModal');
+            if (returnToItemModalAfterType) {
+                syncItemTypeOptionsForSelectedSubcat(name);
+                returnToItemModalAfterType = false;
+            }
+            renderAll();
+            showToast('🏷️', `Typ „${name}“ gespeichert`);
+        }
+
+        function deleteCustomType() {
+            const subId = document.getElementById('typeTargetSubcatId').value;
+            const editId = document.getElementById('editTypeId').value;
+            const list = ensureSubcatTypes(subId);
+            if (list.length <= 1) return;
+            const target = list.find(t => t.id === editId);
+            const rem = list.filter(t => t.id !== editId);
+            typesBySubcat[subId] = rem;
+            if (target) {
+                items.forEach(i => { if (i.subCategoryId === subId && i.type === target.name) i.type = rem[0].name; });
+                if (activeType === target.name) activeType = 'ALL';
+            }
+            saveState(); renderAll(); closeModal('typeModal'); showToast('🗑️', 'Typ gelöscht');
+        }
+
+        function resetDemoData() {
+            if (!window.confirm('Beispieldaten wirklich wiederherstellen? Ungesicherte lokale Änderungen werden überschrieben.')) {
+                return;
+            }
+            items = structuredCloneFallback(DEFAULT_ITEMS);
+            mainCats = structuredCloneFallback(DEFAULT_MAIN_CATS);
+            subCats = structuredCloneFallback(DEFAULT_SUBCATS);
+            typesBySubcat = {};
+            subCats.forEach(s => { typesBySubcat[s.id] = getDefaultTypesForSubcat(s.name, s.mainCategory); });
+            activeMainCatId = 'konsolen'; activeSubCat = 'ALL'; activeType = 'ALL'; activeStatus = 'ALL';
+            saveState(); updateStatusTabsUI(); renderAll(); showToast('🔄', 'Beispieldaten wiederhergestellt');
+        }
+
+        function openModal(id) { const el = document.getElementById(id); el.classList.remove('hidden'); el.classList.add('flex'); }
+        function closeModal(id) { const el = document.getElementById(id); el.classList.add('hidden'); el.classList.remove('flex'); }
+
+        function showToast(icon, msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastMsg').textContent = msg;
+            t.classList.remove('opacity-0', 'translate-y-4');
+            t.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => { t.classList.add('opacity-0', 'translate-y-4'); t.classList.remove('opacity-100', 'translate-y-0'); }, 2300);
+        }
+
+        function escapeHtml(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+        function safeMediaUrl(url, allowDataImage = true) {
+            const val = String(url || '').trim();
+            if (!val) return '';
+            if (allowDataImage && val.toLowerCase().startsWith('data:image/')) {
+                const comma = val.indexOf(',');
+                if (comma > 0 && val.slice(0, comma).includes(';base64')) return val;
+            }
+            try {
+                const parsed = new URL(val);
+                if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return val;
+            } catch (e) {
+                return '';
+            }
+            return '';
+        }
+
+        function escapeJs(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
+        let lastErrorShown = '';
+        window.addEventListener('error', e => {
+            const msg = e.message || 'Unbekannter Fehler';
+            if (msg !== lastErrorShown) {
+                lastErrorShown = msg;
+                showErrorBanner(msg);
+            }
+        });
+        try {
+            init();
+        } catch (err) {
+            showErrorBanner('Startfehler: ' + (err && err.message ? err.message : String(err)));
+        }
+    </script>
+</body>
+</html>
