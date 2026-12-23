@@ -829,13 +829,26 @@
         state.lastBackup = now.toLocaleDateString("de-DE") + ", " + now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
         save();
         const json = JSON.stringify(state, null, 2);
+        let downloaded = false;
         try {
           const blob = new Blob([json], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
-          a.href = URL.createObjectURL(blob); a.download = "sammlungs-vault-backup.json"; a.click();
+          a.href = url; a.download = "sammlungs-vault-backup.json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          downloaded = true;
         } catch (e) {}
-        if (navigator.clipboard) navigator.clipboard.writeText(json).catch(() => {});
-        render(); toast("Backup erstellt & kopiert");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(json).catch(() => {});
+        }
+        window.addEventListener("error", function (ev) {
+        try { toast("Fehler: " + (ev.message || "Script")); } catch (e) {}
+      });
+      render();
+        toast(downloaded ? "Backup heruntergeladen & kopiert" : "Backup in Zwischenablage kopiert");
       };
 
       document.getElementById("importBtn").onclick = () => { document.getElementById("importText").value = ""; openModal("importModal"); };
@@ -848,7 +861,8 @@
           if (Array.isArray(parsed.items)) { state = Object.assign(cloneDefault(), parsed); save(); render(); toast("JSON importiert"); }
           return;
         }
-        const lines = trimmed.split(/?
+        const lines = trimmed.split(/
+?
 /).filter(Boolean);
         let count = 0;
         for (let i = 0; i < lines.length; i++) {
