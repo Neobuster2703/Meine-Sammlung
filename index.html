@@ -4,6 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Sammlungs-Vault</title>
+  <meta name="theme-color" content="#0b111a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sammlungs-Vault" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232563eb'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='88' font-weight='900' fill='%23ffffff'%3ESV%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232563eb'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='88' font-weight='900' fill='%23ffffff'%3ESV%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Sammlungs-Vault%22%2C%22short_name%22%3A%22Vault%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b111a%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22start_url%22%3A%22.%22%7D" />
   <style>
     :root {
       --bg: #0c0e13;
@@ -181,11 +189,6 @@
     .chip.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
     .chip.dashed { border-style: dashed; color: var(--muted); }
 
-    .search-input {
-      width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      border-radius: 13px; padding: 11px 14px; font-size: 0.92rem; outline: none;
-    }
-    .search-input:focus { border-color: var(--accent); }
 
     .segmented {
       display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface);
@@ -268,11 +271,6 @@
     textarea.import-area { min-height: 140px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
     .modal-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
 
-    .art-preview-wrap {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
-    }
-    .art-canvas { width: 100%; aspect-ratio: 1 / 0.88; border-radius: 10px; display: block; background: #0f172a; }
 
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -388,7 +386,7 @@
     </div>
   </div>
 
-  <!-- Item Modal (inkl. Grafik-Generator) -->
+  <!-- Item Modal -->
   <div class="modal-backdrop" id="itemModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head"><strong id="itemModalTitle">Neuer Eintrag</strong><button type="button" class="btn" data-close="itemModal">✕</button></div>
@@ -407,7 +405,7 @@
           </label>
           <label class="field">Min Preis (€)<input id="fMin" type="number" step="0.5" placeholder="z. B. 90" /></label>
           <label class="field">Max Preis (€)<input id="fMax" type="number" step="0.5" placeholder="z. B. 160" /></label>
-          <label class="field">Emoji / Symbol (statt Bild)
+          <label class="field">Emoji / Symbol
             <select id="fEmoji">
               <option value="">Auto (je nach Kategorie)</option>
               <option value="🎮">🎮 Controller</option>
@@ -424,27 +422,7 @@
             </select>
           </label>
           <label class="field">Eigenes Emoji<input id="fEmojiCustom" placeholder="z. B. 🎁 oder 🏆" maxlength="4" /></label>
-          <label class="field full">Bild-URL (optional)<input id="fImg" placeholder="https://... oder eigene Grafik erstellen" /></label>
           <label class="field full">Shop-Link (optional)<input id="fUrl" placeholder="https://..." /></label>
-
-          <div class="full art-preview-wrap">
-            <canvas class="art-canvas" id="artCanvas" width="320" height="280"></canvas>
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <div style="font-size:0.82rem; font-weight:700;">Eigene Grafik erstellen</div>
-              <label class="field">Vorlage
-                <select id="artStyle">
-                  <option value="retro">Retro Cartridge</option>
-                  <option value="platin">Platin Foil</option>
-                  <option value="neon">Neon Arcade</option>
-                  <option value="minimal">Clean Badge</option>
-                </select>
-              </label>
-              <label class="field">Akzentfarbe
-                <input id="artColor" type="color" value="#3b82f6" style="padding:3px; height:36px;" />
-              </label>
-              <button type="button" class="btn primary" id="applyArtBtn">Grafik übernehmen</button>
-            </div>
-          </div>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn" id="deleteItemBtn" style="color:var(--wish); display:none;">Löschen</button>
@@ -480,7 +458,6 @@
         activeSub: "Alle",
         activeType: "Alle",
         statusFilter: "all",
-        search: "",
         lastBackup: null,
         types: ["Spiel", "Zubehör", "Karte", "Parfum", "Pflege"],
         mainIcons: { "Konsolen": "🎮", "Karten": "🃏", "Zubehör": "🧩", "Kosmetik": "🧴" },
@@ -543,6 +520,22 @@
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;");
       }
+      function safeHttpUrl(val) {
+        const s = String(val == null ? "" : val).trim();
+        if (!s) return "";
+        try {
+          const u = new URL(s, window.location.href);
+          return (u.protocol === "http:" || u.protocol === "https:") ? u.href : "";
+        } catch (e) {
+          return "";
+        }
+      }
+      function safeImgSrc(val) {
+        const s = String(val == null ? "" : val).trim();
+        if (!s) return "";
+        if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/i.test(s)) return s;
+        return safeHttpUrl(s);
+      }
 
       function toast(msg) {
         const el = document.getElementById("toast");
@@ -583,45 +576,6 @@
         return AUTO_SUB_STYLES[sub] || "";
       }
 
-      function drawArtCanvas() {
-        const canvas = document.getElementById("artCanvas");
-        const ctx = canvas.getContext("2d");
-        const title = (document.getElementById("fName").value || "ITEM").trim();
-        const sub = (document.getElementById("fSub").value || "VAULT").trim();
-        const style = document.getElementById("artStyle").value;
-        const color = document.getElementById("artColor").value || "#3b82f6";
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        if (style === "platin") {
-          const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-          g.addColorStop(0, "#1e293b"); g.addColorStop(0.5, "#cbd5e1"); g.addColorStop(1, "#334155");
-          ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
-        } else if (style === "retro") {
-          ctx.fillStyle = "#181028"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = color; ctx.fillRect(18, 22, canvas.width - 36, 42);
-          ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 4; ctx.strokeRect(18, 22, canvas.width - 36, canvas.height - 44);
-        } else if (style === "neon") {
-          ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
-        } else {
-          ctx.fillStyle = "#141b29"; ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = color; ctx.beginPath(); ctx.arc(canvas.width / 2, 108, 44, 0, Math.PI * 2); ctx.fill();
-        }
-
-        ctx.fillStyle = style === "platin" ? "#0f172a" : "#ffffff";
-        ctx.font = "bold 16px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(sub.slice(0, 18), canvas.width / 2, 50);
-
-        ctx.font = "bold 24px sans-serif";
-        ctx.fillText(title.slice(0, 16), canvas.width / 2, 178);
-        if (title.length > 16) {
-          ctx.font = "bold 20px sans-serif";
-          ctx.fillText(title.slice(16, 32), canvas.width / 2, 208);
-        }
-      }
-
       function render() {
         document.body.dataset.theme = state.theme === "default" ? "" : state.theme;
         const mains = getMainCategories();
@@ -630,7 +584,7 @@
         const mainRow = document.getElementById("mainCatRow");
         mainRow.innerHTML = mains.map(m => {
           const icon = (state.mainIcons && state.mainIcons[m]) || "📁";
-          return `<button type="button" class="chip ${m === state.activeMain ? "active" : ""}" data-main="${escapeAttr(m)}">${icon} ${m}</button>`;
+          return `<button type="button" class="chip ${m === state.activeMain ? "active" : ""}" data-main="${escapeAttr(m)}">${escapeAttr(icon)} ${escapeAttr(m)}</button>`;
         }).join("") + `<button type="button" class="chip dashed" id="addMainBtn">+ Hauptkategorie</button>`;
 
         mainRow.querySelectorAll("[data-main]").forEach(btn => {
@@ -661,7 +615,7 @@
 
         const subRow = document.getElementById("subCatRow");
         subRow.innerHTML = `<span class="row-label">Unter:</span>` + subs.map(s =>
-          `<button type="button" class="chip ${s === state.activeSub ? "active" : ""}" data-sub="${escapeAttr(s)}">${s}</button>`
+          `<button type="button" class="chip ${s === state.activeSub ? "active" : ""}" data-sub="${escapeAttr(s)}">${escapeAttr(s)}</button>`
         ).join("");
         subRow.querySelectorAll("[data-sub]").forEach(btn => {
           btn.onclick = () => {
@@ -675,7 +629,7 @@
         if (types.indexOf(state.activeType) === -1) state.activeType = "Alle";
         const typeRow = document.getElementById("typeRow");
         typeRow.innerHTML = `<span class="row-label">Typ:</span>` + types.map(t =>
-          `<button type="button" class="chip ${t === state.activeType ? "active" : ""}" data-type="${escapeAttr(t)}">${t}</button>`
+          `<button type="button" class="chip ${t === state.activeType ? "active" : ""}" data-type="${escapeAttr(t)}">${escapeAttr(t)}</button>`
         ).join("") + `<button type="button" class="chip dashed" id="addTypeChip">+ Typ</button>`;
 
         typeRow.querySelectorAll("[data-type]").forEach(btn => {
@@ -712,14 +666,14 @@
         document.getElementById("summaryCard").innerHTML = `
           <div class="summary-top">
             <div class="summary-title">
-              <span>${(state.mainIcons && state.mainIcons[state.activeMain]) || "📁"} ${state.activeMain}${inSub ? " · " + state.activeSub : ""}</span>
+              <span>${escapeAttr((state.mainIcons && state.mainIcons[state.activeMain]) || "📁")} ${escapeAttr(state.activeMain)}${inSub ? " · " + escapeAttr(state.activeSub) : ""}</span>
               <span class="counts">✅ ${owned} &nbsp; 🚚 ${shipping} &nbsp; ❌ ${missing}</span>
             </div>
             <button type="button" class="btn" id="openThemeBtn">🎨 Stile</button>
           </div>
           <div class="summary-mid">
             <div>Offen: <span class="price-pill">${fmtEur(openMin)}–${fmtEur(openMax)}</span> <span style="color:var(--muted); margin-left:6px;">${pct}%</span></div>
-            <div style="font-size:0.78rem; color:var(--muted);">${activeSubStyle ? "Stil: " + activeSubStyle : "Nur diese Kategorie"}</div>
+            <div style="font-size:0.78rem; color:var(--muted);">${activeSubStyle ? "Stil: " + escapeAttr(activeSubStyle) : "Nur diese Kategorie"}</div>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           <div class="summary-foot">
@@ -749,23 +703,24 @@
 
         grid.innerHTML = filtered.map(it => {
           const enc = encodeURIComponent(it.name);
-          const idealoUrl = it.url || ("https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc);
+          const safeCustomUrl = safeHttpUrl(it.url);
+          const idealoUrl = safeCustomUrl || ("https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc);
           const ebayUrl = "https://www.ebay.de/sch/i.html?_nkw=" + enc;
           const cardStyle = getSubStyle(it.sub);
           return `<article class="item-card" ${cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""}>
             <div class="thumb">
-              ${it.img ? `<img src="${it.img}" alt="${it.name}" loading="lazy" />` : `<span class="thumb-emoji">${defaultThumbEmoji(it)}</span>`}
-              <span class="sub-tag">${it.sub}</span>
+              ${safeImgSrc(it.img) ? `<img src="${escapeAttr(safeImgSrc(it.img))}" alt="${escapeAttr(it.name)}" loading="lazy" />` : `<span class="thumb-emoji">${defaultThumbEmoji(it)}</span>`}
+              <span class="sub-tag">${escapeAttr(it.sub)}</span>
               <button type="button" class="status-dot-btn" data-cycle="${it.id}" title="Status wechseln">${statusIcon(it.status)}</button>
             </div>
             <div class="card-body">
-              <div class="item-title" data-edit="${it.id}">${it.name}</div>
-              <div class="item-type">${it.type}</div>
+              <div class="item-title" data-edit="${it.id}">${escapeAttr(it.name)}</div>
+              <div class="item-type">${escapeAttr(it.type)}</div>
               <div class="card-footer">
                 <span class="price-label">${fmtPriceRange(it)}</span>
                 <div class="compare-group">
-                  <a class="compare-link idealo" href="${idealoUrl}" target="_blank" rel="noopener">${it.url ? "Link" : "Idealo"}</a>
-                  <a class="compare-link" href="${ebayUrl}" target="_blank" rel="noopener">eBay</a>
+                  <a class="compare-link idealo" href="${escapeAttr(idealoUrl)}" target="_blank" rel="noopener">${safeCustomUrl ? "Link" : "Idealo"}</a>
+                  <a class="compare-link" href="${escapeAttr(ebayUrl)}" target="_blank" rel="noopener">eBay</a>
                 </div>
               </div>
             </div>
@@ -790,8 +745,8 @@
         editingId = id;
         const mainSel = document.getElementById("fMain");
         const typeSel = document.getElementById("fType");
-        mainSel.innerHTML = getMainCategories().map(m => `<option value="${m}">${m}</option>`).join("");
-        typeSel.innerHTML = state.types.map(t => `<option value="${t}">${t}</option>`).join("");
+        mainSel.innerHTML = getMainCategories().map(m => `<option value="${escapeAttr(m)}">${escapeAttr(m)}</option>`).join("");
+        typeSel.innerHTML = state.types.map(t => `<option value="${escapeAttr(t)}">${escapeAttr(t)}</option>`).join("");
 
         const delBtn = document.getElementById("deleteItemBtn");
         if (id != null) {
@@ -813,7 +768,6 @@
             document.getElementById("fEmoji").value = "";
             document.getElementById("fEmojiCustom").value = it.emoji || "";
           }
-          document.getElementById("fImg").value = it.img || "";
           document.getElementById("fUrl").value = it.url || "";
           delBtn.style.display = "inline-flex";
         } else {
@@ -825,23 +779,10 @@
           document.getElementById("fSub").value = state.activeSub !== "Alle" ? state.activeSub : "";
           delBtn.style.display = "none";
         }
-        drawArtCanvas();
         openModal("itemModal");
       }
 
       document.getElementById("openAddBtn").onclick = () => openEditor(null);
-      document.getElementById("fName").oninput = drawArtCanvas;
-      document.getElementById("fSub").oninput = drawArtCanvas;
-      document.getElementById("artStyle").onchange = drawArtCanvas;
-      document.getElementById("artColor").oninput = drawArtCanvas;
-
-      document.getElementById("applyArtBtn").onclick = () => {
-        drawArtCanvas();
-        const dataUrl = document.getElementById("artCanvas").toDataURL("image/png");
-        document.getElementById("fImg").value = dataUrl;
-        toast("Eigene Grafik übernommen");
-      };
-
       document.getElementById("catForm").onsubmit = e => {
         e.preventDefault();
         const name = document.getElementById("catNameInput").value.trim();
@@ -869,7 +810,6 @@
           min: minV === "" ? null : Number(minV),
           max: maxV === "" ? null : Number(maxV),
           emoji: (document.getElementById("fEmojiCustom").value.trim() || document.getElementById("fEmoji").value || undefined),
-          img: document.getElementById("fImg").value.trim() || undefined,
           url: document.getElementById("fUrl").value.trim() || undefined
         };
         if (editingId != null) {
@@ -994,7 +934,12 @@
               return true;
             }
             if (!Array.isArray(parsed.items)) { toast("JSON enthält keine items-Liste"); return false; }
-            state = Object.assign(cloneDefault(), parsed);
+            const def = cloneDefault();
+            state = Object.assign(def, parsed, {
+              mainIcons: Object.assign({}, def.mainIcons, parsed.mainIcons || {}),
+              subStyles: Object.assign({}, def.subStyles, parsed.subStyles || {}),
+              types: Array.isArray(parsed.types) && parsed.types.length ? parsed.types : def.types
+            });
             save(); render(); toast("JSON importiert");
             return true;
           } catch (err) {
@@ -1014,14 +959,19 @@
             const [title, cat, typ, stRaw, minP, maxP, link, note] = parts;
             if (!title) continue;
             const main = mapNotionMain(cat, typ);
+            const parseNum = v => {
+              if (v == null || String(v).trim() === "") return null;
+              const n = Number(String(v).replace(",", "."));
+              return Number.isFinite(n) ? n : null;
+            };
             state.items.push({
               id: Date.now() + Math.random(),
               main,
               sub: cat || "Allgemein",
               type: (typ && typ.toLowerCase() !== "sonstiges") ? typ : (main === "Karten" ? "Karte" : main === "Kosmetik" ? "Parfum" : main === "Zubehör" ? "Zubehör" : "Spiel"),
               status: mapNotionStatus(stRaw),
-              min: minP ? Number(String(minP).replace(",", ".")) : null,
-              max: maxP ? Number(String(maxP).replace(",", ".")) : null,
+              min: parseNum(minP),
+              max: parseNum(maxP),
               name: title,
               url: link || undefined,
               note: note || undefined
@@ -1030,10 +980,15 @@
           } else {
             const [main, sub, type, name, status, min, max] = parts;
             if (!name) continue;
+            const parseNum = v => {
+              if (v == null || String(v).trim() === "") return null;
+              const n = Number(String(v).replace(",", "."));
+              return Number.isFinite(n) ? n : null;
+            };
             state.items.push({
               id: Date.now() + Math.random(), main: main || state.activeMain, sub: sub || "Allgemein", type: type || "Spiel",
               status: ["owned", "shipping", "wishlist"].indexOf(status) !== -1 ? status : "wishlist",
-              min: min ? Number(min) : null, max: max ? Number(max) : null, name
+              min: parseNum(min), max: parseNum(max), name
             });
             count++;
           }
@@ -1055,6 +1010,15 @@
         if (ok) closeModal("importModal");
       };
 
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Escape") return;
+        const openModals = Array.from(document.querySelectorAll(".modal-backdrop.open"));
+        if (openModals.length) {
+          openModals[openModals.length - 1].classList.remove("open");
+        } else if (moreMenu && moreMenu.style.display === "block") {
+          moreMenu.style.display = "none";
+        }
+      });
       window.addEventListener("error", function (ev) {
         try { toast("JS-Fehler: " + (ev.message || "Unbekannt")); } catch (e) {}
       });
