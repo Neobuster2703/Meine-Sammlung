@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sammlungs-Vault 2.4</title>
+    <title>Sammlungs-Vault 2.5 Visual</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,6 +90,30 @@
             border: 1px solid rgba(255, 255, 255, 0.08);
         }
         .tap-active:active { transform: scale(0.97); }
+        .vault-spine {
+            position: relative;
+            overflow: hidden;
+        }
+        .vault-spine::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+            background: var(--spine-color, #38bdf8);
+        }
+        .holo-foil {
+            background: linear-gradient(155deg, #17152b 0%, #0d1324 55%, #1d1629 100%);
+            border: 1px solid rgba(250, 204, 21, 0.55);
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(254, 240, 138, 0.28);
+        }
+        .seal-badge {
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            font-family: "JetBrains Mono", monospace;
+        }
+
     </style>
 </head>
 <body class="font-sans antialiased min-h-screen pb-24 selection:bg-amber-400/30 selection:text-amber-200">
@@ -107,11 +131,11 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                     <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-500 flex items-center justify-center shadow-lg shadow-amber-500/20 text-zinc-950 font-black text-xs shrink-0">
-                        SV2.3
+                        SV2.5
                     </div>
                     <div class="min-w-0">
-                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">Sammlungs-Vault 2.4</h1>
-                        <p class="text-[10px] text-zinc-400 leading-tight hidden sm:block">3-Ebenen-Sammlung · Smart Cover Search · Deal-Log · Sortierung</p>
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">Sammlungs-Vault 2.5 Visual</h1>
+                        <p class="text-[10px] text-zinc-400 leading-tight hidden sm:block">Hüllenrücken & Siegel · Deal-Meter · Set-Fortschritt · Ohne Bild-Quota</p>
                     </div>
                 </div>
 
@@ -211,6 +235,10 @@
                     <span class="text-zinc-400">Offen:</span>
                     <strong id="catBudget" class="text-zinc-100 font-bold tabular-nums">0 €</strong>
                     <span id="catPct" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] text-zinc-300 font-semibold tabular-nums">0%</span>
+                    <button type="button" id="groupSetsBtn" onclick="toggleGroupBySeries()" title="Nach Reihe / Set gruppieren" class="tap-active flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-[10px] font-semibold text-zinc-200 transition">
+                        <span>🧩</span>
+                        <span class="hidden sm:inline">Sets</span>
+                    </button>
                     <button onclick="openThemeModal()" title="Optik dieser Hauptkategorie ändern" class="tap-active flex items-center gap-1 px-2 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-[10px] font-semibold text-zinc-200 transition">
                         <span>🎨</span>
                         <span id="activeThemeLabel" class="hidden sm:inline">Digitales Regal</span>
@@ -340,38 +368,12 @@
                     <label class="block text-xs font-semibold text-zinc-400 mb-1">Notizen / Einkauf</label>
                     <textarea id="inputNotes" rows="2" placeholder="z. B. Flohmarkt, inkl. Controller..." class="w-full bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white resize-none"></textarea>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-zinc-400 mb-1">Foto / Cover</label>
-                    <div class="flex items-center gap-2 mb-2">
-                        <label class="tap-active flex-1 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-xs font-medium text-zinc-200 cursor-pointer">
-                            <span>📷 Foto wählen</span>
-                            <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
-                        </label>
-                        <button type="button" onclick="clearImagePreview()" class="px-3 py-2 rounded-xl bg-zinc-800 text-zinc-400 hover:text-rose-400 text-xs border border-white/10">Entfernen</button>
+                <div class="p-3 rounded-2xl bg-zinc-950/80 border border-white/10 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-xs font-semibold text-zinc-200">Vault-Optik ohne Bild-Quota</p>
+                        <p class="text-[10px] text-zinc-400">Karten nutzen automatisch Plattform-Rücken, Siegel, Holo-Effekte & Deal-Meter.</p>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <input type="url" id="inputImageUrl" placeholder="Oder Bild-URL (https://...)" oninput="previewImageUrl(this.value)" class="flex-1 bg-zinc-950 border border-white/10 rounded-xl px-3.5 py-2 text-xs text-white">
-                        <button type="button" onclick="searchCoverCandidates()" class="tap-active shrink-0 px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs font-semibold transition">
-                            🔎 Cover suchen
-                        </button>
-                        <button type="button" onclick="openGoogleImageSearch()" title="Auf Google Bilder suchen" class="tap-active shrink-0 px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-zinc-200 text-xs font-semibold transition">
-                            ↗
-                        </button>
-                    </div>
-                    <div id="coverPickerBox" class="hidden mt-2 p-2.5 rounded-xl bg-zinc-950 border border-white/10 space-y-2">
-                        <div class="flex items-center gap-1.5">
-                            <input type="text" id="coverQueryInput" onkeydown="if(event.key==='Enter'){event.preventDefault();searchCoverCandidates(true);}" placeholder="Suchbegriff anpassen (z. B. PS5 cover, Amiibo)..." class="flex-1 bg-zinc-900 border border-white/10 rounded-lg px-2.5 py-1.5 text-[11px] text-white">
-                            <button type="button" onclick="searchCoverCandidates(true)" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-semibold">Neu suchen</button>
-                            <button type="button" onclick="closeCoverPicker()" class="text-[11px] text-zinc-400 hover:text-white px-1">✕</button>
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span id="coverPickerStatus" class="text-[11px] text-zinc-400">Suche läuft...</span>
-                        </div>
-                        <div id="coverPickerGrid" class="grid grid-cols-3 gap-2"></div>
-                    </div>
-                    <div id="imagePreviewBox" class="hidden mt-2 w-full h-32 rounded-xl overflow-hidden border border-white/10 bg-zinc-950">
-                        <img id="imagePreview" src="" alt="Vorschau" class="w-full h-full object-cover">
-                    </div>
+                    <input type="hidden" id="inputImageUrl" value="">
                 </div>
                 <div class="flex items-center gap-2 pt-2">
                     <button type="button" id="deleteItemBtn" onclick="deleteCurrentItem()" class="hidden px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-400 text-xs font-semibold">Löschen</button>
@@ -946,6 +948,80 @@
             setTimeout(() => URL.revokeObjectURL(url), 1000);
         }
 
+
+        let groupBySeriesEnabled = false;
+
+        const SPINE_COLORS = {
+            'PS5': '#3b82f6',
+            'PS4': '#2563eb',
+            'PS3': '#334155',
+            'PS2': '#1d4ed8',
+            'PS1': '#94a3b8',
+            'Switch': '#ef4444',
+            'Switch 2': '#f97316',
+            'Game Cube': '#8b5cf6',
+            'N64': '#10b981',
+            'Snes': '#a855f7',
+            'Game Boy': '#84cc16',
+            'DS': '#64748b',
+            'Wii': '#38bdf8',
+            'Xbox': '#22c55e',
+            'Xbox360': '#16a34a',
+            'Xbox One': '#15803d',
+            'Amiibo': '#f59e0b',
+            'Power-Up Bänder': '#ec4899',
+            'Beauty': '#f472b6',
+            'Parfum': '#c084fc'
+        };
+
+        function getSpineColor(item) {
+            if (SPINE_COLORS[item.subCategory]) return SPINE_COLORS[item.subCategory];
+            if (item.mainCategory === 'pokemon') return '#eab308';
+            if (item.mainCategory === 'kosmetik') return '#f472b6';
+            if (item.mainCategory === 'zubehoer') return '#38bdf8';
+            return '#60a5fa';
+        }
+
+        function detectSeriesName(title) {
+            const clean = String(title || '').replace(/\(.*?\)/g, '').trim();
+            const known = ['Pokémon', 'Pok.', 'Zelda', 'Dragon Quest', 'Silent Hill', 'Forza', 'Mario', 'Kirby', 'Metroid', 'Final Fantasy', 'Garados'];
+            for (const k of known) {
+                if (clean.toLowerCase().startsWith(k.toLowerCase()) || clean.toLowerCase().includes(k.toLowerCase())) {
+                    return k.toLowerCase().startsWith('pok') ? 'Pokémon' : k;
+                }
+            }
+            const first = clean.split(/\s+/)[0];
+            return first && first.length > 2 ? first : 'Sonstige';
+        }
+
+        function getDealMeter(item) {
+            const paid = Number(item.paidPrice);
+            const hasPaid = item.paidPrice !== null && item.paidPrice !== '' && !isNaN(paid);
+            const min = Number(item.priceMin), max = Number(item.priceMax);
+            const hMin = item.priceMin !== null && item.priceMin !== '' && !isNaN(min);
+            const hMax = item.priceMax !== null && item.priceMax !== '' && !isNaN(max);
+            if (!hasPaid || (!hMin && !hMax)) return null;
+            const mid = hMin && hMax ? (min + max) / 2 : (hMin ? min : max);
+            if (mid <= 0) return null;
+            const ratio = paid / mid;
+            if (ratio <= 0.78) return { label: 'Schnäppchen', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40' };
+            if (ratio <= 1.08) return { label: 'Im Schnitt', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/40' };
+            return { label: 'Über Schnitt', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40' };
+        }
+
+        function toggleGroupBySeries() {
+            groupBySeriesEnabled = !groupBySeriesEnabled;
+            const btn = document.getElementById('groupSetsBtn');
+            if (btn) {
+                btn.className = 'tap-active flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-semibold transition ' + (
+                    groupBySeriesEnabled
+                        ? 'bg-amber-400 text-zinc-950 border-amber-400'
+                        : 'bg-zinc-800 hover:bg-zinc-700 border-white/10 text-zinc-200'
+                );
+            }
+            renderItems();
+        }
+
         function getActiveMainCat() {
             return mainCats.find(c => c.id === activeMainCatId) || mainCats[0] || { id: 'konsolen', name: 'Konsolen', icon: '🎮', theme: 'shelf' };
         }
@@ -1176,56 +1252,76 @@
             empty.classList.add('hidden');
 
             const theme = cat.theme || 'shelf';
-            if (theme === 'table') {
-                container.innerHTML = `<div class="overflow-x-auto rounded-2xl border border-white/10 bg-zinc-900/80"><table class="w-full text-left text-xs"><thead class="border-b border-white/10 text-zinc-400"><tr><th class="p-3">Titel</th><th class="p-3">Unter</th><th class="p-3">Typ</th><th class="p-3">Preis</th><th class="p-3">Status</th></tr></thead><tbody class="divide-y divide-white/5">${list.map(i => `<tr onclick="openItemModal('${i.id}')" class="hover:bg-zinc-800/60 cursor-pointer"><td class="p-3 font-semibold text-white">${escapeHtml(i.title)}</td><td class="p-3 text-zinc-300">${escapeHtml(i.subCategory)}</td><td class="p-3 text-zinc-400">${escapeHtml(i.type)}</td><td class="p-3 font-mono">${formatRange(i.priceMin, i.priceMax) || '—'}</td><td class="p-3"><button onclick="cycleStatus('${i.id}',event)" class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${statusBadge(i.status)}">${statusShort(i.status)}</button></td></tr>`).join('')}</tbody></table></div>`;
-                return;
-            }
-            if (theme === 'checklist') {
-                container.innerHTML = `<div class="space-y-1.5">${list.map(i => `<div onclick="openItemModal('${i.id}')" class="tap-active minimal-row rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer"><div class="flex items-center gap-3 min-w-0"><button onclick="cycleStatus('${i.id}',event)" class="w-5 h-5 rounded border ${i.status === '✅ Habe ich' ? 'bg-emerald-400 border-emerald-400 text-zinc-950' : 'border-zinc-500 text-transparent'} text-xs font-black flex items-center justify-center shrink-0">✓</button><span class="text-sm font-medium text-white truncate ${i.status === '✅ Habe ich' ? 'line-through text-zinc-400' : ''}">${escapeHtml(i.title)}</span></div><span class="text-[11px] text-zinc-400 shrink-0">${formatRange(i.priceMin, i.priceMax) || escapeHtml(i.subCategory)}</span></div>`).join('')}</div>`;
-                return;
-            }
-            if (theme === 'kanban') {
-                const cols = ['❌ Fehlt', '🚚 Bestellt', '✅ Habe ich'];
-                container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-3 gap-3">${cols.map(col => {
-                    const colItems = list.filter(i => i.status === col);
-                    return `<div class="kanban-col rounded-2xl p-3 space-y-2"><div class="flex items-center justify-between text-xs font-bold text-white pb-1 border-b border-white/10"><span>${col}</span><span class="text-zinc-400">${colItems.length}</span></div>${colItems.map(i => `<div onclick="openItemModal('${i.id}')" class="tap-active bg-zinc-950/90 border border-white/10 rounded-xl p-2.5 cursor-pointer space-y-1"><p class="text-xs font-bold text-white">${escapeHtml(i.title)}</p><p class="text-[10px] text-zinc-400">${escapeHtml(i.subCategory)} · ${escapeHtml(i.type)}</p>${formatRange(i.priceMin, i.priceMax) ? `<p class="text-[10px] font-mono text-amber-300">${formatRange(i.priceMin, i.priceMax)}</p>` : ''}</div>`).join('')}</div>`;
+            const renderListView = (itemsSlice) => {
+                if (theme === 'table') {
+                    return `<div class="overflow-x-auto rounded-2xl border border-white/10 bg-zinc-900/80"><table class="w-full text-left text-xs"><thead class="border-b border-white/10 text-zinc-400"><tr><th class="p-3">Titel</th><th class="p-3">Unter</th><th class="p-3">Typ</th><th class="p-3">Preis</th><th class="p-3">Status</th></tr></thead><tbody class="divide-y divide-white/5">${itemsSlice.map(i => `<tr onclick="openItemModal('${i.id}')" class="hover:bg-zinc-800/60 cursor-pointer"><td class="p-3 font-semibold text-white">${escapeHtml(i.title)}</td><td class="p-3 text-zinc-300">${escapeHtml(i.subCategory)}</td><td class="p-3 text-zinc-400">${escapeHtml(i.type)}</td><td class="p-3 font-mono">${formatRange(i.priceMin, i.priceMax) || '—'}</td><td class="p-3"><button onclick="cycleStatus('${i.id}',event)" class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${statusBadge(i.status)}">${statusShort(i.status)}</button></td></tr>`).join('')}</tbody></table></div>`;
+                }
+                if (theme === 'checklist') {
+                    return `<div class="space-y-1.5">${itemsSlice.map(i => {
+                        const deal = getDealMeter(i);
+                        return `<div onclick="openItemModal('${i.id}')" class="tap-active minimal-row vault-spine rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer" style="--spine-color:${getSpineColor(i)}"><div class="flex items-center gap-3 min-w-0"><button onclick="cycleStatus('${i.id}',event)" class="w-5 h-5 rounded border ${i.status === '✅ Habe ich' ? 'bg-emerald-400 border-emerald-400 text-zinc-950' : 'border-zinc-500 text-transparent'} text-xs font-black flex items-center justify-center shrink-0">✓</button><span class="text-sm font-medium text-white truncate ${i.status === '✅ Habe ich' ? 'line-through text-zinc-400' : ''}">${escapeHtml(i.title)}</span>${deal ? `<span class="px-1.5 py-0.5 rounded border text-[9px] font-bold ${deal.cls}">${deal.label}</span>` : ''}</div><span class="text-[11px] text-zinc-400 shrink-0">${formatRange(i.priceMin, i.priceMax) || escapeHtml(i.subCategory)}</span></div>`;
+                    }).join('')}</div>`;
+                }
+                if (theme === 'kanban') {
+                    const cols = ['❌ Fehlt', '🚚 Bestellt', '✅ Habe ich'];
+                    return `<div class="grid grid-cols-1 md:grid-cols-3 gap-3">${cols.map(col => {
+                        const colItems = itemsSlice.filter(i => i.status === col);
+                        return `<div class="kanban-col rounded-2xl p-3 space-y-2"><div class="flex items-center justify-between text-xs font-bold text-white pb-1 border-b border-white/10"><span>${col}</span><span class="text-zinc-400">${colItems.length}</span></div>${colItems.map(i => `<div onclick="openItemModal('${i.id}')" class="tap-active bg-zinc-950/90 vault-spine border border-white/10 rounded-xl p-2.5 pl-4 cursor-pointer space-y-1" style="--spine-color:${getSpineColor(i)}"><p class="text-xs font-bold text-white">${escapeHtml(i.title)}</p><p class="text-[10px] text-zinc-400">${escapeHtml(i.subCategory)} · ${escapeHtml(i.type)}</p>${formatRange(i.priceMin, i.priceMax) ? `<p class="text-[10px] font-mono text-amber-300">${formatRange(i.priceMin, i.priceMax)}</p>` : ''}</div>`).join('')}</div>`;
+                    }).join('')}</div>`;
+                }
+                if (theme === 'retro') {
+                    const subs = [...new Set(itemsSlice.map(i => i.subCategory))];
+                    const xpHtml = subs.map(s => {
+                        const all = items.filter(i => i.mainCategory === cat.id && i.subCategory === s);
+                        const own = all.filter(i => i.status === '✅ Habe ich').length;
+                        const pct = all.length ? Math.round((own / all.length) * 100) : 0;
+                        return `<div class="px-2.5 py-1.5 rounded bg-[#181224] border border-purple-500/30 min-w-[125px] shrink-0"><div class="flex justify-between font-mono text-[10px] mb-1"><span class="text-teal-300 font-bold">${escapeHtml(s)}</span><span class="text-lime-300">${pct}%</span></div><div class="retro-xp-bar h-1.5 rounded-sm overflow-hidden"><div class="h-full bg-gradient-to-r from-teal-400 to-lime-400" style="width:${pct}%"></div></div></div>`;
+                    }).join('');
+                    return `<div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">${xpHtml}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${itemsSlice.map(i => {
+                        const links = getLinks(i);
+                        const deal = getDealMeter(i);
+                        return `<article onclick="openItemModal('${i.id}')" class="tap-active retro-card vault-spine rounded-lg p-3 pl-4 cursor-pointer flex items-start gap-3" style="--spine-color:${getSpineColor(i)}"><div class="w-11 h-11 rounded bg-[#0f0b17] border border-teal-500/40 shrink-0 flex flex-col items-center justify-center font-mono"><span class="text-[10px] font-bold text-teal-300">${escapeHtml(i.subCategory.slice(0,4))}</span><span class="text-[9px] text-zinc-400">${escapeHtml(i.condition || 'STD')}</span></div><div class="flex-1 min-w-0"><div class="flex items-start justify-between gap-2"><h3 class="text-sm font-bold text-teal-100 font-mono truncate">${escapeHtml(i.title)}</h3><button onclick="cycleStatus('${i.id}',event)" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${statusBadge(i.status)}">${statusShort(i.status)}</button></div><div class="flex flex-wrap gap-1.5 mt-1.5"><span class="px-1.5 py-0.5 rounded-sm bg-teal-500/15 text-teal-300 font-mono text-[10px]">${escapeHtml(i.type)}</span>${formatRange(i.priceMin, i.priceMax) ? `<span class="px-1.5 py-0.5 rounded-sm bg-lime-400/15 text-lime-300 font-mono text-[10px]">${formatRange(i.priceMin, i.priceMax)}</span>` : ''}${deal ? `<span class="px-1.5 py-0.5 rounded-sm border text-[9px] font-mono ${deal.cls}">${deal.label}</span>` : ''}</div><div class="flex gap-2 mt-2 text-[10px] font-mono"><a href="${links.ebay}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-teal-300 hover:underline">eBay ↗</a><a href="${links.idealo}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-sky-300 hover:underline">Idealo ↗</a></div></div></article>`;
+                    }).join('')}</div>`;
+                }
+                if (theme === 'pokemon') {
+                    return `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">${itemsSlice.map(i => {
+                        const links = getLinks(i);
+                        const isHolo = /holo|lv\.x|promo/i.test(i.type || '');
+                        return `<article onclick="openItemModal('${i.id}')" class="tap-active ${isHolo ? 'vault-card holo-foil' : 'vault-card'} rounded-2xl p-3 cursor-pointer flex flex-col justify-between gap-2"><div class="flex items-center justify-between gap-1"><span class="seal-badge px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[9px] font-bold">${escapeHtml(i.type)}</span><button onclick="cycleStatus('${i.id}',event)" class="px-2 py-0.5 rounded-full bg-slate-950/85 border border-amber-400/40 text-[10px] font-bold text-white">${i.status.split(' ')[0]}</button></div><div class="py-2 text-center border-y border-amber-400/15"><p class="text-[10px] font-mono text-amber-300/80 truncate">${escapeHtml(i.subCategory)}</p><h3 class="text-xs sm:text-sm font-extrabold text-amber-50 line-clamp-2 mt-0.5">${escapeHtml(i.title)}</h3>${i.condition ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-amber-300/15 text-amber-200 text-[9px] seal-badge">${escapeHtml(i.condition)}</span>` : ''}</div><div class="space-y-1.5 relative z-10">${formatRange(i.priceMin, i.priceMax) ? `<div class="text-center text-[11px] font-mono font-extrabold text-amber-200">${formatRange(i.priceMin, i.priceMax)}</div>` : ''}<div class="flex gap-1"><a href="${links.cm}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 text-center py-1 rounded-lg bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold">CM ↗</a><a href="${links.ebay}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[10px]">eBay</a></div></div></article>`;
+                    }).join('')}</div>`;
+                }
+                if (theme === 'minimal') {
+                    return `<div class="space-y-2">${itemsSlice.map(i => {
+                        const links = getLinks(i);
+                        const deal = getDealMeter(i);
+                        return `<article onclick="openItemModal('${i.id}')" class="tap-active minimal-row vault-spine rounded-2xl px-4 py-3 cursor-pointer flex items-center justify-between gap-3" style="--spine-color:${getSpineColor(i)}"><div class="min-w-0"><h3 class="text-sm font-semibold text-white truncate">${escapeHtml(i.title)}</h3><div class="flex items-center gap-1.5 text-[11px] text-zinc-400 flex-wrap"><span>${escapeHtml(i.subCategory)}</span><span>·</span><span>${escapeHtml(i.type)}</span>${i.condition ? `<span class="seal-badge px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 text-[9px]">${escapeHtml(i.condition)}</span>` : ''}${deal ? `<span class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${deal.cls}">${deal.label}</span>` : ''}${i.paidPrice ? `<span class="text-emerald-400 font-semibold">gezahlt ${formatEuro(i.paidPrice)}</span>` : ''}</div></div><div class="flex items-center gap-2 shrink-0">${formatRange(i.priceMin, i.priceMax) ? `<span class="text-xs font-bold text-white tabular-nums">${formatRange(i.priceMin, i.priceMax)}</span>` : ''}<a href="${links.idealo}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="hidden sm:inline-block px-2 py-1 rounded-lg bg-zinc-800 text-zinc-300 text-[10px]">Idealo</a><button onclick="cycleStatus('${i.id}',event)" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${statusBadge(i.status)}">${statusShort(i.status)}</button></div></article>`;
+                    }).join('')}</div>`;
+                }
+
+                // Default: shelf (Hüllenrücken & Siegel ohne Bild-Quota)
+                return `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">${itemsSlice.map(i => {
+                    const links = getLinks(i);
+                    const deal = getDealMeter(i);
+                    return `<article onclick="openItemModal('${i.id}')" class="tap-active shelf-card vault-spine rounded-2xl p-3 pl-4 cursor-pointer flex flex-col justify-between gap-2.5" style="--spine-color:${getSpineColor(i)}"><div class="space-y-1.5"><div class="flex items-center justify-between gap-1"><span class="seal-badge px-2 py-0.5 rounded bg-white/10 text-zinc-200 text-[9px] font-bold truncate">${escapeHtml(i.subCategory)}</span><button onclick="cycleStatus('${i.id}',event)" class="px-2 py-0.5 rounded-full bg-black/60 border border-white/15 text-[10px] font-semibold text-white shrink-0">${i.status.split(' ')[0]}</button></div><h3 class="text-sm font-bold text-white leading-snug line-clamp-2">${escapeHtml(i.title)}</h3><div class="flex flex-wrap gap-1">${i.type ? `<span class="text-[10px] text-zinc-400">${escapeHtml(i.type)}</span>` : ''}${i.condition ? `<span class="seal-badge px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-200 text-[9px]">${escapeHtml(i.condition)}</span>` : ''}${deal ? `<span class="px-1.5 py-0.5 rounded border text-[9px] font-semibold ${deal.cls}">${deal.label}</span>` : ''}</div></div><div class="flex items-center justify-between gap-1 pt-1.5 border-t border-white/5"><span class="text-xs font-extrabold text-zinc-100 tabular-nums">${formatRange(i.priceMin, i.priceMax) || '—'}</span><div class="flex gap-1"><a href="${links.idealo}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-semibold">Idealo</a><a href="${links.ebay}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 text-[10px] font-semibold">eBay</a></div></div></article>`;
                 }).join('')}</div>`;
-                return;
-            }
-            if (theme === 'retro') {
-                const subs = [...new Set(list.map(i => i.subCategory))];
-                const xpHtml = subs.map(s => {
-                    const all = items.filter(i => i.mainCategory === cat.id && i.subCategory === s);
-                    const own = all.filter(i => i.status === '✅ Habe ich').length;
-                    const pct = all.length ? Math.round((own / all.length) * 100) : 0;
-                    return `<div class="px-2.5 py-1.5 rounded bg-[#181224] border border-purple-500/30 min-w-[125px] shrink-0"><div class="flex justify-between font-mono text-[10px] mb-1"><span class="text-teal-300 font-bold">${escapeHtml(s)}</span><span class="text-lime-300">${pct}%</span></div><div class="retro-xp-bar h-1.5 rounded-sm overflow-hidden"><div class="h-full bg-gradient-to-r from-teal-400 to-lime-400" style="width:${pct}%"></div></div></div>`;
+            };
+
+            if (groupBySeriesEnabled) {
+                const groups = new Map();
+                list.forEach(item => {
+                    const sName = detectSeriesName(item.title);
+                    if (!groups.has(sName)) groups.set(sName, []);
+                    groups.get(sName).push(item);
+                });
+                container.innerHTML = [...groups.entries()].map(([sName, gItems]) => {
+                    const own = gItems.filter(i => i.status === '✅ Habe ich').length;
+                    const pct = gItems.length ? Math.round((own / gItems.length) * 100) : 0;
+                    return `<section class="space-y-2"><div class="flex items-center justify-between px-1"><div class="flex items-center gap-2"><h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-200">${escapeHtml(sName)}</h4><span class="text-[10px] font-mono text-zinc-400">${own}/${gItems.length} (${pct}%)</span></div><div class="w-24 h-1.5 rounded-full bg-zinc-800 overflow-hidden"><div class="h-full bg-emerald-400" style="width:${pct}%"></div></div></div>${renderListView(gItems)}</section>`;
                 }).join('');
-                container.innerHTML = `<div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">${xpHtml}</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${list.map(i => {
-                    const links = getLinks(i);
-                    return `<article onclick="openItemModal('${i.id}')" class="tap-active retro-card rounded-lg p-3 cursor-pointer flex items-start gap-3"><div class="w-11 h-11 rounded bg-[#0f0b17] border border-teal-500/40 shrink-0 overflow-hidden flex items-center justify-center text-xl">${safeMediaUrl(i.image, true) ? `<img src="${escapeHtml(safeMediaUrl(i.image, true))}" class="w-full h-full object-cover">` : '👾'}</div><div class="flex-1 min-w-0"><div class="flex items-start justify-between gap-2"><h3 class="text-sm font-bold text-teal-100 font-mono truncate">${escapeHtml(i.title)}</h3><button onclick="cycleStatus('${i.id}',event)" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold border ${statusBadge(i.status)}">${statusShort(i.status)}</button></div><div class="flex flex-wrap gap-1.5 mt-1.5"><span class="px-1.5 py-0.5 rounded-sm bg-teal-500/15 text-teal-300 font-mono text-[10px]">${escapeHtml(i.subCategory)}</span><span class="px-1.5 py-0.5 rounded-sm bg-purple-500/20 text-purple-200 font-mono text-[10px]">${escapeHtml(i.type)}</span>${formatRange(i.priceMin, i.priceMax) ? `<span class="px-1.5 py-0.5 rounded-sm bg-lime-400/15 text-lime-300 font-mono text-[10px]">${formatRange(i.priceMin, i.priceMax)}</span>` : ''}</div><div class="flex gap-2 mt-2 text-[10px] font-mono"><a href="${links.ebay}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-teal-300 hover:underline">eBay ↗</a><a href="${links.idealo}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-sky-300 hover:underline">Idealo ↗</a></div></div></article>`;
-                }).join('')}</div>`;
-                return;
-            }
-            if (theme === 'pokemon') {
-                container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">${list.map(i => {
-                    const links = getLinks(i);
-                    return `<article onclick="openItemModal('${i.id}')" class="tap-active vault-card rounded-2xl p-2.5 cursor-pointer flex flex-col justify-between"><div class="relative aspect-[3/4] w-full rounded-xl bg-gradient-to-b from-slate-800/80 to-slate-950 border border-amber-400/25 overflow-hidden flex flex-col items-center justify-center mb-2 p-2 text-center">${safeMediaUrl(i.image, true) ? `<img src="${escapeHtml(safeMediaUrl(i.image, true))}" class="w-full h-full object-cover rounded-lg">` : `<span class="text-4xl mb-1">🃏</span><span class="text-[9px] font-bold text-amber-300/80">${escapeHtml(i.type)}</span>`}<button onclick="cycleStatus('${i.id}',event)" class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full bg-slate-950/85 border border-amber-400/40 text-[10px] font-bold text-white">${i.status.split(' ')[0]}</button></div><div class="space-y-1.5 relative z-10"><h3 class="text-xs sm:text-sm font-bold text-amber-50 line-clamp-2">${escapeHtml(i.title)}</h3><div class="flex flex-wrap gap-1">${formatRange(i.priceMin, i.priceMax) ? `<span class="px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[10px] font-extrabold">${formatRange(i.priceMin, i.priceMax)}</span>` : ''}<span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-100/80 text-[9px]">${escapeHtml(i.type)}</span></div><div class="flex gap-1 pt-1"><a href="${links.cm}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="flex-1 text-center py-1 rounded-lg bg-amber-400/20 border border-amber-400/40 text-amber-200 text-[10px] font-bold">Cardmarket ↗</a><a href="${links.ebay}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-2 py-1 rounded-lg bg-slate-800 text-slate-300 text-[10px]">eBay</a></div></div></article>`;
-                }).join('')}</div>`;
-                return;
-            }
-            if (theme === 'minimal') {
-                container.innerHTML = `<div class="space-y-2">${list.map(i => {
-                    const links = getLinks(i);
-                    return `<article onclick="openItemModal('${i.id}')" class="tap-active minimal-row rounded-2xl px-3.5 py-3 cursor-pointer flex items-center justify-between gap-3"><div class="flex items-center gap-3 min-w-0"><div class="w-10 h-10 rounded-full bg-zinc-800 border border-white/10 shrink-0 overflow-hidden flex items-center justify-center text-lg">${safeMediaUrl(i.image, true) ? `<img src="${escapeHtml(safeMediaUrl(i.image, true))}" class="w-full h-full object-cover">` : cat.icon}</div><div class="min-w-0"><h3 class="text-sm font-semibold text-white truncate">${escapeHtml(i.title)}</h3><div class="flex items-center gap-1.5 text-[11px] text-zinc-400 flex-wrap"><span>${escapeHtml(i.subCategory)}</span><span>·</span><span>${escapeHtml(i.type)}</span>${i.condition ? `<span class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 text-[10px]">${escapeHtml(i.condition)}</span>` : ''}${i.paidPrice ? `<span class="text-emerald-400 font-semibold">gezahlt ${formatEuro(i.paidPrice)}</span>` : ''}${safeMediaUrl(i.link, false) ? `<a href="${escapeHtml(safeMediaUrl(i.link, false))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="text-sky-400 hover:underline">Link ↗</a>` : ''}</div></div></div><div class="flex items-center gap-2 shrink-0">${formatRange(i.priceMin, i.priceMax) ? `<span class="text-xs font-bold text-white tabular-nums">${formatRange(i.priceMin, i.priceMax)}</span>` : ''}<a href="${links.idealo}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="hidden sm:inline-block px-2 py-1 rounded-lg bg-zinc-800 text-zinc-300 text-[10px]">Idealo</a><button onclick="cycleStatus('${i.id}',event)" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border ${statusBadge(i.status)}">${statusShort(i.status)}</button></div></article>`;
-                }).join('')}</div>`;
                 return;
             }
 
-            // Default: shelf (Digitales Regal)
-            container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">${list.map(i => {
-                const links = getLinks(i);
-                return `<article onclick="openItemModal('${i.id}')" class="tap-active shelf-card rounded-2xl overflow-hidden cursor-pointer flex flex-col"><div class="relative aspect-[4/3] w-full bg-gradient-to-br from-blue-600/25 to-zinc-900 flex items-center justify-center overflow-hidden">${safeMediaUrl(i.image, true) ? `<img src="${escapeHtml(safeMediaUrl(i.image, true))}" class="w-full h-full object-cover">` : `<span class="text-4xl">${cat.icon}</span>`}<span class="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/60 border border-white/10 text-white">${escapeHtml(i.subCategory)}</span><button onclick="cycleStatus('${i.id}',event)" class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-black/70 border border-white/15 text-[10px] font-semibold text-white">${i.status.split(' ')[0]}</button></div><div class="p-3 flex-1 flex flex-col justify-between gap-2"><div><h3 class="text-sm font-bold text-white leading-snug line-clamp-2">${escapeHtml(i.title)}</h3><p class="text-[10px] text-zinc-400 mt-0.5">${escapeHtml(i.type)}${i.condition ? ` · ${escapeHtml(i.condition)}` : ''}</p></div><div class="flex items-center justify-between gap-1 pt-1.5 border-t border-white/5"><span class="text-xs font-extrabold text-zinc-100">${formatRange(i.priceMin, i.priceMax) || '—'}</span><div class="flex gap-1"><a href="${links.idealo}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 text-[10px] font-semibold">Idealo</a><a href="${links.ebay}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="px-1.5 py-0.5 rounded bg-white/10 text-zinc-200 text-[10px] font-semibold">eBay</a></div></div></div></article>`;
-            }).join('')}</div>`;
+            container.innerHTML = renderListView(list);
         }
 
         function renderAll() {
@@ -1441,7 +1537,7 @@
                 const stamp = now.toISOString().replace(/[:.]/g, '-').slice(0, 19);
                 const payload = {
                     app: 'Sammlungs-Vault',
-                    version: '2.4',
+                    version: '2.5-visual',
                     exportedAt: now.toISOString(),
                     data: { items, mainCategories: mainCats, subcategories: subCats, typesBySubcat },
                     filters: { activeMainCatId, activeSubCat, activeType, activeStatus }
