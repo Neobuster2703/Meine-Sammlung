@@ -20,64 +20,78 @@
       --ship: #f59e0b;
       --wish: #ef4444;
       --card-bg: #131926;
+      --thumb-grad: linear-gradient(160deg, var(--surface-2), var(--surface));
       --radius: 16px;
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }
 
+    /* Globale Basis-Themes */
     body[data-theme="retro"] {
-      --bg: #0f0b18;
-      --surface: #181226;
-      --surface-2: #231936;
-      --surface-3: #2f2247;
-      --text: #f6efff;
-      --muted: #b09cd4;
-      --border: rgba(236, 72, 153, 0.22);
-      --accent: #ec4899;
-      --accent-soft: rgba(236, 72, 153, 0.18);
-      --accent-text: #ffffff;
-      --card-bg: #171029;
+      --bg: #0f0b18; --surface: #181226; --surface-2: #231936; --surface-3: #2f2247;
+      --text: #f6efff; --muted: #b09cd4; --border: rgba(236, 72, 153, 0.24);
+      --accent: #ec4899; --accent-soft: rgba(236, 72, 153, 0.2); --accent-text: #ffffff;
+      --card-bg: #171029; --font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
-
     body[data-theme="console"] {
-      --bg: #0b111a;
-      --surface: #121b29;
-      --surface-2: #192538;
-      --surface-3: #22324b;
-      --text: #eef4ff;
-      --muted: #8ea3c4;
-      --border: rgba(96, 165, 250, 0.18);
-      --accent: #2563eb;
-      --accent-soft: rgba(37, 99, 235, 0.2);
-      --accent-text: #ffffff;
+      --bg: #0b111a; --surface: #121b29; --surface-2: #192538; --surface-3: #22324b;
+      --text: #eef4ff; --muted: #8ea3c4; --border: rgba(96, 165, 250, 0.18);
+      --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.22); --accent-text: #ffffff;
       --card-bg: #101928;
     }
-
     body[data-theme="pokemon"] {
-      --bg: #140d10;
-      --surface: #1f1419;
-      --surface-2: #2c1b23;
-      --surface-3: #3a232e;
-      --text: #fff4f6;
-      --muted: #d1a3b0;
-      --border: rgba(250, 204, 21, 0.2);
-      --accent: #eab308;
-      --accent-soft: rgba(234, 179, 8, 0.18);
-      --accent-text: #141008;
+      --bg: #140d10; --surface: #1f1419; --surface-2: #2c1b23; --surface-3: #3a232e;
+      --text: #fff4f6; --muted: #d1a3b0; --border: rgba(250, 204, 21, 0.22);
+      --accent: #eab308; --accent-soft: rgba(234, 179, 8, 0.2); --accent-text: #141008;
       --card-bg: #1d1218;
     }
-
     body[data-theme="cards"] {
-      --bg: #0a1411;
-      --surface: #11211c;
-      --surface-2: #182e27;
-      --surface-3: #213d34;
-      --text: #e8f7f2;
-      --muted: #8ebcb0;
-      --border: rgba(45, 212, 191, 0.2);
-      --accent: #14b8a6;
-      --accent-soft: rgba(20, 184, 166, 0.18);
-      --accent-text: #061310;
+      --bg: #0a1411; --surface: #11211c; --surface-2: #182e27; --surface-3: #213d34;
+      --text: #e8f7f2; --muted: #8ebcb0; --border: rgba(45, 212, 191, 0.22);
+      --accent: #14b8a6; --accent-soft: rgba(20, 184, 166, 0.2); --accent-text: #061310;
       --card-bg: #0f201b;
+    }
+
+    /* Unterkategorie-Stile (überschreiben Akzente, Karten & Thumbnails sobald aktiv) */
+    [data-substyle="playstation"] {
+      --accent: #1d4ed8; --accent-soft: rgba(29, 78, 216, 0.24); --accent-text: #ffffff;
+      --border: rgba(59, 130, 246, 0.35); --card-bg: #0e1930;
+      --thumb-grad: linear-gradient(145deg, #0b1938, #1e3a8a 65%, #0f172a);
+    }
+    [data-substyle="xbox"] {
+      --accent: #16a34a; --accent-soft: rgba(22, 163, 74, 0.24); --accent-text: #ffffff;
+      --border: rgba(34, 197, 94, 0.35); --card-bg: #0d1f14;
+      --thumb-grad: linear-gradient(145deg, #071a0e, #14532d 65%, #0f172a);
+    }
+    [data-substyle="nintendo"] {
+      --accent: #e11d48; --accent-soft: rgba(225, 29, 72, 0.24); --accent-text: #ffffff;
+      --border: rgba(244, 63, 94, 0.35); --card-bg: #221018;
+      --thumb-grad: linear-gradient(145deg, #2a0a16, #9f1239 65%, #171222);
+    }
+    [data-substyle="retro-crt"] {
+      --accent: #f43f5e; --accent-soft: rgba(244, 63, 94, 0.24); --accent-text: #ffffff;
+      --border: rgba(251, 113, 133, 0.45); --card-bg: #171026;
+      --thumb-grad: repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 2px, transparent 2px, transparent 5px), linear-gradient(145deg, #3b0764, #831843);
+      --font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    [data-substyle="platin"] {
+      --accent: #cbd5e1; --accent-soft: rgba(203, 213, 225, 0.22); --accent-text: #0f172a;
+      --border: rgba(226, 232, 240, 0.42); --card-bg: #161c26;
+      --thumb-grad: linear-gradient(135deg, #1e293b, #64748b 48%, #cbd5e1 78%, #334155);
+    }
+    [data-substyle="hgss"] {
+      --accent: #eab308; --accent-soft: rgba(234, 179, 8, 0.22); --accent-text: #141008;
+      --border: rgba(234, 179, 8, 0.4); --card-bg: #1f1a10;
+      --thumb-grad: linear-gradient(145deg, #422006, #a16207 60%, #1e3a8a);
+    }
+    [data-substyle="dp"] {
+      --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.22); --accent-text: #08131d;
+      --border: rgba(56, 189, 248, 0.38); --card-bg: #101b29;
+      --thumb-grad: linear-gradient(145deg, #0c4a6e, #4c1d95 70%, #0f172a);
+    }
+    [data-substyle="beauty"] {
+      --accent: #f472b6; --accent-soft: rgba(244, 114, 182, 0.22); --accent-text: #1f0915;
+      --border: rgba(244, 114, 182, 0.35); --card-bg: #21131c;
+      --thumb-grad: linear-gradient(145deg, #4a1936, #9d174d 65%, #1e1620);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -99,136 +113,62 @@
       gap: 12px;
     }
 
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-weight: 800;
-      font-size: 1.15rem;
-      letter-spacing: -0.02em;
-    }
-
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
     .brand-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: var(--accent-text);
-      display: grid;
-      place-items: center;
-      font-size: 0.95rem;
-      font-weight: 900;
+      width: 32px; height: 32px; border-radius: 10px; background: var(--accent);
+      color: var(--accent-text); display: grid; place-items: center; font-size: 0.95rem; font-weight: 900;
     }
-
     .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
     .btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 8px 13px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 8px 13px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
     .btn:active { transform: scale(0.97); }
     .btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
 
     .chips-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      padding: 2px 0;
+      display: flex; align-items: center; gap: 8px; overflow-x: auto;
+      scrollbar-width: none; padding: 2px 0;
     }
     .chips-row::-webkit-scrollbar { display: none; }
 
     .row-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      text-transform: uppercase;
-      flex-shrink: 0;
-      margin-right: 2px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+      color: var(--muted); text-transform: uppercase; flex-shrink: 0; margin-right: 2px;
     }
 
     .chip {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 13px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 7px 13px; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex;
+      align-items: center; gap: 6px;
     }
     .chip.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
     .chip.dashed { border-style: dashed; color: var(--muted); }
 
     .search-input {
-      width: 100%;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 11px 14px;
-      font-size: 0.92rem;
-      outline: none;
+      width: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 13px; padding: 11px 14px; font-size: 0.92rem; outline: none;
     }
     .search-input:focus { border-color: var(--accent); }
 
     .segmented {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 4px;
-      gap: 4px;
+      display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 13px; padding: 4px; gap: 4px;
     }
     .seg-btn {
-      background: transparent;
-      color: var(--muted);
-      border: none;
-      border-radius: 10px;
-      padding: 8px 6px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
+      background: transparent; color: var(--muted); border: none; border-radius: 10px;
+      padding: 8px 6px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 5px;
     }
     .seg-btn.active { background: var(--surface-3); color: var(--text); }
 
     .summary-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
     }
     .summary-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .summary-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.98rem; flex-wrap: wrap; }
@@ -237,7 +177,7 @@
     .price-pill { font-weight: 700; color: var(--text); }
     .progress-track { height: 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
     .progress-fill { height: 100%; background: var(--ok); border-radius: 999px; transition: width 0.25s ease; }
-    .summary-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); }
+    .summary-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); flex-wrap: wrap; gap: 8px; }
     .link-btn { background: none; border: none; color: var(--muted); font-size: 0.78rem; cursor: pointer; padding: 0; }
     .link-btn:hover { color: var(--text); }
 
@@ -245,34 +185,24 @@
     @media (min-width: 740px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
     .item-card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column;
     }
     .thumb {
-      position: relative;
-      aspect-ratio: 1 / 0.88;
-      background: linear-gradient(160deg, var(--surface-2), var(--surface));
-      display: grid;
-      place-items: center;
-      overflow: hidden;
+      position: relative; aspect-ratio: 1 / 0.88; background: var(--thumb-grad);
+      display: grid; place-items: center; overflow: hidden;
     }
     .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .thumb-emoji { font-size: 2.3rem; opacity: 0.92; user-select: none; }
+    .thumb-emoji { font-size: 2.3rem; opacity: 0.95; user-select: none; }
     .sub-tag {
-      position: absolute; top: 9px; left: 9px;
-      background: rgba(10, 13, 20, 0.78); color: #f8fafc;
-      border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
-      padding: 3px 8px; font-size: 0.72rem; font-weight: 700;
+      position: absolute; top: 9px; left: 9px; background: rgba(10, 13, 20, 0.78); color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 3px 8px;
+      font-size: 0.72rem; font-weight: 700;
     }
     .status-dot-btn {
-      position: absolute; top: 8px; right: 8px; width: 30px; height: 30px;
-      border-radius: 999px; border: 1px solid rgba(255,255,255,0.16);
-      background: rgba(10, 13, 20, 0.82); display: grid; place-items: center;
-      font-size: 0.9rem; cursor: pointer;
+      position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.18); background: rgba(10, 13, 20, 0.82);
+      display: grid; place-items: center; font-size: 0.9rem; cursor: pointer;
     }
     .card-body { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .item-title { font-weight: 700; font-size: 0.94rem; line-height: 1.25; cursor: pointer; }
@@ -281,33 +211,36 @@
     .price-label { font-size: 0.82rem; font-weight: 700; color: var(--text); white-space: nowrap; }
     .compare-group { display: inline-flex; gap: 5px; }
     .compare-link {
-      font-size: 0.72rem; font-weight: 700; text-decoration: none;
-      padding: 4px 7px; border-radius: 7px; background: var(--surface-2);
-      color: var(--text); border: 1px solid var(--border);
+      font-size: 0.72rem; font-weight: 700; text-decoration: none; padding: 4px 7px;
+      border-radius: 7px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
     }
     .compare-link.idealo { background: var(--accent-soft); border-color: transparent; }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68);
-      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68); display: none;
+      align-items: center; justify-content: center; padding: 14px; z-index: 999;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      width: min(520px, 100%); max-height: 90vh; overflow-y: auto;
-      background: var(--surface); color: var(--text); border: 1px solid var(--border);
-      border-radius: 18px; padding: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      width: min(560px, 100%); max-height: 92vh; overflow-y: auto; background: var(--surface);
+      color: var(--text); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
     }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .form-grid .full { grid-column: 1 / -1; }
     label.field { display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; color: var(--muted); }
     .field input, .field select, textarea.import-area {
-      width: 100%; background: var(--surface-2); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
-      font-size: 0.9rem; font-family: inherit;
+      width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px; font-size: 0.9rem; font-family: inherit;
     }
-    textarea.import-area { min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+    textarea.import-area { min-height: 140px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
     .modal-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+    .art-preview-wrap {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: center;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+    }
+    .art-canvas { width: 100%; aspect-ratio: 1 / 0.88; border-radius: 10px; display: block; background: #0f172a; }
 
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -316,11 +249,7 @@
       opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 1000;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
-
-    .empty {
-      background: var(--surface); border: 1px dashed var(--border);
-      border-radius: var(--radius); padding: 28px; text-align: center; color: var(--muted);
-    }
+    .empty { background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); padding: 28px; text-align: center; color: var(--muted); }
   </style>
 </head>
 <body data-theme="console">
@@ -339,34 +268,51 @@
 
     <div class="chips-row" id="mainCatRow"></div>
     <div><input class="search-input" id="searchInput" type="search" placeholder="Suche in aktiver Hauptkategorie..." /></div>
+    <div class="chips-row" id="subCatRow"></div>
+    <div class="chips-row" id="typeRow"></div>
 
-    <div class="segmented" id="statusSeg">
+    <!-- Status-Balken: nur sichtbar, sobald eine konkrete Unterkategorie gewählt ist -->
+    <div class="segmented" id="statusSeg" style="display:none;">
       <button type="button" class="seg-btn active" data-status="all">Alle</button>
       <button type="button" class="seg-btn" data-status="wishlist">❌ Fehlt</button>
       <button type="button" class="seg-btn" data-status="shipping">🚚 Bestellt</button>
       <button type="button" class="seg-btn" data-status="owned">✅ Hab ich</button>
     </div>
 
-    <div class="chips-row" id="subCatRow"></div>
-    <div class="chips-row" id="typeRow"></div>
-
     <section class="summary-card" id="summaryCard"></section>
     <section class="grid" id="cardsGrid"></section>
   </div>
 
+  <!-- Design & Unterkategorie-Stil Modal -->
   <div class="modal-backdrop" id="themeModal" role="dialog" aria-modal="true">
     <div class="modal-box">
-      <div class="modal-head"><strong>Design wählen</strong><button type="button" class="btn" data-close="themeModal">✕</button></div>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-        <button type="button" class="btn" data-set-theme="console">Konsolen Design</button>
-        <button type="button" class="btn" data-set-theme="retro">Retro Design</button>
-        <button type="button" class="btn" data-set-theme="pokemon">Pokémon Design</button>
-        <button type="button" class="btn" data-set-theme="cards">Karten Design</button>
+      <div class="modal-head"><strong>Designs &amp; Unterkategorie-Stil</strong><button type="button" class="btn" data-close="themeModal">✕</button></div>
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Basis-Design (Hauptkategorie)</div>
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px;">
+        <button type="button" class="btn" data-set-theme="console">Konsolen</button>
+        <button type="button" class="btn" data-set-theme="retro">Retro</button>
+        <button type="button" class="btn" data-set-theme="pokemon">Pokémon</button>
+        <button type="button" class="btn" data-set-theme="cards">Karten</button>
         <button type="button" class="btn" data-set-theme="default">Clean Dark</button>
+      </div>
+      <div id="subStyleBox" style="border-top:1px solid var(--border); padding-top:12px;">
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Stil für Unterkategorie: <strong id="subStyleTarget">Alle</strong></div>
+        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
+          <button type="button" class="btn" data-set-substyle="">Standard (wie Hauptkategorie)</button>
+          <button type="button" class="btn" data-set-substyle="playstation">PlayStation Stil</button>
+          <button type="button" class="btn" data-set-substyle="xbox">Xbox Stil</button>
+          <button type="button" class="btn" data-set-substyle="nintendo">Nintendo Stil</button>
+          <button type="button" class="btn" data-set-substyle="retro-crt">Retro CRT Stil</button>
+          <button type="button" class="btn" data-set-substyle="platin">Pokémon Platin Stil</button>
+          <button type="button" class="btn" data-set-substyle="hgss">HGSS Gold/Silber Stil</button>
+          <button type="button" class="btn" data-set-substyle="dp">Diamant/Perl Stil</button>
+          <button type="button" class="btn" data-set-substyle="beauty">Beauty / Kosmetik Stil</button>
+        </div>
       </div>
     </div>
   </div>
 
+  <!-- Add Category / Type Modal -->
   <div class="modal-backdrop" id="catModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head"><strong id="catModalTitle">Neu anlegen</strong><button type="button" class="btn" data-close="catModal">✕</button></div>
@@ -383,6 +329,7 @@
     </div>
   </div>
 
+  <!-- Import Modal -->
   <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head"><strong>JSON / CSV Import</strong><button type="button" class="btn" data-close="importModal">✕</button></div>
@@ -402,6 +349,7 @@
     </div>
   </div>
 
+  <!-- Item Modal (inkl. Grafik-Generator) -->
   <div class="modal-backdrop" id="itemModal" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-head"><strong id="itemModalTitle">Neuer Eintrag</strong><button type="button" class="btn" data-close="itemModal">✕</button></div>
@@ -420,8 +368,27 @@
           </label>
           <label class="field">Min Preis (€)<input id="fMin" type="number" step="0.5" placeholder="z. B. 90" /></label>
           <label class="field">Max Preis (€)<input id="fMax" type="number" step="0.5" placeholder="z. B. 160" /></label>
-          <label class="field full">Bild-URL (optional)<input id="fImg" placeholder="https://..." /></label>
+          <label class="field full">Bild-URL (optional)<input id="fImg" placeholder="https://... oder eigene Grafik erstellen" /></label>
           <label class="field full">Shop-Link (optional)<input id="fUrl" placeholder="https://..." /></label>
+
+          <div class="full art-preview-wrap">
+            <canvas class="art-canvas" id="artCanvas" width="320" height="280"></canvas>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <div style="font-size:0.82rem; font-weight:700;">Eigene Grafik erstellen</div>
+              <label class="field">Vorlage
+                <select id="artStyle">
+                  <option value="retro">Retro Cartridge</option>
+                  <option value="platin">Platin Foil</option>
+                  <option value="neon">Neon Arcade</option>
+                  <option value="minimal">Clean Badge</option>
+                </select>
+              </label>
+              <label class="field">Akzentfarbe
+                <input id="artColor" type="color" value="#3b82f6" style="padding:3px; height:36px;" />
+              </label>
+              <button type="button" class="btn primary" id="applyArtBtn">Grafik übernehmen</button>
+            </div>
+          </div>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn" id="deleteItemBtn" style="color:var(--wish); display:none;">Löschen</button>
@@ -438,7 +405,17 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "sammlungs_vault_v4";
+      const STORAGE_KEY = "sammlungs_vault_v5";
+
+      const AUTO_SUB_STYLES = {
+        "PS1": "playstation", "PS2": "playstation", "PS3": "playstation", "PS4": "playstation", "PS5": "playstation",
+        "Xbox": "xbox", "Xbox 360": "xbox", "Xbox One": "xbox",
+        "Nintendo": "nintendo", "Switch": "nintendo", "Switch 2": "nintendo", "Wii": "nintendo", "GameCube": "nintendo", "DS": "nintendo",
+        "Game Boy": "retro-crt", "SNES": "retro-crt", "N64": "retro-crt",
+        "Platin": "platin", "DP & Platin": "platin",
+        "HGSS": "hgss", "HeartGold/SoulSilver": "hgss",
+        "Beauty": "beauty", "Parfum": "beauty"
+      };
 
       const DEFAULT_STATE = {
         theme: "console",
@@ -450,6 +427,7 @@
         lastBackup: null,
         types: ["Spiel", "Zubehör", "Karte", "Parfum", "Pflege"],
         mainIcons: { "Konsolen": "🎮", "Karten": "🃏", "Zubehör": "🧩", "Kosmetik": "🧴" },
+        subStyles: Object.assign({}, AUTO_SUB_STYLES),
         items: [
           { id: 1, main: "Konsolen", sub: "PS1", type: "Spiel", status: "wishlist", min: 90, max: 160, name: "Silent Hill" },
           { id: 2, main: "Konsolen", sub: "PS1", type: "Spiel", status: "wishlist", min: 10, max: 20, name: "Croc 2" },
@@ -487,7 +465,11 @@
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return cloneDefault();
-          return Object.assign(cloneDefault(), JSON.parse(raw));
+          const parsed = JSON.parse(raw);
+          const def = cloneDefault();
+          return Object.assign(def, parsed, {
+            subStyles: Object.assign({}, def.subStyles, parsed.subStyles || {})
+          });
         } catch (e) { return cloneDefault(); }
       }
       function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
@@ -498,8 +480,7 @@
 
       function toast(msg) {
         const el = document.getElementById("toast");
-        el.textContent = msg;
-        el.classList.add("show");
+        el.textContent = msg; el.classList.add("show");
         clearTimeout(toast._t);
         toast._t = setTimeout(() => el.classList.remove("show"), 2200);
       }
@@ -523,6 +504,51 @@
         return "🎮";
       }
 
+      function getSubStyle(sub) {
+        if (!sub || sub === "Alle") return "";
+        if (Object.prototype.hasOwnProperty.call(state.subStyles, sub)) return state.subStyles[sub];
+        return AUTO_SUB_STYLES[sub] || "";
+      }
+
+      function drawArtCanvas() {
+        const canvas = document.getElementById("artCanvas");
+        const ctx = canvas.getContext("2d");
+        const title = (document.getElementById("fName").value || "ITEM").trim();
+        const sub = (document.getElementById("fSub").value || "VAULT").trim();
+        const style = document.getElementById("artStyle").value;
+        const color = document.getElementById("artColor").value || "#3b82f6";
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (style === "platin") {
+          const g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+          g.addColorStop(0, "#1e293b"); g.addColorStop(0.5, "#cbd5e1"); g.addColorStop(1, "#334155");
+          ctx.fillStyle = g; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        } else if (style === "retro") {
+          ctx.fillStyle = "#181028"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = color; ctx.fillRect(18, 22, canvas.width - 36, 42);
+          ctx.strokeStyle = "#f472b6"; ctx.lineWidth = 4; ctx.strokeRect(18, 22, canvas.width - 36, canvas.height - 44);
+        } else if (style === "neon") {
+          ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.strokeStyle = color; ctx.lineWidth = 6; ctx.strokeRect(14, 14, canvas.width - 28, canvas.height - 28);
+        } else {
+          ctx.fillStyle = "#141b29"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = color; ctx.beginPath(); ctx.arc(canvas.width / 2, 108, 44, 0, Math.PI * 2); ctx.fill();
+        }
+
+        ctx.fillStyle = style === "platin" ? "#0f172a" : "#ffffff";
+        ctx.font = "bold 16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(sub.slice(0, 18), canvas.width / 2, 50);
+
+        ctx.font = "bold 24px sans-serif";
+        ctx.fillText(title.slice(0, 16), canvas.width / 2, 178);
+        if (title.length > 16) {
+          ctx.font = "bold 20px sans-serif";
+          ctx.fillText(title.slice(16, 32), canvas.width / 2, 208);
+        }
+      }
+
       function render() {
         document.body.dataset.theme = state.theme === "default" ? "" : state.theme;
         const mains = getMainCategories();
@@ -535,7 +561,13 @@
         }).join("") + `<button type="button" class="chip dashed" id="addMainBtn">+ Hauptkategorie</button>`;
 
         mainRow.querySelectorAll("[data-main]").forEach(btn => {
-          btn.onclick = () => { state.activeMain = btn.dataset.main; state.activeSub = "Alle"; state.activeType = "Alle"; save(); render(); };
+          btn.onclick = () => {
+            state.activeMain = btn.dataset.main;
+            state.activeSub = "Alle";
+            state.activeType = "Alle";
+            state.statusFilter = "all";
+            save(); render();
+          };
         });
 
         document.getElementById("addMainBtn").onclick = () => {
@@ -547,20 +579,23 @@
           openModal("catModal");
         };
 
-        document.querySelectorAll("#statusSeg .seg-btn").forEach(b => {
-          b.classList.toggle("active", b.dataset.status === state.statusFilter);
-          b.onclick = () => { state.statusFilter = b.dataset.status; save(); render(); };
-        });
-
         const mainItems = state.items.filter(i => i.main === state.activeMain);
         const subs = ["Alle"].concat(Array.from(new Set(mainItems.map(i => i.sub))));
         if (subs.indexOf(state.activeSub) === -1) state.activeSub = "Alle";
+
+        const activeSubStyle = getSubStyle(state.activeSub);
+        document.body.dataset.substyle = activeSubStyle;
+
         const subRow = document.getElementById("subCatRow");
         subRow.innerHTML = `<span class="row-label">Unter:</span>` + subs.map(s =>
           `<button type="button" class="chip ${s === state.activeSub ? "active" : ""}" data-sub="${s}">${s}</button>`
         ).join("");
         subRow.querySelectorAll("[data-sub]").forEach(btn => {
-          btn.onclick = () => { state.activeSub = btn.dataset.sub; save(); render(); };
+          btn.onclick = () => {
+            state.activeSub = btn.dataset.sub;
+            if (state.activeSub === "Alle") state.statusFilter = "all";
+            save(); render();
+          };
         });
 
         const types = ["Alle"].concat(Array.from(new Set(state.types.concat(mainItems.map(i => i.type)))));
@@ -581,25 +616,37 @@
           openModal("catModal");
         };
 
-        const owned = mainItems.filter(i => i.status === "owned").length;
-        const shipping = mainItems.filter(i => i.status === "shipping").length;
-        const missing = mainItems.filter(i => i.status === "wishlist").length;
-        const openItems = mainItems.filter(i => i.status !== "owned");
+        // Status-Balken erst in einer Unterkategorie anzeigen
+        const statusSeg = document.getElementById("statusSeg");
+        const inSub = state.activeSub !== "Alle";
+        statusSeg.style.display = inSub ? "grid" : "none";
+        if (inSub) {
+          statusSeg.querySelectorAll(".seg-btn").forEach(b => {
+            b.classList.toggle("active", b.dataset.status === state.statusFilter);
+            b.onclick = () => { state.statusFilter = b.dataset.status; save(); render(); };
+          });
+        }
+
+        const scopeItems = inSub ? mainItems.filter(i => i.sub === state.activeSub) : mainItems;
+        const owned = scopeItems.filter(i => i.status === "owned").length;
+        const shipping = scopeItems.filter(i => i.status === "shipping").length;
+        const missing = scopeItems.filter(i => i.status === "wishlist").length;
+        const openItems = scopeItems.filter(i => i.status !== "owned");
         const openMin = openItems.reduce((s, i) => s + (i.min || 0), 0);
         const openMax = openItems.reduce((s, i) => s + (i.max || 0), 0);
-        const pct = mainItems.length ? Math.round((owned / mainItems.length) * 100) : 0;
+        const pct = scopeItems.length ? Math.round((owned / scopeItems.length) * 100) : 0;
 
         document.getElementById("summaryCard").innerHTML = `
           <div class="summary-top">
             <div class="summary-title">
-              <span>${(state.mainIcons && state.mainIcons[state.activeMain]) || "📁"} ${state.activeMain}</span>
+              <span>${(state.mainIcons && state.mainIcons[state.activeMain]) || "📁"} ${state.activeMain}${inSub ? " · " + state.activeSub : ""}</span>
               <span class="counts">✅ ${owned} &nbsp; 🚚 ${shipping} &nbsp; ❌ ${missing}</span>
             </div>
-            <button type="button" class="btn" id="openThemeBtn">🎨 Design</button>
+            <button type="button" class="btn" id="openThemeBtn">🎨 Stile</button>
           </div>
           <div class="summary-mid">
             <div>Offen: <span class="price-pill">${fmtEur(openMin)}–${fmtEur(openMax)}</span> <span style="color:var(--muted); margin-left:6px;">${pct}%</span></div>
-            <div style="font-size:0.78rem; color:var(--muted);">Nur ${state.activeMain} (kein Gesamtpreis)</div>
+            <div style="font-size:0.78rem; color:var(--muted);">${activeSubStyle ? "Stil: " + activeSubStyle : "Nur diese Kategorie"}</div>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           <div class="summary-foot">
@@ -608,13 +655,16 @@
           </div>
         `;
 
-        document.getElementById("openThemeBtn").onclick = () => openModal("themeModal");
+        document.getElementById("openThemeBtn").onclick = () => {
+          document.getElementById("subStyleTarget").textContent = inSub ? state.activeSub : "Keine Unterkategorie gewählt";
+          document.getElementById("subStyleBox").style.opacity = inSub ? "1" : "0.5";
+          openModal("themeModal");
+        };
         document.getElementById("resetDemoBtn").onclick = () => { state = cloneDefault(); save(); render(); toast("Demo-Liste zurückgesetzt"); };
 
         const q = (state.search || "").trim().toLowerCase();
-        const filtered = mainItems.filter(it => {
-          if (state.statusFilter !== "all" && it.status !== state.statusFilter) return false;
-          if (state.activeSub !== "Alle" && it.sub !== state.activeSub) return false;
+        const filtered = scopeItems.filter(it => {
+          if (inSub && state.statusFilter !== "all" && it.status !== state.statusFilter) return false;
           if (state.activeType !== "Alle" && it.type !== state.activeType) return false;
           if (q && it.name.toLowerCase().indexOf(q) === -1 && it.sub.toLowerCase().indexOf(q) === -1) return false;
           return true;
@@ -630,7 +680,8 @@
           const enc = encodeURIComponent(it.name);
           const idealoUrl = it.url || ("https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc);
           const ebayUrl = "https://www.ebay.de/sch/i.html?_nkw=" + enc;
-          return `<article class="item-card">
+          const cardStyle = getSubStyle(it.sub);
+          return `<article class="item-card" ${cardStyle ? `data-substyle="${cardStyle}"` : ""}>
             <div class="thumb">
               ${it.img ? `<img src="${it.img}" alt="${it.name}" loading="lazy" />` : `<span class="thumb-emoji">${defaultThumbEmoji(it)}</span>`}
               <span class="sub-tag">${it.sub}</span>
@@ -693,10 +744,22 @@
           document.getElementById("fSub").value = state.activeSub !== "Alle" ? state.activeSub : "";
           delBtn.style.display = "none";
         }
+        drawArtCanvas();
         openModal("itemModal");
       }
 
       document.getElementById("openAddBtn").onclick = () => openEditor(null);
+      document.getElementById("fName").oninput = drawArtCanvas;
+      document.getElementById("fSub").oninput = drawArtCanvas;
+      document.getElementById("artStyle").onchange = drawArtCanvas;
+      document.getElementById("artColor").oninput = drawArtCanvas;
+
+      document.getElementById("applyArtBtn").onclick = () => {
+        drawArtCanvas();
+        const dataUrl = document.getElementById("artCanvas").toDataURL("image/png");
+        document.getElementById("fImg").value = dataUrl;
+        toast("Eigene Grafik übernommen");
+      };
 
       document.getElementById("catForm").onsubmit = e => {
         e.preventDefault();
@@ -745,9 +808,20 @@
 
       document.querySelectorAll("[data-close]").forEach(btn => { btn.onclick = () => closeModal(btn.dataset.close); });
       document.querySelectorAll(".modal-backdrop").forEach(bd => { bd.onclick = e => { if (e.target === bd) bd.classList.remove("open"); }; });
+
       document.querySelectorAll("[data-set-theme]").forEach(btn => {
-        btn.onclick = () => { state.theme = btn.dataset.setTheme; save(); closeModal("themeModal"); render(); };
+        btn.onclick = () => { state.theme = btn.dataset.setTheme; save(); closeModal("themeModal"); render(); toast("Basis-Design geändert"); };
       });
+      document.querySelectorAll("[data-set-substyle]").forEach(btn => {
+        btn.onclick = () => {
+          if (state.activeSub === "Alle") return;
+          const styleKey = btn.dataset.setSubstyle;
+          if (styleKey) state.subStyles[state.activeSub] = styleKey;
+          else delete state.subStyles[state.activeSub];
+          save(); closeModal("themeModal"); render(); toast("Unterkategorie-Stil gespeichert");
+        };
+      });
+
       document.getElementById("searchInput").oninput = e => { state.search = e.target.value; render(); };
 
       document.getElementById("backupBtn").onclick = () => {
@@ -758,9 +832,7 @@
         try {
           const blob = new Blob([json], { type: "application/json" });
           const a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = "sammlungs-vault-backup.json";
-          a.click();
+          a.href = URL.createObjectURL(blob); a.download = "sammlungs-vault-backup.json"; a.click();
         } catch (e) {}
         if (navigator.clipboard) navigator.clipboard.writeText(json).catch(() => {});
         render(); toast("Backup erstellt & kopiert");
@@ -776,16 +848,16 @@
           if (Array.isArray(parsed.items)) { state = Object.assign(cloneDefault(), parsed); save(); render(); toast("JSON importiert"); }
           return;
         }
-        const lines = trimmed.split(/\r?\n/).filter(Boolean);
+        const lines = trimmed.split(/?
+/).filter(Boolean);
         let count = 0;
         for (let i = 0; i < lines.length; i++) {
-          const parts = lines[i].split(/[;\t]/).map(s => s.trim());
+          const parts = lines[i].split(/[;	]/).map(s => s.trim());
           if (i === 0 && (parts[0] || "").toLowerCase().indexOf("haupt") === 0) continue;
           const [main, sub, type, name, status, min, max] = parts;
           if (!name) continue;
           state.items.push({
-            id: Date.now() + Math.random(),
-            main: main || state.activeMain, sub: sub || "Allgemein", type: type || "Spiel",
+            id: Date.now() + Math.random(), main: main || state.activeMain, sub: sub || "Allgemein", type: type || "Spiel",
             status: ["owned", "shipping", "wishlist"].indexOf(status) !== -1 ? status : "wishlist",
             min: min ? Number(min) : null, max: max ? Number(max) : null, name
           });
@@ -797,9 +869,7 @@
       document.getElementById("fileInput").onchange = async e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        applyImportText(await file.text());
-        closeModal("importModal");
-        e.target.value = "";
+        applyImportText(await file.text()); closeModal("importModal"); e.target.value = "";
       };
       document.getElementById("runImportBtn").onclick = () => { applyImportText(document.getElementById("importText").value); closeModal("importModal"); };
 
