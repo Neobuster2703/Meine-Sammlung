@@ -27,10 +27,17 @@
 
     /* Globale Basis-Themes */
     body[data-theme="retro"] {
-      --bg: #0f0b18; --surface: #181226; --surface-2: #231936; --surface-3: #2f2247;
-      --text: #f6efff; --muted: #b09cd4; --border: rgba(236, 72, 153, 0.24);
-      --accent: #ec4899; --accent-soft: rgba(236, 72, 153, 0.2); --accent-text: #ffffff;
-      --card-bg: #171029; --font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --bg: #120c1d; --surface: #1c132c; --surface-2: #281b3e; --surface-3: #372554;
+      --text: #fdf4ff; --muted: #d8b4fe; --border: rgba(244, 114, 182, 0.35);
+      --accent: #f472b6; --accent-soft: rgba(244, 114, 182, 0.22); --accent-text: #190914;
+      --card-bg: #191129; --font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --thumb-grad: repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 2px, transparent 2px, transparent 5px), linear-gradient(145deg, #2e1065, #9d174d 62%, #0f172a);
+    }
+    body[data-theme="retro"] .item-card {
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.16), 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    body[data-theme="retro"] .summary-card {
+      background: linear-gradient(160deg, rgba(244,114,182,0.09), var(--surface));
     }
     body[data-theme="console"] {
       --bg: #0b111a; --surface: #121b29; --surface-2: #192538; --surface-3: #22324b;
@@ -87,6 +94,31 @@
       --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.22); --accent-text: #08131d;
       --border: rgba(56, 189, 248, 0.38); --card-bg: #101b29;
       --thumb-grad: linear-gradient(145deg, #0c4a6e, #4c1d95 70%, #0f172a);
+    }
+    [data-substyle="ps-case"] {
+      --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.24); --accent-text: #ffffff;
+      --border: rgba(96, 165, 250, 0.42); --card-bg: #0c1830;
+      --thumb-grad: linear-gradient(180deg, #1d4ed8 0 24px, #0f172a 24px 100%);
+    }
+    [data-substyle="xbox-case"] {
+      --accent: #22c55e; --accent-soft: rgba(34, 197, 94, 0.24); --accent-text: #06150b;
+      --border: rgba(74, 222, 128, 0.42); --card-bg: #0c1e14;
+      --thumb-grad: linear-gradient(180deg, #15803d 0 24px, #09150e 24px 100%);
+    }
+    [data-substyle="ds-case"] {
+      --accent: #e2e8f0; --accent-soft: rgba(226, 232, 240, 0.22); --accent-text: #0f172a;
+      --border: rgba(203, 213, 225, 0.42); --card-bg: #181c24;
+      --thumb-grad: linear-gradient(180deg, #cbd5e1 0 22px, #1e293b 22px 100%);
+    }
+    [data-substyle="wii-case"] {
+      --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.22); --accent-text: #07131c;
+      --border: rgba(125, 211, 252, 0.42); --card-bg: #161d26;
+      --thumb-grad: linear-gradient(180deg, #e2e8f0 0 22px, #0f172a 22px 100%);
+    }
+    [data-substyle="watch"] {
+      --accent: #f59e0b; --accent-soft: rgba(245, 158, 11, 0.24); --accent-text: #1a1204;
+      --border: rgba(251, 191, 36, 0.4); --card-bg: #1b1610;
+      --thumb-grad: radial-gradient(circle at 50% 50%, rgba(251,191,36,0.28), #111827 72%);
     }
     [data-substyle="beauty"] {
       --accent: #f472b6; --accent-soft: rgba(244, 114, 182, 0.22); --accent-text: #1f0915;
@@ -259,16 +291,18 @@
         <span class="brand-badge">SV</span>
         <span>Sammlungs-Vault</span>
       </div>
-      <div class="top-actions">
-        <button type="button" class="btn" id="backupBtn">↓ Backup</button>
-        <button type="button" class="btn" id="importBtn">↑ Import</button>
+      <div class="top-actions" style="position:relative;">
         <button type="button" class="btn primary" id="openAddBtn">+ Neu</button>
+        <button type="button" class="btn" id="moreMenuBtn" aria-label="Mehr Aktionen">⋮</button>
+        <div id="moreMenu" style="display:none; position:absolute; right:0; top:44px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:6px; min-width:165px; z-index:500; box-shadow:0 12px 30px rgba(0,0,0,0.45);">
+          <button type="button" class="btn" id="backupBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↓ Backup</button>
+          <button type="button" class="btn" id="importBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↑ Import</button>
+        </div>
       </div>
     </div>
 
     <div class="chips-row" id="mainCatRow"></div>
-    <div><input class="search-input" id="searchInput" type="search" placeholder="Suche in aktiver Hauptkategorie..." /></div>
-    <div class="chips-row" id="subCatRow"></div>
+<div class="chips-row" id="subCatRow"></div>
     <div class="chips-row" id="typeRow"></div>
 
     <!-- Status-Balken: nur sichtbar, sobald eine konkrete Unterkategorie gewählt ist -->
@@ -307,6 +341,11 @@
           <button type="button" class="btn" data-set-substyle="hgss">HGSS Gold/Silber Stil</button>
           <button type="button" class="btn" data-set-substyle="dp">Diamant/Perl Stil</button>
           <button type="button" class="btn" data-set-substyle="beauty">Beauty / Kosmetik Stil</button>
+          <button type="button" class="btn" data-set-substyle="ps-case">PlayStation Hülle</button>
+          <button type="button" class="btn" data-set-substyle="xbox-case">Xbox Hülle</button>
+          <button type="button" class="btn" data-set-substyle="ds-case">DS Hülle</button>
+          <button type="button" class="btn" data-set-substyle="wii-case">Wii Hülle</button>
+          <button type="button" class="btn" data-set-substyle="watch">Uhr / Edition</button>
         </div>
       </div>
     </div>
@@ -368,6 +407,23 @@
           </label>
           <label class="field">Min Preis (€)<input id="fMin" type="number" step="0.5" placeholder="z. B. 90" /></label>
           <label class="field">Max Preis (€)<input id="fMax" type="number" step="0.5" placeholder="z. B. 160" /></label>
+          <label class="field">Emoji / Symbol (statt Bild)
+            <select id="fEmoji">
+              <option value="">Auto (je nach Kategorie)</option>
+              <option value="🎮">🎮 Controller</option>
+              <option value="💿">💿 PlayStation Hülle / Disc</option>
+              <option value="🟢">🟢 Xbox Hülle</option>
+              <option value="📕">📕 DS Hülle</option>
+              <option value="📀">📀 Wii Hülle</option>
+              <option value="🕹️">🕹️ Switch / Retro</option>
+              <option value="⌚">⌚ Uhr</option>
+              <option value="🃏">🃏 Karte</option>
+              <option value="🗿">🗿 Amiibo / Figur</option>
+              <option value="🧴">🧴 Kosmetik / Parfum</option>
+              <option value="✨">✨ Special Edition</option>
+            </select>
+          </label>
+          <label class="field">Eigenes Emoji<input id="fEmojiCustom" placeholder="z. B. 🎁 oder 🏆" maxlength="4" /></label>
           <label class="field full">Bild-URL (optional)<input id="fImg" placeholder="https://... oder eigene Grafik erstellen" /></label>
           <label class="field full">Shop-Link (optional)<input id="fUrl" placeholder="https://..." /></label>
 
@@ -408,9 +464,10 @@
       const STORAGE_KEY = "sammlungs_vault_v5";
 
       const AUTO_SUB_STYLES = {
-        "PS1": "playstation", "PS2": "playstation", "PS3": "playstation", "PS4": "playstation", "PS5": "playstation",
-        "Xbox": "xbox", "Xbox 360": "xbox", "Xbox One": "xbox",
-        "Nintendo": "nintendo", "Switch": "nintendo", "Switch 2": "nintendo", "Wii": "nintendo", "GameCube": "nintendo", "DS": "nintendo",
+        "PS1": "ps-case", "PS2": "ps-case", "PS3": "ps-case", "PS4": "ps-case", "PS5": "ps-case",
+        "Xbox": "xbox-case", "Xbox360": "xbox-case", "Xbox 360": "xbox-case", "Xbox One": "xbox-case",
+        "DS": "ds-case", "Wii": "wii-case",
+        "Nintendo": "nintendo", "Switch": "nintendo", "Switch 2": "nintendo", "GameCube": "nintendo",
         "Game Boy": "retro-crt", "SNES": "retro-crt", "N64": "retro-crt",
         "Platin": "platin", "DP & Platin": "platin",
         "HGSS": "hgss", "HeartGold/SoulSilver": "hgss",
@@ -507,9 +564,16 @@
       }
       function statusIcon(s) { return s === "owned" ? "✅" : s === "shipping" ? "🚚" : "❌"; }
       function defaultThumbEmoji(it) {
+        if (it && it.emoji) return it.emoji;
+        const sub = (it.sub || "").toLowerCase();
+        if (sub.indexOf("uhr") !== -1 || sub.indexOf("watch") !== -1) return "⌚";
+        if (sub.indexOf("ps") === 0 || sub.indexOf("playstation") !== -1) return "💿";
+        if (sub.indexOf("xbox") !== -1) return "🟢";
+        if (sub === "ds" || sub.indexOf("3ds") !== -1) return "📕";
+        if (sub.indexOf("wii") !== -1) return "📀";
         if (it.type === "Karte" || it.main === "Karten") return "🃏";
         if (it.type === "Parfum" || it.type === "Pflege" || it.main === "Kosmetik") return "🧴";
-        if ((it.sub || "").toLowerCase().indexOf("amiibo") !== -1) return "🗿";
+        if (sub.indexOf("amiibo") !== -1) return "🗿";
         return "🎮";
       }
 
@@ -671,11 +735,9 @@
         };
         document.getElementById("resetDemoBtn").onclick = () => { state = cloneDefault(); save(); render(); toast("Demo-Liste zurückgesetzt"); };
 
-        const q = (state.search || "").trim().toLowerCase();
         const filtered = scopeItems.filter(it => {
           if (inSub && state.statusFilter !== "all" && it.status !== state.statusFilter) return false;
           if (state.activeType !== "Alle" && it.type !== state.activeType) return false;
-          if (q && it.name.toLowerCase().indexOf(q) === -1 && it.sub.toLowerCase().indexOf(q) === -1) return false;
           return true;
         });
 
@@ -743,12 +805,22 @@
           document.getElementById("fStatus").value = it.status;
           document.getElementById("fMin").value = it.min != null ? it.min : "";
           document.getElementById("fMax").value = it.max != null ? it.max : "";
+          const presetEmojis = ["🎮","💿","🟢","📕","📀","🕹️","⌚","🃏","🗿","🧴","✨"];
+          if (it.emoji && presetEmojis.indexOf(it.emoji) !== -1) {
+            document.getElementById("fEmoji").value = it.emoji;
+            document.getElementById("fEmojiCustom").value = "";
+          } else {
+            document.getElementById("fEmoji").value = "";
+            document.getElementById("fEmojiCustom").value = it.emoji || "";
+          }
           document.getElementById("fImg").value = it.img || "";
           document.getElementById("fUrl").value = it.url || "";
           delBtn.style.display = "inline-flex";
         } else {
           document.getElementById("itemModalTitle").textContent = "Neuer Eintrag";
           document.getElementById("itemForm").reset();
+          document.getElementById("fEmoji").value = "";
+          document.getElementById("fEmojiCustom").value = "";
           mainSel.value = state.activeMain;
           document.getElementById("fSub").value = state.activeSub !== "Alle" ? state.activeSub : "";
           delBtn.style.display = "none";
@@ -796,6 +868,7 @@
           status: document.getElementById("fStatus").value,
           min: minV === "" ? null : Number(minV),
           max: maxV === "" ? null : Number(maxV),
+          emoji: (document.getElementById("fEmojiCustom").value.trim() || document.getElementById("fEmoji").value || undefined),
           img: document.getElementById("fImg").value.trim() || undefined,
           url: document.getElementById("fUrl").value.trim() || undefined
         };
@@ -830,10 +903,9 @@
           save(); closeModal("themeModal"); render(); toast("Unterkategorie-Stil gespeichert");
         };
       });
+render(); };
 
-      document.getElementById("searchInput").oninput = e => { state.search = e.target.value; render(); };
-
-      document.getElementById("backupBtn").onclick = () => {
+      document.getElementById("backupBtn").onclick = () => { moreMenu.style.display = "none";
         const now = new Date();
         state.lastBackup = now.toLocaleDateString("de-DE") + ", " + now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
         save();
@@ -857,14 +929,70 @@
         toast(downloaded ? "Backup heruntergeladen & kopiert" : "Backup in Zwischenablage kopiert");
       };
 
-      document.getElementById("importBtn").onclick = () => { document.getElementById("importText").value = ""; openModal("importModal"); };
+      const moreMenu = document.getElementById("moreMenu");
+      const moreMenuBtn = document.getElementById("moreMenuBtn");
+      moreMenuBtn.onclick = e => {
+        e.stopPropagation();
+        moreMenu.style.display = moreMenu.style.display === "block" ? "none" : "block";
+      };
+      document.addEventListener("click", () => { if (moreMenu) moreMenu.style.display = "none"; });
+      document.getElementById("importBtn").onclick = () => { moreMenu.style.display = "none"; document.getElementById("importText").value = ""; openModal("importModal"); };
 
+      function mapNotionStatus(raw) {
+        const s = String(raw || "").toLowerCase();
+        if (s.indexOf("habe") !== -1 || s.indexOf("owned") !== -1 || s.indexOf("✅") !== -1) return "owned";
+        if (s.indexOf("bestellt") !== -1 || s.indexOf("shipping") !== -1 || s.indexOf("🚚") !== -1) return "shipping";
+        return "wishlist";
+      }
+      function mapNotionMain(sub, typ) {
+        const c = String(sub || "").toLowerCase();
+        const t = String(typ || "").toLowerCase();
+        if (c === "beauty" || c === "parfum" || c === "pflege" || c === "kosmetik" || t.indexOf("parfum") !== -1) return "Kosmetik";
+        if (t.indexOf("karte") !== -1 || c.indexOf("hgss") !== -1 || c.indexOf("platin") !== -1 || c.indexOf("karten") !== -1) return "Karten";
+        if (c.indexOf("amiibo") !== -1 || t.indexOf("figur") !== -1 || t.indexOf("zubehör") !== -1) return "Zubehör";
+        return "Konsolen";
+      }
+      function splitCsvLine(line, delim) {
+        const out = [];
+        let cur = "", inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') {
+            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+            else inQ = !inQ;
+          } else if (ch === delim && !inQ) {
+            out.push(cur.trim()); cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        out.push(cur.trim());
+        return out;
+      }
       function applyImportText(text) {
-        const trimmed = (text || "").trim();
+        const trimmed = String(text || "").replace(/^\uFEFF/, "").trim();
         if (!trimmed) { toast("Kein Import-Text vorhanden"); return false; }
-        if (trimmed[0] === "{") {
+        if (trimmed[0] === "{" || trimmed[0] === "[") {
           try {
             const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) {
+              const imported = parsed.filter(x => x && x.name).map(x => ({
+                id: x.id || (Date.now() + Math.random()),
+                main: x.main || state.activeMain,
+                sub: x.sub || "Allgemein",
+                type: x.type || "Spiel",
+                status: ["owned", "shipping", "wishlist"].indexOf(x.status) !== -1 ? x.status : "wishlist",
+                min: x.min != null && x.min !== "" ? Number(x.min) : null,
+                max: x.max != null && x.max !== "" ? Number(x.max) : null,
+                name: String(x.name).trim(),
+                img: x.img,
+                url: x.url
+              }));
+              if (!imported.length) { toast("JSON-Array leer"); return false; }
+              state.items = imported.concat(state.items);
+              save(); render(); toast(imported.length + " Einträge importiert");
+              return true;
+            }
             if (!Array.isArray(parsed.items)) { toast("JSON enthält keine items-Liste"); return false; }
             state = Object.assign(cloneDefault(), parsed);
             save(); render(); toast("JSON importiert");
@@ -877,16 +1005,38 @@
         const lines = trimmed.split(/\r?\n/).filter(Boolean);
         let count = 0;
         for (let i = 0; i < lines.length; i++) {
-          const parts = lines[i].split(/[;\t]/).map(s => s.trim());
-          if (i === 0 && (parts[0] || "").toLowerCase().indexOf("haupt") === 0) continue;
-          const [main, sub, type, name, status, min, max] = parts;
-          if (!name) continue;
-          state.items.push({
-            id: Date.now() + Math.random(), main: main || state.activeMain, sub: sub || "Allgemein", type: type || "Spiel",
-            status: ["owned", "shipping", "wishlist"].indexOf(status) !== -1 ? status : "wishlist",
-            min: min ? Number(min) : null, max: max ? Number(max) : null, name
-          });
-          count++;
+          const line = lines[i];
+          const delim = line.indexOf(";") !== -1 ? ";" : (line.indexOf("\t") !== -1 ? "\t" : ",");
+          const parts = splitCsvLine(line, delim);
+          const h0 = (parts[0] || "").toLowerCase();
+          if (i === 0 && (h0.indexOf("haupt") === 0 || h0 === "titel")) continue;
+          if (delim === "," && parts.length >= 4 && (parts[3].indexOf("Fehlt") !== -1 || parts[3].indexOf("Habe") !== -1 || parts[3].indexOf("Bestellt") !== -1 || parts[3].indexOf("✅") !== -1 || parts[3].indexOf("❌") !== -1 || parts[3].indexOf("🚚") !== -1)) {
+            const [title, cat, typ, stRaw, minP, maxP, link, note] = parts;
+            if (!title) continue;
+            const main = mapNotionMain(cat, typ);
+            state.items.push({
+              id: Date.now() + Math.random(),
+              main,
+              sub: cat || "Allgemein",
+              type: (typ && typ.toLowerCase() !== "sonstiges") ? typ : (main === "Karten" ? "Karte" : main === "Kosmetik" ? "Parfum" : main === "Zubehör" ? "Zubehör" : "Spiel"),
+              status: mapNotionStatus(stRaw),
+              min: minP ? Number(String(minP).replace(",", ".")) : null,
+              max: maxP ? Number(String(maxP).replace(",", ".")) : null,
+              name: title,
+              url: link || undefined,
+              note: note || undefined
+            });
+            count++;
+          } else {
+            const [main, sub, type, name, status, min, max] = parts;
+            if (!name) continue;
+            state.items.push({
+              id: Date.now() + Math.random(), main: main || state.activeMain, sub: sub || "Allgemein", type: type || "Spiel",
+              status: ["owned", "shipping", "wishlist"].indexOf(status) !== -1 ? status : "wishlist",
+              min: min ? Number(min) : null, max: max ? Number(max) : null, name
+            });
+            count++;
+          }
         }
         if (!count) { toast("Keine gültigen CSV-Zeilen gefunden"); return false; }
         save(); render(); toast(count + " Einträge importiert");
