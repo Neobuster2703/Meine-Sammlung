@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sammlungs-Vault 2.3</title>
+    <title>Sammlungs-Vault 2.4</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -110,8 +110,8 @@
                         SV2.3
                     </div>
                     <div class="min-w-0">
-                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">Sammlungs-Vault 2.3</h1>
-                        <p class="text-[10px] text-zinc-400 leading-tight hidden sm:block">3-Ebenen-Sammlung · Unterkategorie-Typen · Backup</p>
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">Sammlungs-Vault 2.4</h1>
+                        <p class="text-[10px] text-zinc-400 leading-tight hidden sm:block">3-Ebenen-Sammlung · Smart Cover Search · Deal-Log · Sortierung</p>
                     </div>
                 </div>
 
@@ -149,14 +149,24 @@
                 </button>
             </div>
 
-            <!-- Search + Status Tabs -->
+            <!-- Search + Sort + Status Tabs -->
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <div class="relative sm:col-span-5">
-                    <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
-                    </svg>
-                    <input type="text" id="searchInput" oninput="renderAll()" placeholder="Suche in aktiver Hauptkategorie..." class="w-full bg-zinc-900/95 border border-white/10 rounded-xl pl-9 pr-8 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-white/25">
-                    <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1">✕</button>
+                <div class="relative sm:col-span-5 flex items-center gap-1.5">
+                    <div class="relative flex-1">
+                        <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/>
+                        </svg>
+                        <input type="text" id="searchInput" oninput="renderAll()" placeholder="Suche in aktiver Hauptkategorie..." class="w-full bg-zinc-900/95 border border-white/10 rounded-xl pl-9 pr-8 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-white/25">
+                        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white p-1">✕</button>
+                    </div>
+                    <button type="button" id="globalSearchBtn" onclick="toggleGlobalSearch()" title="In allen Hauptkategorien suchen" class="shrink-0 px-2 py-1.5 rounded-xl bg-zinc-900 border border-white/10 text-[11px] font-semibold text-zinc-400 hover:text-white transition">🌐</button>
+                    <select id="sortSelect" onchange="renderAll()" title="Sortierung" class="shrink-0 bg-zinc-900/95 border border-white/10 rounded-xl px-2 py-1.5 text-[11px] text-zinc-200 focus:outline-none">
+                        <option value="default">Standard</option>
+                        <option value="title-asc">A–Z</option>
+                        <option value="price-asc">Preis ↑</option>
+                        <option value="price-desc">Preis ↓</option>
+                        <option value="status">Status</option>
+                    </select>
                 </div>
                 <div class="sm:col-span-7 grid grid-cols-4 gap-1 bg-zinc-900/95 p-1 rounded-xl border border-white/5">
                     <button onclick="setStatusFilter('ALL')" data-status="ALL" class="status-tab py-1 px-1 rounded-lg text-[11px] font-semibold transition truncate">Alle</button>
@@ -211,9 +221,15 @@
                 <div id="catBarHave" class="h-full bg-emerald-400 transition-all duration-500" style="width: 0%"></div>
                 <div id="catBarOrdered" class="h-full bg-amber-400 transition-all duration-500" style="width: 0%"></div>
             </div>
-            <div class="flex items-center justify-between mt-1.5 text-[10px] text-zinc-500">
-                <span id="lastBackupCompact">Letztes Backup: noch keins</span>
-                <button onclick="openBackupModal()" class="text-zinc-400 hover:text-emerald-300 transition">Backup & Export →</button>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-1.5 text-[10px] text-zinc-500">
+                <div class="flex items-center gap-2">
+                    <span id="lastBackupCompact">Letztes Backup: noch keins</span>
+                    <span id="backupReminderBadge" class="hidden px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-semibold">Backup empfohlen</span>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="catDealSummary" class="text-zinc-400 tabular-nums">Gezahlt: 0 €</span>
+                    <button onclick="openBackupModal()" class="text-zinc-400 hover:text-emerald-300 transition">Backup & Export →</button>
+                </div>
             </div>
         </section>
 
@@ -343,9 +359,13 @@
                         </button>
                     </div>
                     <div id="coverPickerBox" class="hidden mt-2 p-2.5 rounded-xl bg-zinc-950 border border-white/10 space-y-2">
+                        <div class="flex items-center gap-1.5">
+                            <input type="text" id="coverQueryInput" onkeydown="if(event.key==='Enter'){event.preventDefault();searchCoverCandidates(true);}" placeholder="Suchbegriff anpassen (z. B. PS5 cover, Amiibo)..." class="flex-1 bg-zinc-900 border border-white/10 rounded-lg px-2.5 py-1.5 text-[11px] text-white">
+                            <button type="button" onclick="searchCoverCandidates(true)" class="px-2.5 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-[11px] font-semibold">Neu suchen</button>
+                            <button type="button" onclick="closeCoverPicker()" class="text-[11px] text-zinc-400 hover:text-white px-1">✕</button>
+                        </div>
                         <div class="flex items-center justify-between gap-2">
                             <span id="coverPickerStatus" class="text-[11px] text-zinc-400">Suche läuft...</span>
-                            <button type="button" onclick="closeCoverPicker()" class="text-[11px] text-zinc-400 hover:text-white">Schließen</button>
                         </div>
                         <div id="coverPickerGrid" class="grid grid-cols-3 gap-2"></div>
                     </div>
@@ -667,6 +687,8 @@
         let returnToItemModalAfterSubCat = false;
         let returnToItemModalAfterType = false;
         let lastBackupTimestamp = null;
+        let changesSinceBackup = 0;
+        let globalSearchEnabled = false;
         let pendingRestorePayload = null;
         let pendingCsvRows = [];
 
@@ -862,6 +884,7 @@
 
             const meta = safeParse(safeStorageGet(STORAGE_META_KEY), {});
             lastBackupTimestamp = meta.lastBackupAt || null;
+            changesSinceBackup = Number(meta.changesSinceBackup || 0);
 
             if (!mainCats.some(c => c.id === activeMainCatId)) {
                 activeMainCatId = mainCats[0]?.id || 'konsolen';
@@ -880,7 +903,15 @@
         }
 
         function saveBackupMeta() {
-            safeStorageSet(STORAGE_META_KEY, JSON.stringify({ lastBackupAt: lastBackupTimestamp }));
+            safeStorageSet(STORAGE_META_KEY, JSON.stringify({
+                lastBackupAt: lastBackupTimestamp,
+                changesSinceBackup
+            }));
+        }
+
+        function markDirtyChange() {
+            changesSinceBackup += 1;
+            saveBackupMeta();
         }
 
         function formatBackupDate(iso) {
@@ -894,6 +925,11 @@
             const label = `Letztes Backup: ${formatBackupDate(lastBackupTimestamp)}`;
             document.getElementById('lastBackupCompact').textContent = label;
             document.getElementById('lastBackupModalLabel').textContent = label;
+            const reminder = document.getElementById('backupReminderBadge');
+            if (reminder) {
+                reminder.classList.toggle('hidden', changesSinceBackup < 8);
+                reminder.textContent = `${changesSinceBackup} Änderungen seit Backup`;
+            }
             document.getElementById('exportFilteredCount').textContent = `${getFilteredItems().length} Einträge`;
             document.getElementById('exportAllCount').textContent = `${items.length} Einträge`;
         }
@@ -933,12 +969,36 @@
             });
         }
 
+        function toggleGlobalSearch() {
+            globalSearchEnabled = !globalSearchEnabled;
+            const btn = document.getElementById('globalSearchBtn');
+            const input = document.getElementById('searchInput');
+            if (btn) {
+                btn.className = 'shrink-0 px-2 py-1.5 rounded-xl border text-[11px] font-semibold transition ' + (
+                    globalSearchEnabled
+                        ? 'bg-sky-400 text-zinc-950 border-sky-400'
+                        : 'bg-zinc-900 border-white/10 text-zinc-400 hover:text-white'
+                );
+            }
+            if (input) {
+                input.placeholder = globalSearchEnabled
+                    ? 'Globale Suche in allen Kategorien...'
+                    : 'Suche in aktiver Hauptkategorie...';
+            }
+            renderAll();
+        }
+
         function getFilteredItems() {
-            const search = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
-            return items.filter(item => {
-                if (item.mainCategory !== activeMainCatId) return false;
-                if (activeSubCat !== 'ALL' && item.subCategory !== activeSubCat) return false;
-                if (activeType !== 'ALL' && item.type !== activeType) return false;
+            const searchInput = document.getElementById('searchInput');
+            const search = (searchInput?.value || '').trim().toLowerCase();
+            const clearBtn = document.getElementById('clearSearchBtn');
+            if (clearBtn) clearBtn.classList.toggle('hidden', !search);
+            const sortMode = document.getElementById('sortSelect')?.value || 'default';
+
+            const filtered = items.filter(item => {
+                if (!globalSearchEnabled && item.mainCategory !== activeMainCatId) return false;
+                if (!globalSearchEnabled && activeSubCat !== 'ALL' && item.subCategory !== activeSubCat) return false;
+                if (!globalSearchEnabled && activeType !== 'ALL' && item.type !== activeType) return false;
                 if (activeStatus !== 'ALL' && item.status !== activeStatus) return false;
                 if (search) {
                     const hay = `${item.title} ${item.subCategory} ${item.type} ${item.condition || ''} ${item.notes || ''}`.toLowerCase();
@@ -946,6 +1006,37 @@
                 }
                 return true;
             });
+
+            const priceMid = (it) => {
+                const min = Number(it.priceMin), max = Number(it.priceMax);
+                const hMin = it.priceMin !== null && it.priceMin !== '' && !isNaN(min);
+                const hMax = it.priceMax !== null && it.priceMax !== '' && !isNaN(max);
+                if (hMin && hMax) return (min + max) / 2;
+                if (hMin) return min;
+                if (hMax) return max;
+                return Number.POSITIVE_INFINITY;
+            };
+            const statusRank = { '❌ Fehlt': 0, '🚚 Bestellt': 1, '✅ Habe ich': 2 };
+
+            if (sortMode === 'title-asc') {
+                return filtered.sort((a, b) => a.title.localeCompare(b.title, 'de'));
+            }
+            if (sortMode === 'price-asc') {
+                return filtered.sort((a, b) => priceMid(a) - priceMid(b));
+            }
+            if (sortMode === 'price-desc') {
+                return filtered.sort((a, b) => {
+                    const pa = priceMid(a), pb = priceMid(b);
+                    if (!Number.isFinite(pa) && !Number.isFinite(pb)) return 0;
+                    if (!Number.isFinite(pa)) return 1;
+                    if (!Number.isFinite(pb)) return -1;
+                    return pb - pa;
+                });
+            }
+            if (sortMode === 'status') {
+                return filtered.sort((a, b) => (statusRank[a.status] ?? 9) - (statusRank[b.status] ?? 9));
+            }
+            return filtered;
         }
 
         function formatEuro(v) {
@@ -1061,6 +1152,12 @@
             document.getElementById('catPct').textContent = `${pct}%`;
             document.getElementById('catBarHave').style.width = `${pct}%`;
             document.getElementById('catBarOrdered').style.width = `${oPct}%`;
+            const totalPaid = catItems.reduce((sum, it) => {
+                const p = Number(it.paidPrice);
+                return (it.paidPrice !== null && it.paidPrice !== '' && !isNaN(p)) ? sum + p : sum;
+            }, 0);
+            const dealEl = document.getElementById('catDealSummary');
+            if (dealEl) dealEl.textContent = totalPaid > 0 ? `Gezahlt: ${formatEuro(totalPaid)}` : 'Gezahlt: 0 €';
             const themeObj = THEMES.find(t => t.id === cat.theme) || THEMES[0];
             document.getElementById('activeThemeLabel').textContent = themeObj.label;
         }
@@ -1344,13 +1441,14 @@
                 const stamp = now.toISOString().replace(/[:.]/g, '-').slice(0, 19);
                 const payload = {
                     app: 'Sammlungs-Vault',
-                    version: '2.3',
+                    version: '2.4',
                     exportedAt: now.toISOString(),
                     data: { items, mainCategories: mainCats, subcategories: subCats, typesBySubcat },
                     filters: { activeMainCatId, activeSubCat, activeType, activeStatus }
                 };
                 triggerDownload(JSON.stringify(payload, null, 2), `sammlungs-vault-backup-${stamp}.json`, 'application/json;charset=utf-8');
                 lastBackupTimestamp = now.toISOString();
+                changesSinceBackup = 0;
                 saveBackupMeta();
                 renderBackupIndicators();
                 showToast('🛡️', 'JSON-Backup heruntergeladen');
@@ -1517,10 +1615,31 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = ev => {
-                pendingImageBase64 = ev.target.result;
-                document.getElementById('inputImageUrl').value = '';
-                document.getElementById('imagePreview').src = pendingImageBase64;
-                document.getElementById('imagePreviewBox').classList.remove('hidden');
+                const img = new Image();
+                img.onload = () => {
+                    const maxSide = 900;
+                    let w = img.width, h = img.height;
+                    if (w > maxSide || h > maxSide) {
+                        if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+                        else { w = Math.round((w * maxSide) / h); h = maxSide; }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w; canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    pendingImageBase64 = canvas.toDataURL('image/jpeg', 0.82);
+                    document.getElementById('inputImageUrl').value = '';
+                    document.getElementById('imagePreview').src = pendingImageBase64;
+                    document.getElementById('imagePreviewBox').classList.remove('hidden');
+                    showToast('📷', 'Foto komprimiert');
+                };
+                img.onerror = () => {
+                    pendingImageBase64 = ev.target.result;
+                    document.getElementById('inputImageUrl').value = '';
+                    document.getElementById('imagePreview').src = pendingImageBase64;
+                    document.getElementById('imagePreviewBox').classList.remove('hidden');
+                };
+                img.src = ev.target.result;
             };
             reader.readAsDataURL(file);
         }
@@ -1564,101 +1683,126 @@
             window.open(`https://www.google.com/search?tbm=isch&q=${q}`, '_blank', 'noopener,noreferrer');
         }
 
-        async function searchCoverCandidates() {
+        function normalizeSearchTitle(raw) {
+            return String(raw || '')
+                .replace(/\(.*?\)/g, ' ')
+                .replace(/^pok\.?\s+/i, 'Pokémon ')
+                .replace(/\bsnes\b/i, 'Super Nintendo')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function scoreCandidate(label, title, subName) {
+            const hay = `${label || ''} ${subName || ''}`.toLowerCase();
+            const tokens = normalizeSearchTitle(title).toLowerCase().split(/\s+/).filter(t => t.length > 2);
+            let score = 0;
+            tokens.forEach(tok => { if (hay.includes(tok)) score += 2; });
+            if (subName && hay.includes(subName.toLowerCase())) score += 2;
+            return score;
+        }
+
+        async function searchCoverCandidates(useCustomQuery = false) {
             const { title, mainId, subName, typeName } = buildCoverQuery();
             const box = document.getElementById('coverPickerBox');
             const status = document.getElementById('coverPickerStatus');
             const grid = document.getElementById('coverPickerGrid');
-            if (!title) {
+            const qInput = document.getElementById('coverQueryInput');
+            const activeQuery = (useCustomQuery && qInput?.value.trim()) ? qInput.value.trim() : title;
+            if (!activeQuery) {
                 showToast('ℹ️', 'Bitte zuerst einen Titel eingeben');
                 return;
             }
+            if (qInput && !useCustomQuery) {
+                qInput.value = `${normalizeSearchTitle(title)} ${subName}`.trim();
+            }
             box.classList.remove('hidden');
             grid.innerHTML = '';
-            status.textContent = `Suche Vorschläge für „${title}“...`;
+            status.textContent = `Suche Vorschläge für „${activeQuery}“...`;
 
             const candidates = [];
             const seen = new Set();
-            const addCandidate = (url, label, source) => {
+            const addCandidate = (url, label, source, bonus = 0) => {
                 const safe = safeMediaUrl(url, false);
                 if (!safe || seen.has(safe)) return;
                 seen.add(safe);
-                candidates.push({ url: safe, label, source });
+                candidates.push({ url: safe, label, source, score: scoreCandidate(label, activeQuery, subName) + bonus });
             };
 
             const tasks = [];
+            const cleanName = normalizeSearchTitle(activeQuery);
 
-            // 1) Pokémon-Karten: TCGdex (kein API-Key nötig)
-            if (mainId === 'pokemon' || /karten|pokemon|pok\.|holo|lv\.x/i.test(`${title} ${subName}`)) {
+            // 1) Pokémon-Karten: TCGdex (DE -> EN)
+            if (mainId === 'pokemon' || /karten|pokemon|pok\.|holo|lv\.x/i.test(`${activeQuery} ${subName}`)) {
                 tasks.push((async () => {
                     try {
-                        const cleanName = title.replace(/\(.*?\)/g, '').replace(/^pok\.?\s*/i, 'Pokémon ').trim();
-                        const res = await fetch(`https://api.tcgdex.net/v2/de/cards?name=${encodeURIComponent(cleanName)}`);
-                        const data = res.ok ? await res.json() : [];
-                        const list = Array.isArray(data) && data.length ? data : await (async () => {
-                            const r2 = await fetch(`https://api.tcgdex.net/v2/en/cards?name=${encodeURIComponent(cleanName)}`);
-                            return r2.ok ? await r2.json() : [];
-                        })();
-                        (list || []).slice(0, 6).forEach(card => {
-                            if (card?.image) {
-                                addCandidate(`${card.image}/high.webp`, card.name || title, 'TCGdex');
+                        for (const lang of ['de', 'en']) {
+                            const res = await fetch(`https://api.tcgdex.net/v2/${lang}/cards?name=${encodeURIComponent(cleanName)}`);
+                            if (!res.ok) continue;
+                            const data = await res.json();
+                            if (Array.isArray(data) && data.length) {
+                                data.slice(0, 6).forEach(card => {
+                                    if (card?.image) addCandidate(`${card.image}/high.webp`, `${card.name || cleanName} (${lang.toUpperCase()})`, 'TCGdex', 4);
+                                });
+                                break;
                             }
-                        });
+                        }
                     } catch (_) {}
                 })());
             }
 
             // 2) Kosmetik / Pflege: Open Beauty Facts
-            if (mainId === 'kosmetik' || /beauty|parfum|pflege|aloe|creme/i.test(`${title} ${subName}`)) {
+            if (mainId === 'kosmetik' || /beauty|parfum|pflege|aloe|creme/i.test(`${activeQuery} ${subName}`)) {
                 tasks.push((async () => {
                     try {
-                        const res = await fetch(`https://world.openbeautyfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(title)}&search_simple=1&action=process&json=1&page_size=5`);
+                        const res = await fetch(`https://world.openbeautyfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(cleanName)}&search_simple=1&action=process&json=1&page_size=5`);
                         if (!res.ok) return;
                         const data = await res.json();
                         (data.products || []).forEach(p => {
                             if (p.image_front_small_url || p.image_url) {
-                                addCandidate(p.image_front_small_url || p.image_url, p.product_name || title, 'BeautyFacts');
+                                addCandidate(p.image_front_small_url || p.image_url, p.product_name || cleanName, 'BeautyFacts', 3);
                             }
                         });
                     } catch (_) {}
                 })());
             }
 
-            // 3) Open Library (für Bücher/Guides)
+            // 3) Wikipedia DE zuerst, dann EN
+            for (const lang of ['de', 'en']) {
+                tasks.push((async () => {
+                    try {
+                        const q = mainId === 'pokemon' ? `${cleanName} Pokémon` : `${cleanName} ${subName}`.trim();
+                        const params = new URLSearchParams({
+                            action: 'query',
+                            format: 'json',
+                            origin: '*',
+                            generator: 'search',
+                            gsrsearch: q,
+                            gsrlimit: '4',
+                            prop: 'pageimages',
+                            piprop: 'thumbnail',
+                            pithumbsize: '400'
+                        });
+                        const res = await fetch(`https://${lang}.wikipedia.org/w/api.php?${params.toString()}`);
+                        if (!res.ok) return;
+                        const data = await res.json();
+                        Object.values(data?.query?.pages || {}).forEach(p => {
+                            if (p?.thumbnail?.source) {
+                                addCandidate(p.thumbnail.source, p.title || cleanName, `Wiki ${lang.toUpperCase()}`, lang === 'de' ? 2 : 1);
+                            }
+                        });
+                    } catch (_) {}
+                })());
+            }
+
+            // 4) Open Library (Bücher / Guides)
             tasks.push((async () => {
                 try {
-                    const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(title)}&limit=3`);
+                    const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(cleanName)}&limit=3`);
                     if (!res.ok) return;
                     const data = await res.json();
                     (data.docs || []).forEach(doc => {
                         if (doc.cover_i) {
-                            addCandidate(`https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`, doc.title || title, 'OpenLibrary');
-                        }
-                    });
-                } catch (_) {}
-            })());
-
-            // 4) Wikipedia als ruhiger Fallback (ohne erzwungenes "cover OR box OR card")
-            tasks.push((async () => {
-                try {
-                    const q = mainId === 'pokemon' ? `${title} Pokemon` : `${title} ${subName}`.trim();
-                    const params = new URLSearchParams({
-                        action: 'query',
-                        format: 'json',
-                        origin: '*',
-                        generator: 'search',
-                        gsrsearch: q,
-                        gsrlimit: '4',
-                        prop: 'pageimages',
-                        piprop: 'thumbnail',
-                        pithumbsize: '360'
-                    });
-                    const res = await fetch(`https://en.wikipedia.org/w/api.php?${params.toString()}`);
-                    if (!res.ok) return;
-                    const data = await res.json();
-                    Object.values(data?.query?.pages || {}).forEach(p => {
-                        if (p?.thumbnail?.source) {
-                            addCandidate(p.thumbnail.source, p.title || title, 'Wikipedia');
+                            addCandidate(`https://covers.openlibrary.org/b/id/${doc.cover_i}-M.jpg`, doc.title || cleanName, 'OpenLibrary', 0);
                         }
                     });
                 } catch (_) {}
@@ -1667,13 +1811,13 @@
             await Promise.allSettled(tasks);
 
             if (!candidates.length) {
-                const webQuery = encodeURIComponent(`${title} ${subName} ${typeName}`.trim());
-                status.innerHTML = `Keine direkten Treffer. <a href="https://www.google.com/search?tbm=isch&q=${webQuery}" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline">Bildersuche öffnen ↗</a>`;
+                const webQuery = encodeURIComponent(`${activeQuery} ${typeName}`.trim());
+                status.innerHTML = `Keine direkten Treffer. <a href="https://www.google.com/search?tbm=isch&q=${webQuery}" target="_blank" rel="noopener noreferrer" class="text-sky-400 underline">Google Bildersuche ↗</a>`;
                 return;
             }
 
-            const top = candidates.slice(0, 6);
-            status.textContent = `${top.length} Vorschläge – antippen zum Übernehmen:`;
+            const top = candidates.sort((a, b) => b.score - a.score).slice(0, 6);
+            status.textContent = `${top.length} Vorschläge (sortiert nach Relevanz) – antippen zum Übernehmen:`;
             grid.innerHTML = top.map((c, idx) => `
                 <button type="button" onclick="applyCoverCandidate(${idx})" class="group relative aspect-[4/3] rounded-lg overflow-hidden border border-white/15 hover:border-sky-400 bg-zinc-900 text-left transition">
                     <img src="${escapeHtml(c.url)}" alt="${escapeHtml(c.label)}" loading="lazy" onerror="this.closest('button').classList.add('hidden')" class="w-full h-full object-cover">
@@ -1725,6 +1869,7 @@
                 if (idx !== -1) items[idx] = entry;
             } else items.unshift(entry);
             saveState();
+            markDirtyChange();
             renderAll();
             closeModal('itemModal');
             showToast('💾', 'Gespeichert');
