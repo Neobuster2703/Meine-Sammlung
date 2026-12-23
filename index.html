@@ -903,7 +903,6 @@
           save(); closeModal("themeModal"); render(); toast("Unterkategorie-Stil gespeichert");
         };
       });
-render(); };
 
       document.getElementById("backupBtn").onclick = () => { moreMenu.style.display = "none";
         const now = new Date();
@@ -985,6 +984,7 @@ render(); };
                 min: x.min != null && x.min !== "" ? Number(x.min) : null,
                 max: x.max != null && x.max !== "" ? Number(x.max) : null,
                 name: String(x.name).trim(),
+                emoji: x.emoji,
                 img: x.img,
                 url: x.url
               }));
