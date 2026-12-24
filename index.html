@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Meine Sammlung (v18)</title>
+  <title>Meine Sammlung (v18.8)</title>
   <meta name="theme-color" content="#2563eb" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src https://generativelanguage.googleapis.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self';" />
@@ -800,7 +800,7 @@
             <option value="gemini-2.5-pro">gemini-2.5-pro (sehr genau)</option>
           </select>
         </label>
-        <div class="scan-hint">Hinweis: Der API-Key wird ausschließlich in <code>localStorage</code> auf diesem Gerät gespeichert und nicht in JSON-Backups oder CSV-Exporte geschrieben. Bei direktem Browser-Aufruf wird er als Query-Parameter an die Gemini-API gesendet.</div>
+        <div class="scan-hint">Hinweis: Der API-Key wird primär im Arbeitsspeicher und in <code>sessionStorage</code> gehalten (nicht in JSON-Backups oder CSV-Exporten) und per <code>x-goog-api-key</code>-Header an die Gemini-API gesendet. Ein evtl. vorhandener Legacy-Eintrag in <code>localStorage</code> wird beim Speichern oder Löschen entfernt.</div>
         <div class="modal-actions">
           <button type="button" class="btn danger-text" id="clearAiKeyBtn">Key löschen</button>
           <div class="actions-right">
@@ -984,6 +984,7 @@
         return Number.isFinite(n) && n >= 0 ? n : null;
       }
       function sanitizeEmoji(raw) {
+        if (typeof raw === "string") raw = raw.replace(/[\u0000-\u001F\u007F-\u009F]/g, "");
         if (raw == null) return undefined;
         const s = String(raw).trim();
         if (!s || s.length > 32) return undefined;
@@ -1055,7 +1056,7 @@
           if (serialized.length > 4.5 * 1024 * 1024) {
             return { ok: false, reason: "Import überschreitet das empfohlene Speicherlimit (> 4,5 MB)." };
           }
-          const probeKey = STORAGE_KEY + "__quota_probe__";
+          const probeKey = STORAGE_KEY + "__probe_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
           try {
             localStorage.setItem(probeKey, serialized);
           } catch (quotaErr) {
@@ -1788,7 +1789,7 @@
         const now = new Date();
         const stamp = now.toLocaleDateString("de-DE") + ", " + now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
         const json = JSON.stringify(Object.assign({}, state, { lastBackup: stamp }), null, 2);
-        let downloaded = false, copied = false;
+        let downloaded = false;
         try {
           const blob = new Blob([json], { type: "application/json" });
           const url = URL.createObjectURL(blob);
@@ -1798,13 +1799,10 @@
           setTimeout(() => URL.revokeObjectURL(url), 1500);
           downloaded = true;
         } catch (e) {}
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          try { await navigator.clipboard.writeText(json); copied = true; } catch (e) {}
-        }
-        if (downloaded || copied) {
+        if (downloaded) {
           state.lastBackup = stamp; save(); render();
-          toast(downloaded && copied ? "Backup heruntergeladen & kopiert" : (downloaded ? "Backup heruntergeladen" : "Backup in Zwischenablage kopiert"));
-        } else { toast("Backup fehlgeschlagen (Download & Zwischenablage blockiert)"); }
+          toast("Backup heruntergeladen");
+        } else { toast("Backup fehlgeschlagen (Download blockiert)"); }
       };
 
       document.getElementById("exportCsvBtn").onclick = async () => {
@@ -1820,7 +1818,7 @@
           it.min != null ? it.min : "", it.max != null ? it.max : "", it.emoji || ""
         ].map(escCsv).join(";"));
         const csv = "\uFEFF" + [header].concat(rows).join("\r\n");
-        let downloaded = false, copied = false;
+        let downloaded = false;
         try {
           const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
           const url = URL.createObjectURL(blob);
@@ -1830,12 +1828,9 @@
           setTimeout(() => URL.revokeObjectURL(url), 1500);
           downloaded = true;
         } catch (e) {}
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          try { await navigator.clipboard.writeText(csv); copied = true; } catch (e) {}
-        }
-        if (downloaded || copied) {
-          toast(downloaded && copied ? "CSV exportiert & kopiert" : (downloaded ? "CSV exportiert" : "CSV in Zwischenablage kopiert"));
-        } else { toast("CSV-Export fehlgeschlagen (Download & Zwischenablage blockiert)"); }
+        if (downloaded) {
+          toast("CSV exportiert");
+        } else { toast("CSV-Export fehlgeschlagen (Download blockiert)"); }
       };
 
       document.getElementById("importBtn").onclick = ev => {
@@ -2366,7 +2361,7 @@
       let scanImageMime = "image/jpeg";
       let scanBatchItems = [];
 
-      function getAiKey() { try { return (localStorage.getItem(AI_KEY_STORAGE) || "").replace(/[\s\u200B-\u200D\uFEFF]/g, ""); } catch (e) { return ""; } }
+      let sessionAiKey = ""; function getAiKey() { try { if (sessionAiKey) return sessionAiKey; const k = (sessionStorage.getItem(AI_KEY_STORAGE) || "").replace(/[\s\u200B-\u200D\uFEFF]/g, ""); sessionAiKey = k; return k; } catch (e) { return sessionAiKey || ""; } }
       function getAiModel() { try { return (localStorage.getItem(AI_MODEL_STORAGE) || "gemini-2.5-flash").trim() || "gemini-2.5-flash"; } catch (e) { return "gemini-2.5-flash"; } }
 
       function openAiSettings(triggerEl) {
@@ -2389,8 +2384,12 @@
         try {
           const k = (document.getElementById("aiApiKeyInput").value || "").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
           const m = document.getElementById("aiModelSelect").value || "gemini-2.5-flash";
-          if (k) localStorage.setItem(AI_KEY_STORAGE, k);
-          else localStorage.removeItem(AI_KEY_STORAGE);
+          sessionAiKey = k;
+          try {
+            if (k) sessionStorage.setItem(AI_KEY_STORAGE, k);
+            else sessionStorage.removeItem(AI_KEY_STORAGE);
+          } catch (e2) {}
+          try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e3) {}
           localStorage.setItem(AI_MODEL_STORAGE, m);
           closeModal("aiSettingsModal");
           toast(k ? "KI-Einstellungen gespeichert" : "API-Key entfernt");
@@ -2399,7 +2398,7 @@
 
       const clearAiKeyBtn = document.getElementById("clearAiKeyBtn");
       if (clearAiKeyBtn) clearAiKeyBtn.onclick = () => {
-        try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e) {}
+        sessionAiKey = ""; try { sessionStorage.removeItem(AI_KEY_STORAGE); } catch (e) {} try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e2) {}
         const keyEl = document.getElementById("aiApiKeyInput");
         if (keyEl) keyEl.value = "";
         toast("API-Key gelöscht");
@@ -2433,6 +2432,7 @@
       if (scanFileInput) scanFileInput.onchange = e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "")) { toast("SVG-Dateien sind aus Sicherheitsgründen nicht erlaubt"); e.target.value = ""; return; }
         if (file.size > 15 * 1024 * 1024) {
           toast("Bild zu groß (> 15 MB) – bitte kleineres Foto wählen");
           e.target.value = "";
@@ -2581,7 +2581,7 @@
         resetActiveAiBusy();
         abortAiRequest(true);
       }
-      async function fetchGeminiWithTimeout(url, bodyObj, timeoutMs) {
+      async function fetchGeminiWithTimeout(url, bodyObj, timeoutMs, apiKey) {
         abortAiRequest(false);
         const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
         activeAiController = ctrl;
@@ -2590,7 +2590,7 @@
         try {
           const resp = await fetch(url, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: Object.assign({ "Content-Type": "application/json" }, apiKey ? { "x-goog-api-key": apiKey } : {}),
             body: JSON.stringify(bodyObj),
             signal: ctrl ? ctrl.signal : undefined
           });
@@ -2637,11 +2637,11 @@
         if (imageObj && imageObj.base64) {
           parts.push({ inline_data: { mime_type: imageObj.mime || "image/jpeg", data: imageObj.base64 } });
         }
-        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
         const data = await fetchGeminiWithTimeout(url, {
           contents: [{ parts }],
           generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
-        }, 35000);
+        }, 35000, apiKey);
         const extracted = extractGeminiText(data);
         const rawText = extracted.text;
         if (extracted.truncated) {
@@ -2661,11 +2661,11 @@
         const apiKey = getAiKey();
         if (!apiKey) throw new Error("Bitte zuerst unter „KI-Einstellungen“ deinen Gemini API-Key speichern.");
         const model = getAiModel();
-        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
         const data = await fetchGeminiWithTimeout(url, {
           contents: [{ parts: [{ text: promptText }] }],
           generationConfig: { temperature: 0.35 }
-        }, 30000);
+        }, 30000, apiKey);
         const extracted = extractGeminiText(data);
         if (extracted.truncated) {
           toast("Hinweis: KI-Antwort wurde bei Token-Limit gekürzt");
