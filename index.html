@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Meine Sammlung</title>
+  <title>Meine Sammlung (v11)</title>
   <meta name="theme-color" content="#2563eb" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src https://generativelanguage.googleapis.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Meine Sammlung" />
@@ -220,6 +222,14 @@
       padding: 6px; min-width: 172px; z-index: 500; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
     .dropdown-menu.open { display: block; }
+    .add-wrap { position: relative; display: inline-flex; }
+    .add-menu {
+      display: none; position: absolute; right: 0; top: 44px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 6px; min-width: 215px; z-index: 500; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    .add-menu.open { display: block; }
+    .menu-divider { height: 1px; background: var(--border); margin: 4px 6px; }
     .dropdown-item {
       width: 100%; justify-content: flex-start; border-radius: 9px; border: none; background: transparent;
     }
@@ -413,6 +423,7 @@
     .manage-row { display: flex; gap: 8px; flex-wrap: wrap; }
     .manage-select { flex: 1; min-width: 160px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
     .manage-input { flex: 1; min-width: 140px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .manage-input-narrow { max-width: 170px; }
     .confirm-copy { margin: 0 0 14px; font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
     .actions-right { display: flex; gap: 8px; margin-left: auto; }
     .actions-end { justify-content: flex-end; }
@@ -470,12 +481,7 @@
       margin-bottom: 10px; padding: 8px 10px; border-radius: 10px;
       background: var(--accent-soft); border: 1px solid var(--border);
     }
-    .ai-badge {
-      font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 999px;
-      background: var(--surface-3); color: var(--text); border: 1px solid var(--border);
-      display: inline-block; margin-left: 4px;
-    }
-    .scan-preview {
+.scan-preview {
       width: 100%; max-height: 240px; object-fit: contain; border-radius: 12px;
       border: 1px solid var(--border); background: var(--surface-2); display: none;
     }
@@ -510,18 +516,27 @@
         <span>Meine Sammlung</span>
       </div>
       <div class="top-actions">
-        <button type="button" class="btn" id="openScanBtn" title="Foto- & Stapel-Erkennung">📷 Scan</button>
-        <button type="button" class="btn" id="topAiHubBtn" title="KI-Assistent (Import, Pflege, Beratung)">✨ KI</button>
-        <button type="button" class="btn primary" id="openAddBtn">+ Neu</button>
+        <div class="add-wrap">
+          <button type="button" class="btn primary" id="openAddBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="addMenu">+ Neu ▾</button>
+          <div id="addMenu" class="add-menu" role="menu">
+            <button type="button" class="btn dropdown-item" id="addManualBtn" role="menuitem">✎ Manuell anlegen</button>
+            <button type="button" class="btn dropdown-item" id="openScanBtn" role="menuitem">📷 Foto- &amp; Stapel-Scan</button>
+            <button type="button" class="btn dropdown-item" id="topAiHubBtn" role="menuitem">✨ KI-Text-Import</button>
+          </div>
+        </div>
         <button type="button" class="btn" id="moreMenuBtn" aria-label="Mehr Aktionen" aria-expanded="false" aria-controls="moreMenu">⋮</button>
         <div id="moreMenu" class="dropdown-menu" role="menu">
           <button type="button" class="btn dropdown-item" id="openThemeBtn" role="menuitem">🎨 Stile</button>
-          <button type="button" class="btn dropdown-item" id="openAiHubBtn" role="menuitem">✨ KI-Assistent</button>
-          <button type="button" class="btn dropdown-item" id="openAiSettingsBtn" role="menuitem">🤖 KI-Einstellungen</button>
           <button type="button" class="btn dropdown-item" id="manageBtn" role="menuitem">✎ Verwalten</button>
           <button type="button" class="btn dropdown-item" id="backupBtn" role="menuitem">↓ Backup (JSON)</button>
           <button type="button" class="btn dropdown-item" id="exportCsvBtn" role="menuitem">↓ Export (CSV)</button>
           <button type="button" class="btn dropdown-item" id="importBtn" role="menuitem">↑ Import</button>
+          <div class="menu-divider" role="separator"></div>
+          <button type="button" class="btn dropdown-item" id="menuAiHubBtn" role="menuitem">✨ KI-Assistent</button>
+          <button type="button" class="btn dropdown-item" id="menuAiCleanupBtn" role="menuitem">🧹 KI: Pflege &amp; Check</button>
+          <button type="button" class="btn dropdown-item" id="menuAiAdvisorBtn" role="menuitem">💡 KI: Budget &amp; Ratgeber</button>
+          <button type="button" class="btn dropdown-item" id="menuAiNormBtn" role="menuitem">🃏 KI: Editionen</button>
+          <button type="button" class="btn dropdown-item" id="openAiSettingsBtn" role="menuitem">🤖 KI-Einstellungen</button>
         </div>
       </div>
     </div>
@@ -633,6 +648,7 @@
       <form id="itemForm">
         <div class="ai-inline-bar">
           <button type="button" class="btn" id="aiFillFromNameBtn">✨ KI: Aus Name ergänzen</button>
+          <button type="button" class="btn is-hidden" id="cancelFormAiBtn">Stopp</button>
           <button type="button" class="btn" id="aiNormalizeBtn">🃏 Edition / Suchbegriff</button>
           <span class="scan-hint" id="aiFormHint">Füllt Kategorie, Typ, Emoji &amp; Preisspanne vor.</span>
         </div>
@@ -666,7 +682,7 @@
               <option value="✨">✨ Special Edition</option>
             </select>
           </label>
-          <label class="field">Eigenes Emoji<input id="fEmojiCustom" placeholder="z. B. 🎁 oder 🏆" maxlength="16" /></label>
+          <label class="field">Eigenes Emoji<input id="fEmojiCustom" placeholder="z. B. 🎁 oder 🏆" maxlength="32" /></label>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn danger-text is-hidden" id="deleteItemBtn">Löschen</button>
@@ -737,7 +753,7 @@
           <input type="file" id="scanFileInput" accept="image/*" capture="environment" class="is-hidden" />
         </label>
         <img id="scanPreview" class="scan-preview" alt="Vorschau des Fotos" />
-        <label class="ai-item" style="padding:7px 10px; cursor:pointer;">
+        <label class="ai-item ai-item-compact">
           <input type="checkbox" id="scanBatchToggle" />
           <span class="ai-item-body">
             <span class="ai-item-title">Stapel-Erkennung (mehrere Objekte auf einem Bild)</span>
@@ -750,6 +766,7 @@
         <div class="modal-actions">
           <button type="button" class="btn" id="scanOpenSettingsBtn">🤖 API-Key</button>
           <div class="actions-right">
+            <button type="button" class="btn is-hidden" id="cancelScanAiBtn">Stopp</button>
             <button type="button" class="btn" data-close="scanModal">Abbrechen</button>
             <button type="button" class="btn primary" id="runScanBtn" disabled>Erkennen &amp; Übernehmen</button>
           </div>
@@ -804,6 +821,7 @@
         <textarea class="import-area" id="aiImportInput" placeholder="z.B.:&#10;Flohmarkt heute: Silent Hill PS1 für 90-130 Euro&#10;Pokémon Smaragd Game Boy (fehlt noch, ca 120€)&#10;Dior Sauvage Parfum schon gekauft"></textarea>
         <div class="manage-row">
           <button type="button" class="btn primary" id="aiParseImportBtn">✨ Analysieren</button>
+          <button type="button" class="btn is-hidden" id="cancelImportAiBtn">Stopp</button>
           <span class="scan-hint" id="aiImportStatus"></span>
         </div>
         <div id="aiImportList" class="ai-list is-hidden"></div>
@@ -816,6 +834,7 @@
         <div class="manage-row">
           <button type="button" class="btn" id="aiLocalAuditBtn">⚡ Sofort-Check (ohne KI)</button>
           <button type="button" class="btn primary" id="aiDeepAuditBtn">✨ KI-Prüfung (Schreibvarianten &amp; Emojis)</button>
+          <button type="button" class="btn is-hidden" id="cancelCleanupAiBtn">Stopp</button>
         </div>
         <div id="aiCleanupStatus" class="scan-hint"></div>
         <div id="aiCleanupList" class="ai-list is-hidden"></div>
@@ -826,11 +845,12 @@
       <div class="ai-pane" data-ai-pane="advisor">
         <div class="scan-hint">Stelle eine Frage an deine offene Wunschliste (z.B. Budget-Planung, Prioritäten oder Plattform-Empfehlungen).</div>
         <div class="manage-row">
-          <input id="aiAdvisorBudget" class="manage-input" type="number" min="0" placeholder="Budget in € (optional)" style="max-width:170px;" />
+          <input id="aiAdvisorBudget" class="manage-input manage-input-narrow" type="number" min="0" placeholder="Budget in € (optional)" />
           <input id="aiAdvisorQuestion" class="manage-input" placeholder="z.B. Welche PS1/DS-Spiele lohnen sich zuerst?" />
         </div>
         <div class="manage-row">
           <button type="button" class="btn primary" id="aiAdvisorRunBtn">✨ Auswertung starten</button>
+          <button type="button" class="btn is-hidden" id="cancelAdvisorAiBtn">Stopp</button>
           <button type="button" class="btn" id="aiAdvisorQuickBtn">Offene unter Budget</button>
         </div>
         <div id="aiAdvisorOutput" class="ai-output is-hidden"></div>
@@ -842,6 +862,7 @@
         <div class="manage-row">
           <input id="aiNormInput" class="manage-input" placeholder="z.B. Garados HS 123 JP reverse oder Four Swords PAL" />
           <button type="button" class="btn primary" id="aiNormRunBtn">✨ Normalisieren</button>
+          <button type="button" class="btn is-hidden" id="cancelNormAiBtn">Stopp</button>
         </div>
         <div id="aiNormOutput" class="ai-output is-hidden"></div>
         <div id="aiNormLinks" class="manage-row is-hidden"></div>
@@ -849,7 +870,7 @@
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script>
     (function () {
@@ -945,16 +966,23 @@
         const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
         return Number.isFinite(n) && n >= 0 ? n : null;
       }
-      function sanitizeEmoji(raw) {
+            function sanitizeEmoji(raw) {
         if (raw == null) return undefined;
         const s = String(raw).trim();
-        if (!s || s.length > 16) return undefined;
-        // Reject obvious ASCII words/sentences so CSV text columns cannot hijack thumbnails
-        if (/^[a-zA-Z0-9_.\-\s]{3,}$/.test(s)) return undefined;
+        if (!s || s.length > 32) return undefined;
+        if (/^[a-zA-Z0-9_.-\s]{3,}$/.test(s)) return undefined;
         return s;
       }
       function itemDedupKey(it) {
         return `${String(it.main || "").toLowerCase()}::${String(it.sub || "").toLowerCase()}::${String(it.type || "").toLowerCase()}::${String(it.name || "").toLowerCase()}`;
+      }
+      function itemFuzzyNameKey(it) {
+        return String(it.name || "")
+          .toLowerCase()
+          .replace(/\([^)]*\)/g, " ")
+          .replace(/[^a-z0-9äöüß]+/g, " ")
+          .trim()
+          .replace(/\s+/g, " ");
       }
       function normalizeItem(x, fallbackMain) {
         const emoji = sanitizeEmoji(x.emoji);
@@ -996,17 +1024,55 @@
           });
         } catch (e) { return cloneDefault(); }
       }
-      function save() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-        catch (e) { toast("Speicher voll – Änderungen evtl. nicht dauerhaft"); }
+      let lastQuotaWarnAt = 0;
+      function estimateStateFitsStorage(nextState) {
+        try {
+          const serialized = JSON.stringify(nextState);
+          if (serialized.length > 4.5 * 1024 * 1024) {
+            return { ok: false, reason: "Import überschreitet das empfohlene Speicherlimit (> 4,5 MB)." };
+          }
+          const probeKey = STORAGE_KEY + "__quota_probe__";
+          try {
+            localStorage.setItem(probeKey, serialized);
+          } catch (quotaErr) {
+            return { ok: false, reason: "Browser-Speicher (localStorage) reicht für diesen Import nicht aus." };
+          } finally {
+            try { localStorage.removeItem(probeKey); } catch (e2) {}
+          }
+          return { ok: true, size: serialized.length };
+        } catch (e) {
+          return { ok: false, reason: "Speichergröße konnte nicht geprüft werden." };
+        }
+      }
+      function save(options) {
+        const warnLarge = Boolean(options && options.warnLarge);
+        try {
+          const serialized = JSON.stringify(state);
+          if (warnLarge && serialized.length > 4 * 1024 * 1024) {
+            const now = Date.now();
+            if (now - lastQuotaWarnAt > 15000) {
+              lastQuotaWarnAt = now;
+              toast("Hinweis: Speicherstand > 4 MB – Backup empfohlen");
+            }
+          }
+          localStorage.setItem(STORAGE_KEY, serialized);
+        } catch (e) { toast("Speicher voll – Änderungen evtl. nicht dauerhaft"); }
       }
 
       let itemIdSeq = 0;
       function nextItemId() {
         if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
-          return crypto.randomUUID();
+          return String(crypto.randomUUID());
         }
-        return Date.now() * 1000 + (++itemIdSeq);
+        let rand = "";
+        if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+          const buf = new Uint32Array(2);
+          crypto.getRandomValues(buf);
+          rand = buf[0].toString(36) + buf[1].toString(36);
+        } else {
+          rand = Math.random().toString(36).slice(2, 10);
+        }
+        return `${Date.now().toString(36)}-${(++itemIdSeq).toString(36)}-${rand}`;
       }
 
       let state = loadState();
@@ -1052,6 +1118,7 @@
         });
       }
       function closeModal(id) {
+        if (id === "scanModal" || id === "aiHubModal" || id === "itemModal") cancelActiveAiRequest();
         if (id === "confirmModal") pendingDelete = null;
         const backdrop = document.getElementById(id);
         backdrop.classList.remove("open");
@@ -1360,8 +1427,11 @@
           searchWrap.classList.remove("is-hidden");
           if (searchInput.value !== homeSearchQuery) searchInput.value = homeSearchQuery;
           searchClear.classList.toggle("is-hidden", !homeSearchQuery);
-          searchInput.oninput = () => { homeSearchQuery = searchInput.value; render(); };
-          searchClear.onclick = () => { homeSearchQuery = ""; searchInput.value = ""; render(); };
+          if (!searchInput.dataset.bound) {
+            searchInput.dataset.bound = "1";
+            searchInput.oninput = () => { homeSearchQuery = searchInput.value; render(); };
+            searchClear.onclick = () => { homeSearchQuery = ""; searchInput.value = ""; render(); };
+          }
 
           catTiles.classList.remove("is-hidden");
           catTiles.innerHTML = mains.map(m => {
@@ -1461,6 +1531,8 @@
           const it = state.items.find(x => String(x.id) === String(id));
           if (!it) return;
           document.getElementById("itemModalTitle").textContent = "Eintrag bearbeiten";
+          const aiHintEdit = document.getElementById("aiFormHint");
+          if (aiHintEdit) aiHintEdit.textContent = "Füllt Kategorie, Typ, Emoji & Preisspanne vor.";
           document.getElementById("fName").value = it.name;
           mainSel.value = it.main;
           document.getElementById("fSub").value = it.sub;
@@ -1482,6 +1554,8 @@
           document.getElementById("itemForm").reset();
           document.getElementById("fEmoji").value = "";
           document.getElementById("fEmojiCustom").value = "";
+          const aiHint = document.getElementById("aiFormHint");
+          if (aiHint) aiHint.textContent = "Füllt Kategorie, Typ, Emoji & Preisspanne vor.";
           mainSel.value = state.activeMain;
           const initSub = state.activeSub !== "Alle" ? state.activeSub : "";
           document.getElementById("fSub").value = initSub;
@@ -1491,7 +1565,23 @@
         openModal("itemModal", triggerEl);
       }
 
-      document.getElementById("openAddBtn").onclick = ev => openEditor(null, ev.currentTarget);
+      const addMenu = document.getElementById("addMenu");
+      const openAddBtn = document.getElementById("openAddBtn");
+      function setAddMenuOpen(open) {
+        if (!addMenu || !openAddBtn) return;
+        addMenu.classList.toggle("open", open);
+        openAddBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+      if (openAddBtn) openAddBtn.onclick = e => {
+        e.stopPropagation();
+        setMoreMenuOpen(false);
+        setAddMenuOpen(!addMenu.classList.contains("open"));
+      };
+      const addManualBtn = document.getElementById("addManualBtn");
+      if (addManualBtn) addManualBtn.onclick = ev => {
+        setAddMenuOpen(false);
+        openEditor(null, ev.currentTarget);
+      };
       document.getElementById("fEmoji").onchange = () => {
         if (document.getElementById("fEmoji").value) {
           document.getElementById("fEmojiCustom").value = "";
@@ -1549,7 +1639,11 @@
         }
         if (editingId != null) {
           const idx = state.items.findIndex(x => String(x.id) === String(editingId));
-          if (idx !== -1) state.items[idx] = Object.assign({}, state.items[idx], payload);
+          if (idx !== -1) {
+            const nextItem = Object.assign({}, state.items[idx], payload);
+            if (!payload.emoji) delete nextItem.emoji;
+            state.items[idx] = nextItem;
+          }
         } else {
           state.items.unshift(Object.assign({ id: nextItemId() }, payload));
         }
@@ -1604,7 +1698,7 @@
         e.stopPropagation();
         setMoreMenuOpen(!moreMenu.classList.contains("open"));
       };
-      document.addEventListener("click", () => setMoreMenuOpen(false));
+      document.addEventListener("click", () => { setMoreMenuOpen(false); setAddMenuOpen(false); });
 
       document.getElementById("openThemeBtn").onclick = ev => {
         setMoreMenuOpen(false);
@@ -1635,7 +1729,7 @@
         if (downloaded || copied) {
           state.lastBackup = stamp; save(); render();
           toast(downloaded && copied ? "Backup heruntergeladen & kopiert" : (downloaded ? "Backup heruntergeladen" : "Backup in Zwischenablage kopiert"));
-        } else { toast("Backup fehlgeschlagen"); }
+        } else { toast("Backup fehlgeschlagen (Download & Zwischenablage blockiert)"); }
       };
 
       document.getElementById("exportCsvBtn").onclick = async () => {
@@ -1666,7 +1760,7 @@
         }
         if (downloaded || copied) {
           toast(downloaded && copied ? "CSV exportiert & kopiert" : (downloaded ? "CSV exportiert" : "CSV in Zwischenablage kopiert"));
-        } else { toast("CSV-Export fehlgeschlagen"); }
+        } else { toast("CSV-Export fehlgeschlagen (Download & Zwischenablage blockiert)"); }
       };
 
       document.getElementById("importBtn").onclick = ev => {
@@ -1702,7 +1796,7 @@
         document.getElementById("mgTypeScopeLabel").textContent = inSub ? (curMain + " · " + curSub) : "Global";
         const typeList = inSub
           ? Array.from(new Set((state.subTypes && state.subTypes[subTypeKey(curMain, curSub)]) || []))
-          : Array.from(new Set(state.types || []));
+          : Array.from(new Set((state.types || []).concat(state.items.filter(i => i.main === curMain).map(i => i.type).filter(Boolean))));
         const mgTypeSel = document.getElementById("mgTypeSel");
         mgTypeSel.innerHTML = typeList.length ? typeList.map(t => `<option value="${escapeAttr(t)}">${escapeAttr(t)}</option>`).join("") : `<option value="">(keine)</option>`;
         document.getElementById("mgTypeName").value = "";
@@ -1880,24 +1974,45 @@
         if (c.indexOf("amiibo") !== -1 || t.indexOf("figur") !== -1 || t.indexOf("zubehör") !== -1) return "Zubehör";
         return "Konsolen";
       }
+      function cloneStateSnapshot() {
+        return JSON.parse(JSON.stringify(state));
+      }
+      function restoreStateSnapshot(snap) {
+        if (snap && isPlainObj(snap)) state = snap;
+      }
       function mergeImportedMeta(items) {
         if (!isPlainObj(state.subTypes)) state.subTypes = {};
         if (!isPlainObj(state.mainIcons)) state.mainIcons = {};
         if (!Array.isArray(state.types)) state.types = [];
+        let mainCount = Object.keys(state.mainIcons).length;
+        let subTypeCount = Object.keys(state.subTypes).length;
         items.forEach(it => {
-          if (it.sub && it.sub !== "Alle" && it.type) {
-            const sk = subTypeKey(it.main, it.sub);
-            if (!state.subTypes[sk]) state.subTypes[sk] = [it.type];
-            else if (state.subTypes[sk].indexOf(it.type) === -1) state.subTypes[sk].push(it.type);
+          const cleanMain = String(it.main || "").trim().slice(0, 60);
+          const cleanSub = String(it.sub || "").trim().slice(0, 60);
+          const cleanType = String(it.type || "").trim().slice(0, 60);
+          if (cleanSub && cleanSub !== "Alle" && cleanType) {
+            const sk = subTypeKey(cleanMain, cleanSub);
+            if (!state.subTypes[sk] && subTypeCount < 400) {
+              state.subTypes[sk] = [cleanType];
+              subTypeCount++;
+            } else if (Array.isArray(state.subTypes[sk]) && state.subTypes[sk].length < 40 && state.subTypes[sk].indexOf(cleanType) === -1) {
+              state.subTypes[sk].push(cleanType);
+            }
           }
-          if (it.main && !Object.prototype.hasOwnProperty.call(state.mainIcons, it.main)) state.mainIcons[it.main] = "📁";
-          if (it.type && state.types.indexOf(it.type) === -1) state.types.push(it.type);
+          if (cleanMain && !Object.prototype.hasOwnProperty.call(state.mainIcons, cleanMain) && mainCount < 80) {
+            state.mainIcons[cleanMain] = "📁";
+            mainCount++;
+          }
+          if (cleanType && state.types.length < 120 && state.types.indexOf(cleanType) === -1) {
+            state.types.push(cleanType);
+          }
         });
       }
 
       function applyImportText(text) {
         const trimmed = String(text || "").replace(/^\uFEFF/, "").trim();
         if (!trimmed) { toast("Kein Import-Text vorhanden"); return false; }
+        if (trimmed.length > 6 * 1024 * 1024) { toast("Import-Text zu groß (> 6 MB)"); return false; }
         if (trimmed[0] === "{" || trimmed[0] === "[") {
           try {
             const parsed = JSON.parse(trimmed);
@@ -1907,9 +2022,21 @@
               const seen = new Set(state.items.map(itemDedupKey));
               const uniqueImported = imported.filter(it => { const k = itemDedupKey(it); if (seen.has(k)) return false; seen.add(k); return true; });
               const skipped = imported.length - uniqueImported.length;
-              mergeImportedMeta(uniqueImported);
-              state.items = uniqueImported.concat(state.items);
-              save(); render();
+              const candidateState = Object.assign({}, state, { items: uniqueImported.concat(state.items) });
+              const quotaCheck = estimateStateFitsStorage(candidateState);
+              if (!quotaCheck.ok) { toast(quotaCheck.reason); return false; }
+              if (uniqueImported.length + state.items.length > 10000) {
+                toast("Import überschreitet das Limit von 10.000 Einträgen."); return false;
+              }
+              const snapArr = cloneStateSnapshot();
+              try {
+                mergeImportedMeta(uniqueImported);
+                state.items = uniqueImported.concat(state.items);
+                save({ warnLarge: true }); render();
+              } catch (saveErr) {
+                restoreStateSnapshot(snapArr); render();
+                toast("Import fehlgeschlagen – Zustand wiederhergestellt"); return false;
+              }
               toast(skipped ? `${uniqueImported.length} importiert (${skipped} Duplikate übersprungen)` : (uniqueImported.length + " Einträge importiert"));
               return true;
             }
@@ -1927,27 +2054,40 @@
               (state.types || []).concat(Array.isArray(parsed.types) ? parsed.types : []).concat(def.types).concat(dedupFullItems.map(it => it.type).filter(Boolean))
             ));
             const mergedSubTypes = Object.assign({}, def.subTypes);
-            [state.subTypes, parsed.subTypes].forEach(src => {
-              if (!isPlainObj(src)) return;
-              Object.keys(src).forEach(k => {
+            [state.subTypes, parsed.subTypes].forEach(sObj => {
+              if (!isPlainObj(sObj)) return;
+              Object.keys(sObj).forEach(k => {
                 if (!isSafeKey(k)) return;
-                mergedSubTypes[k] = Array.from(new Set((mergedSubTypes[k] || []).concat(Array.isArray(src[k]) ? src[k] : [])));
+                mergedSubTypes[k] = Array.from(new Set((mergedSubTypes[k] || []).concat(Array.isArray(sObj[k]) ? sObj[k] : [])));
               });
             });
             const existingKeys = new Set(state.items.map(itemDedupKey));
             const extra = dedupFullItems.filter(it => !existingKeys.has(itemDedupKey(it)));
 
-            state = safeMergeObj(def, {
+            const safeMergedTypes = mergedTypes.length ? mergedTypes : def.types.slice();
+            const nextFullState = safeMergeObj(def, {
               theme: (typeof parsed.theme === "string" && parsed.theme) ? parsed.theme : state.theme,
               statusAccents: typeof parsed.statusAccents === "boolean" ? parsed.statusAccents : state.statusAccents,
               activeMain: prevMain, activeSub: prevSub, activeType: prevType, statusFilter: prevStatus, lastBackup: prevBackup,
               mainIcons: safeMergeObj(def.mainIcons, state.mainIcons, parsed.mainIcons),
               subStyles: safeMergeObj(def.subStyles, state.subStyles, parsed.subStyles),
               subTypes: mergedSubTypes,
-              types: mergedTypes,
+              types: safeMergedTypes,
               items: extra.concat(state.items)
             });
-            save(); render();
+            const fullQuota = estimateStateFitsStorage(nextFullState);
+            if (!fullQuota.ok) { toast(fullQuota.reason); return false; }
+            if (nextFullState.items.length > 10000) {
+              toast("Import überschreitet das Limit von 10.000 Einträgen."); return false;
+            }
+            const snapFull = cloneStateSnapshot();
+            try {
+              state = nextFullState;
+              save({ warnLarge: true }); render();
+            } catch (fullErr) {
+              restoreStateSnapshot(snapFull); render();
+              toast("JSON-Import fehlgeschlagen – Zustand wiederhergestellt"); return false;
+            }
             toast(fullSkipped ? `JSON importiert (${fullSkipped} Duplikate entfernt)` : "JSON importiert");
             return true;
           } catch (err) { toast("Ungültiges JSON"); return false; }
@@ -2010,9 +2150,21 @@
         const accepted = [];
         let skippedCsv = 0;
         parsedRows.forEach(it => { const k = itemDedupKey(it); if (seenCsv.has(k)) { skippedCsv++; return; } seenCsv.add(k); accepted.push(it); });
-        mergeImportedMeta(accepted);
-        state.items = accepted.concat(state.items);
-        save(); render();
+        const csvCandidate = Object.assign({}, state, { items: accepted.concat(state.items) });
+        const csvQuota = estimateStateFitsStorage(csvCandidate);
+        if (!csvQuota.ok) { toast(csvQuota.reason); return false; }
+        if (accepted.length + state.items.length > 10000) {
+          toast("Import überschreitet das Limit von 10.000 Einträgen."); return false;
+        }
+        const snapCsv = cloneStateSnapshot();
+        try {
+          mergeImportedMeta(accepted);
+          state.items = accepted.concat(state.items);
+          save({ warnLarge: true }); render();
+        } catch (saveErr) {
+          restoreStateSnapshot(snapCsv); render();
+          toast("CSV-Import fehlgeschlagen – Zustand wiederhergestellt"); return false;
+        }
         toast(skippedCsv ? `${accepted.length} importiert (${skippedCsv} Duplikate übersprungen)` : (accepted.length + " Einträge importiert"));
         return true;
       }
@@ -2046,6 +2198,11 @@
         if (ev.key === "Escape" && moreMenu && moreMenu.classList.contains("open")) {
           setMoreMenuOpen(false);
           moreMenuBtn.focus();
+          return;
+        }
+        if (ev.key === "Escape" && addMenu && addMenu.classList.contains("open")) {
+          setAddMenuOpen(false);
+          openAddBtn.focus();
         }
       });
 
@@ -2060,20 +2217,34 @@
           save(); render();
         };
       }
+      let lastErrorToastAt = 0;
       window.addEventListener("error", function (ev) {
+        const now = Date.now();
+        if (now - lastErrorToastAt < 4000) return;
+        lastErrorToastAt = now;
         try { toast("JS-Fehler: " + (ev.message || "Unbekannt")); } catch (e) {}
+      });
+      window.addEventListener("unhandledrejection", function (ev) {
+        const now = Date.now();
+        if (now - lastErrorToastAt < 4000) return;
+        lastErrorToastAt = now;
+        const reason = ev && ev.reason;
+        const msg = (reason && reason.message) ? reason.message : String(reason || "Unbekannt");
+        try { toast("Fehler: " + msg); } catch (e) {}
       });
       /* Optional KI-Fotoerkennung (nur lokal mit eigenem Gemini API-Key) */
       const AI_KEY_STORAGE = "meine_sammlung_ai_key";
       const AI_MODEL_STORAGE = "meine_sammlung_ai_model";
       let scanImageBase64 = null;
       let scanImageMime = "image/jpeg";
+      let scanBatchItems = [];
 
       function getAiKey() { try { return (localStorage.getItem(AI_KEY_STORAGE) || "").trim(); } catch (e) { return ""; } }
       function getAiModel() { try { return (localStorage.getItem(AI_MODEL_STORAGE) || "gemini-2.5-flash").trim() || "gemini-2.5-flash"; } catch (e) { return "gemini-2.5-flash"; } }
 
       function openAiSettings(triggerEl) {
         setMoreMenuOpen(false);
+        setAddMenuOpen(false);
         const keyEl = document.getElementById("aiApiKeyInput");
         const modelEl = document.getElementById("aiModelSelect");
         if (keyEl) keyEl.value = getAiKey();
@@ -2109,12 +2280,18 @@
 
       const openScanBtn = document.getElementById("openScanBtn");
       if (openScanBtn) openScanBtn.onclick = ev => {
+        setAddMenuOpen(false);
         scanImageBase64 = null;
         const preview = document.getElementById("scanPreview");
         const status = document.getElementById("scanStatus");
         const runBtn = document.getElementById("runScanBtn");
         const fileEl = document.getElementById("scanFileInput");
         if (fileEl) fileEl.value = "";
+        const batchList = document.getElementById("scanBatchList");
+        const batchApply = document.getElementById("scanBatchApplyBtn");
+        if (batchList) { batchList.innerHTML = ""; batchList.classList.add("is-hidden"); }
+        if (batchApply) batchApply.classList.add("is-hidden");
+        scanBatchItems = [];
         if (preview) { preview.src = ""; preview.classList.remove("show"); }
         if (runBtn) runBtn.disabled = true;
         if (status) {
@@ -2129,88 +2306,199 @@
       if (scanFileInput) scanFileInput.onchange = e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        scanImageMime = file.type || "image/jpeg";
+        if (file.size > 15 * 1024 * 1024) {
+          toast("Bild zu groß (> 15 MB) – bitte kleineres Foto wählen");
+          e.target.value = "";
+          return;
+        }
+        if (file.size > 8 * 1024 * 1024) {
+          toast("Hinweis: Großes Bild (> 8 MB) – wird automatisch verkleinert");
+        }
         const reader = new FileReader();
         reader.onload = () => {
           const dataUrl = String(reader.result || "");
-          const commaIdx = dataUrl.indexOf(",");
-          scanImageBase64 = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : null;
-          const preview = document.getElementById("scanPreview");
-          const status = document.getElementById("scanStatus");
-          const runBtn = document.getElementById("runScanBtn");
-          if (preview && dataUrl) { preview.src = dataUrl; preview.classList.add("show"); }
-          if (runBtn) runBtn.disabled = !scanImageBase64;
-          if (status) status.textContent = scanImageBase64 ? "Foto geladen. Tippe auf „Erkennen & Übernehmen“." : "Bild konnte nicht gelesen werden.";
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1600;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.max(1, Math.round(w * scale));
+              h = Math.max(1, Math.round(h * scale));
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            let finalUrl = dataUrl;
+            let finalMime = file.type || "image/jpeg";
+            if (ctx) {
+              ctx.drawImage(img, 0, 0, w, h);
+              finalMime = "image/jpeg";
+              finalUrl = canvas.toDataURL("image/jpeg", 0.85);
+            }
+            const commaIdx = finalUrl.indexOf(",");
+            scanImageMime = finalMime;
+            scanImageBase64 = commaIdx !== -1 ? finalUrl.slice(commaIdx + 1) : null;
+            const preview = document.getElementById("scanPreview");
+            const status = document.getElementById("scanStatus");
+            const runBtn = document.getElementById("runScanBtn");
+            if (preview && finalUrl) { preview.src = finalUrl; preview.classList.add("show"); }
+            if (runBtn) runBtn.disabled = !scanImageBase64;
+            if (status) status.textContent = scanImageBase64 ? "Foto optimiert & geladen. Tippe auf „Erkennen & Übernehmen“." : "Bild konnte nicht gelesen werden.";
+          };
+          img.onerror = () => {
+            const commaIdx = dataUrl.indexOf(",");
+            scanImageMime = file.type || "image/jpeg";
+            scanImageBase64 = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : null;
+            const preview = document.getElementById("scanPreview");
+            const status = document.getElementById("scanStatus");
+            const runBtn = document.getElementById("runScanBtn");
+            if (preview && dataUrl) { preview.src = dataUrl; preview.classList.add("show"); }
+            if (runBtn) runBtn.disabled = !scanImageBase64;
+            if (status) status.textContent = scanImageBase64 ? "Foto geladen. Tippe auf „Erkennen & Übernehmen“." : "Bild konnte nicht gelesen werden.";
+          };
+          img.src = dataUrl;
         };
         reader.readAsDataURL(file);
       };
 
-      const runScanBtn = document.getElementById("runScanBtn");
-      if (runScanBtn) runScanBtn.onclick = async () => {
-        const apiKey = getAiKey();
+      function renderScanBatchList() {
+        const listEl = document.getElementById("scanBatchList");
+        const applyBtn = document.getElementById("scanBatchApplyBtn");
         const status = document.getElementById("scanStatus");
-        if (!apiKey) {
-          if (status) status.textContent = "Bitte zuerst unter „API-Key“ einen Gemini API-Key hinterlegen.";
-          return;
+        if (!listEl || !scanBatchItems.length) return;
+        const existingKeys = new Set(state.items.map(itemDedupKey));
+        const existingFuzzy = new Set(state.items.map(itemFuzzyNameKey).filter(Boolean));
+        const batchToggle = document.getElementById("scanBatchToggle");
+        const isBatch = Boolean(batchToggle && batchToggle.checked);
+        if (status) {
+          status.textContent = scanBatchItems.length + " Treffer gefunden – Haken prüfen und übernehmen"
+            + (isBatch ? " (Stapelmodus aktiv):" : ":");
         }
-        if (!scanImageBase64) {
-          if (status) status.textContent = "Bitte zuerst ein Foto auswählen.";
-          return;
+        const controlsHtml = `<div class="manage-row"><button type="button" class="btn" id="scanSelectAllBtn">Alle an</button><button type="button" class="btn" id="scanSelectNoneBtn">Alle aus</button></div>`;
+        listEl.innerHTML = controlsHtml + scanBatchItems.map((it, idx) => {
+          const isExactDup = existingKeys.has(itemDedupKey(it));
+          const fKey = itemFuzzyNameKey(it);
+          const isFuzzyDup = !isExactDup && fKey && existingFuzzy.has(fKey);
+          const isDup = isExactDup || isFuzzyDup;
+          const checkedAttr = isDup ? "" : "checked";
+          const dupTag = isExactDup ? " · Bereits vorhanden" : (isFuzzyDup ? " · Ähnlicher Eintrag vorhanden" : "");
+          return `<label class="ai-item"><input type="checkbox" data-batch-idx="${idx}" ${checkedAttr} />
+            <span class="ai-item-body">
+              <span class="ai-item-title">${escapeAttr(it.emoji || defaultThumbEmoji(it))} ${escapeAttr(it.name)}</span>
+              <span class="ai-item-meta">${escapeAttr(it.main)} · ${escapeAttr(it.sub)} · ${escapeAttr(it.type)} · ${fmtPriceRange(it)}${escapeAttr(dupTag)}</span>
+            </span></label>`;
+        }).join("");
+        const selAll = document.getElementById("scanSelectAllBtn");
+        const selNone = document.getElementById("scanSelectNoneBtn");
+        if (selAll) selAll.onclick = () => listEl.querySelectorAll("[data-batch-idx]").forEach(cb => { cb.checked = true; });
+        if (selNone) selNone.onclick = () => listEl.querySelectorAll("[data-batch-idx]").forEach(cb => { cb.checked = false; });
+        listEl.classList.remove("is-hidden");
+        if (applyBtn) applyBtn.classList.remove("is-hidden");
+      }
+      const scanBatchToggleEl = document.getElementById("scanBatchToggle");
+      if (scanBatchToggleEl) scanBatchToggleEl.onchange = () => {
+        if (scanBatchItems.length) renderScanBatchList();
+      };
+
+      const runScanBtn = document.getElementById("runScanBtn");
+
+      /* ===== Erweiterter KI-Assistent (alle Vorschläge mit Bestätigung) ===== */
+      function extractBalancedJson(text) {
+        const startObj = text.indexOf("{");
+        const startArr = text.indexOf("[");
+        let start = -1;
+        if (startObj === -1) start = startArr;
+        else if (startArr === -1) start = startObj;
+        else start = Math.min(startObj, startArr);
+        if (start === -1) return text;
+
+        const openChar = text[start];
+        const closeChar = openChar === "{" ? "}" : "]";
+        let depth = 0;
+        let inStr = false;
+        let escape = false;
+        for (let i = start; i < text.length; i++) {
+          const ch = text[i];
+          if (escape) { escape = false; continue; }
+          if (ch === "\\") { escape = true; continue; }
+          if (ch === '"') { inStr = !inStr; continue; }
+          if (inStr) continue;
+          if (ch === openChar) depth++;
+          else if (ch === closeChar) {
+            depth--;
+            if (depth === 0) return text.slice(start, i + 1);
+          }
         }
-        runScanBtn.disabled = true;
-        if (status) status.textContent = "Analysiere Foto …";
-        const model = getAiModel();
-        const mains = getMainCategories();
-        const prompt = "Erkenne das abgebildete Sammlerobjekt (z.B. Videospiel, Konsole, Pokémon-Karte inkl. Set/Nummer, Amiibo, Parfum/Kosmetik). "
-          + "Antworte ausschließlich als gültiges JSON-Objekt ohne Markdown-Block mit genau diesen Feldern: "
-          + '{"name":"","main":"","sub":"","type":"","min":null,"max":null}. '
-          + "Erlaubte Hauptkategorien (main) bevorzugt aus: " + mains.join(", ") + ". "
-          + "min und max sind geschätzte Marktpreise in EUR (Zahl oder null).";
+        return text.slice(start);
+      }
+
+      let activeAiController = null;
+      function abortAiRequest(notifyUser) {
+        if (activeAiController) {
+          try { activeAiController.abort(); } catch (e) {}
+          activeAiController = null;
+          if (notifyUser) toast("KI-Anfrage abgebrochen");
+        }
+      }
+      let activeBusyPair = null;
+      function resetActiveAiBusy() {
+        if (activeBusyPair) {
+          setAiBusy(activeBusyPair[0], activeBusyPair[1], false);
+          activeBusyPair = null;
+        }
+      }
+      function cancelActiveAiRequest() {
+        resetActiveAiBusy();
+        abortAiRequest(true);
+      }
+      async function fetchGeminiWithTimeout(url, bodyObj, timeoutMs) {
+        abortAiRequest(false);
+        const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+        activeAiController = ctrl;
+        let timedOut = false;
+        const timer = ctrl ? setTimeout(() => { timedOut = true; ctrl.abort(); }, timeoutMs || 30000) : null;
         try {
-          const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
           const resp = await fetch(url, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{
-                parts: [
-                  { text: prompt },
-                  { inline_data: { mime_type: scanImageMime, data: scanImageBase64 } }
-                ]
-              }],
-              generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
-            })
+            body: JSON.stringify(bodyObj),
+            signal: ctrl ? ctrl.signal : undefined
           });
           if (!resp.ok) {
             const errTxt = await resp.text().catch(() => "");
             throw new Error("HTTP " + resp.status + (errTxt ? ": " + errTxt.slice(0, 120) : ""));
           }
-          const data = await resp.json();
-          const rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "";
-          const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-          const parsed = JSON.parse(cleaned);
-          closeModal("scanModal");
-          openEditor(null, openScanBtn);
-          if (parsed.name) document.getElementById("fName").value = String(parsed.name).trim();
-          if (parsed.main && mains.indexOf(parsed.main) !== -1) {
-            document.getElementById("fMain").value = parsed.main;
-          }
-          if (parsed.sub) document.getElementById("fSub").value = String(parsed.sub).trim();
-          populateEditorTypes(
-            document.getElementById("fMain").value,
-            document.getElementById("fSub").value,
-            parsed.type ? String(parsed.type).trim() : null
-          );
-          if (parsed.min != null && Number.isFinite(Number(parsed.min))) document.getElementById("fMin").value = Number(parsed.min);
-          if (parsed.max != null && Number.isFinite(Number(parsed.max))) document.getElementById("fMax").value = Number(parsed.max);
-          toast("Erkannt – bitte kurz prüfen & speichern");
+          return await resp.json();
         } catch (err) {
-          if (status) status.textContent = "Erkennung fehlgeschlagen: " + (err && err.message ? err.message : "Unbekannter Fehler");
-          runScanBtn.disabled = false;
+          if (err && err.name === "AbortError") {
+            throw new Error(timedOut ? "Zeitüberschreitung bei der KI-Anfrage." : "KI-Anfrage abgebrochen.");
+          }
+          throw err;
+        } finally {
+          if (timer) clearTimeout(timer);
+          if (activeAiController === ctrl) activeAiController = null;
         }
-      };
+      }
 
-      /* ===== Erweiterter KI-Assistent (alle Vorschläge mit Bestätigung) ===== */
+            function extractGeminiText(data) {
+        const blockReason = data && data.promptFeedback && data.promptFeedback.blockReason;
+        if (blockReason) {
+          throw new Error("KI-Anfrage blockiert (" + blockReason + ").");
+        }
+        const cand = data && data.candidates && data.candidates[0];
+        const parts = (cand && cand.content && Array.isArray(cand.content.parts)) ? cand.content.parts : [];
+        const visibleParts = parts.filter(p => p && typeof p.text === "string" && !p.thought);
+        const chosen = visibleParts.length ? visibleParts : parts.filter(p => p && typeof p.text === "string");
+        const text = chosen.map(p => p.text).join("\n").trim();
+        if (cand && cand.finishReason === "MAX_TOKENS" && !text) {
+          throw new Error("KI-Antwort wurde wegen Token-Limit abgeschnitten.");
+        }
+        return { text, truncated: Boolean(cand && cand.finishReason === "MAX_TOKENS") };
+      }
+
       async function callGeminiJson(promptText, imageObj) {
         const apiKey = getAiKey();
         if (!apiKey) throw new Error("Bitte zuerst unter „KI-Einstellungen“ deinen Gemini API-Key speichern.");
@@ -2220,22 +2508,23 @@
           parts.push({ inline_data: { mime_type: imageObj.mime || "image/jpeg", data: imageObj.base64 } });
         }
         const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
-        const resp = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
-          })
-        });
-        if (!resp.ok) {
-          const errTxt = await resp.text().catch(() => "");
-          throw new Error("HTTP " + resp.status + (errTxt ? ": " + errTxt.slice(0, 120) : ""));
+        const data = await fetchGeminiWithTimeout(url, {
+          contents: [{ parts }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+        }, 35000);
+        const extracted = extractGeminiText(data);
+        const rawText = extracted.text;
+        if (extracted.truncated) {
+          toast("Hinweis: KI-Antwort wurde bei Token-Limit gekürzt");
         }
-        const data = await resp.json();
-        const rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "";
         const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-        return JSON.parse(cleaned);
+        try {
+          return JSON.parse(cleaned);
+        } catch (e) {
+          const balanced = extractBalancedJson(cleaned);
+          const noTrailingCommas = balanced.replace(/,\s*([\]}])/g, "$1");
+          return JSON.parse(noTrailingCommas);
+        }
       }
 
       async function callGeminiText(promptText) {
@@ -2243,40 +2532,48 @@
         if (!apiKey) throw new Error("Bitte zuerst unter „KI-Einstellungen“ deinen Gemini API-Key speichern.");
         const model = getAiModel();
         const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
-        const resp = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
-            generationConfig: { temperature: 0.35 }
-          })
-        });
-        if (!resp.ok) {
-          const errTxt = await resp.text().catch(() => "");
-          throw new Error("HTTP " + resp.status + (errTxt ? ": " + errTxt.slice(0, 120) : ""));
+        const data = await fetchGeminiWithTimeout(url, {
+          contents: [{ parts: [{ text: promptText }] }],
+          generationConfig: { temperature: 0.35 }
+        }, 30000);
+        const extracted = extractGeminiText(data);
+        if (extracted.truncated) {
+          toast("Hinweis: KI-Antwort wurde bei Token-Limit gekürzt");
         }
-        const data = await resp.json();
-        return (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "";
+        return extracted.text;
       }
 
       function openAiHub(tabName, triggerEl) {
         setMoreMenuOpen(false);
+        setAddMenuOpen(false);
         if (tabName) {
           document.querySelectorAll("[data-ai-tab]").forEach(b => b.classList.toggle("active", b.dataset.aiTab === tabName));
           document.querySelectorAll("[data-ai-pane]").forEach(p => p.classList.toggle("active", p.dataset.aiPane === tabName));
         }
         openModal("aiHubModal", triggerEl);
       }
-      const openAiHubBtn = document.getElementById("openAiHubBtn");
-      if (openAiHubBtn) openAiHubBtn.onclick = ev => openAiHub("import", ev.currentTarget);
+      const menuAiHubBtn = document.getElementById("menuAiHubBtn");
+      if (menuAiHubBtn) menuAiHubBtn.onclick = ev => openAiHub("import", ev.currentTarget);
+      const menuAiCleanupBtn = document.getElementById("menuAiCleanupBtn");
+      if (menuAiCleanupBtn) menuAiCleanupBtn.onclick = ev => openAiHub("cleanup", ev.currentTarget);
+      const menuAiAdvisorBtn = document.getElementById("menuAiAdvisorBtn");
+      if (menuAiAdvisorBtn) menuAiAdvisorBtn.onclick = ev => openAiHub("advisor", ev.currentTarget);
+      const menuAiNormBtn = document.getElementById("menuAiNormBtn");
+      if (menuAiNormBtn) menuAiNormBtn.onclick = ev => openAiHub("normalize", ev.currentTarget);
       const topAiHubBtn = document.getElementById("topAiHubBtn");
-      if (topAiHubBtn) topAiHubBtn.onclick = ev => openAiHub("import", ev.currentTarget);
+      if (topAiHubBtn) topAiHubBtn.onclick = ev => { setAddMenuOpen(false); openAiHub("import", ev.currentTarget); };
 
       document.querySelectorAll("[data-ai-tab]").forEach(btn => {
         btn.onclick = () => {
           const t = btn.dataset.aiTab;
           document.querySelectorAll("[data-ai-tab]").forEach(b => b.classList.toggle("active", b.dataset.aiTab === t));
           document.querySelectorAll("[data-ai-pane]").forEach(p => p.classList.toggle("active", p.dataset.aiPane === t));
+          if (!activeAiController) {
+            const stImp = document.getElementById("aiImportStatus");
+            const stCln = document.getElementById("aiCleanupStatus");
+            if (stImp && t !== "import") stImp.textContent = "";
+            if (stCln && t !== "cleanup") stCln.textContent = "";
+          }
         };
       });
 
@@ -2286,7 +2583,7 @@
         const nameVal = (document.getElementById("fName").value || "").trim();
         const hint = document.getElementById("aiFormHint");
         if (!nameVal) { if (hint) hint.textContent = "Bitte zuerst einen Namen eingeben."; return; }
-        aiFillFromNameBtn.disabled = true;
+        setAiBusy("aiFillFromNameBtn", "cancelFormAiBtn", true);
         if (hint) hint.textContent = "Ergänze Felder per KI …";
         const mains = getMainCategories();
         const prompt = `Analysiere dieses Sammlerobjekt: "${nameVal}". `
@@ -2299,8 +2596,16 @@
           if (res.main && mains.indexOf(res.main) !== -1) document.getElementById("fMain").value = res.main;
           if (res.sub) document.getElementById("fSub").value = String(res.sub).trim();
           populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, res.type ? String(res.type).trim() : null);
-          if (res.min != null && Number.isFinite(Number(res.min))) document.getElementById("fMin").value = Number(res.min);
-          if (res.max != null && Number.isFinite(Number(res.max))) document.getElementById("fMax").value = Number(res.max);
+          const pMin = (res.min != null && Number.isFinite(Number(res.min)) && Number(res.min) >= 0) ? Number(res.min) : null;
+          const pMax = (res.max != null && Number.isFinite(Number(res.max)) && Number(res.max) >= 0) ? Number(res.max) : null;
+          if (pMin != null && pMax != null && pMax < pMin) {
+            document.getElementById("fMin").value = pMax;
+            document.getElementById("fMax").value = pMin;
+            toast("KI-Preisspanne automatisch getauscht (Min > Max)");
+          } else {
+            if (pMin != null) document.getElementById("fMin").value = pMin;
+            if (pMax != null) document.getElementById("fMax").value = pMax;
+          }
           if (res.emoji) {
             const em = sanitizeEmoji(res.emoji);
             if (em) { document.getElementById("fEmoji").value = ""; document.getElementById("fEmojiCustom").value = em; }
@@ -2309,7 +2614,7 @@
         } catch (err) {
           if (hint) hint.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
         } finally {
-          aiFillFromNameBtn.disabled = false;
+          setAiBusy("aiFillFromNameBtn", "cancelFormAiBtn", false);
         }
       };
 
@@ -2321,65 +2626,139 @@
         document.getElementById("aiNormInput").value = nameVal;
       };
 
-      /* 2. Upgrade Scan-Button für Stapel-Erkennung */
-      let scanBatchItems = [];
+      function bindStopBtn(id) {
+        const b = document.getElementById(id);
+        if (b) b.onclick = () => cancelActiveAiRequest();
+      }
+      bindStopBtn("cancelFormAiBtn");
+      bindStopBtn("cancelScanAiBtn");
+      bindStopBtn("cancelImportAiBtn");
+      bindStopBtn("cancelCleanupAiBtn");
+      bindStopBtn("cancelAdvisorAiBtn");
+      bindStopBtn("cancelNormAiBtn");
+      function setAiBusy(btnId, cancelId, busy) {
+        const b = document.getElementById(btnId);
+        const c = document.getElementById(cancelId);
+        if (b) b.disabled = Boolean(busy);
+        if (c) c.classList.toggle("is-hidden", !busy);
+        if (busy) activeBusyPair = [btnId, cancelId];
+        else if (activeBusyPair && activeBusyPair[0] === btnId) activeBusyPair = null;
+      }
+
+      /* 2. Foto-Erkennung (Einzel- & Stapelmodus) */
       if (runScanBtn) {
-        const prevHandler = runScanBtn.onclick;
         runScanBtn.onclick = async () => {
-          const batchToggle = document.getElementById("scanBatchToggle");
-          const isBatch = Boolean(batchToggle && batchToggle.checked);
-          if (!isBatch) {
-            if (typeof prevHandler === "function") return prevHandler();
-            return;
-          }
           const status = document.getElementById("scanStatus");
           const listEl = document.getElementById("scanBatchList");
           const applyBtn = document.getElementById("scanBatchApplyBtn");
-          if (!scanImageBase64) { if (status) status.textContent = "Bitte zuerst ein Foto auswählen."; return; }
-          runScanBtn.disabled = true;
+          if (!getAiKey()) {
+            if (status) status.textContent = "Bitte zuerst unter „API-Key“ einen Gemini API-Key hinterlegen.";
+            return;
+          }
+          if (!scanImageBase64) {
+            if (status) status.textContent = "Bitte zuerst ein Foto auswählen.";
+            return;
+          }
+          const batchToggle = document.getElementById("scanBatchToggle");
+          const isBatch = Boolean(batchToggle && batchToggle.checked);
+          const mains = getMainCategories();
+          setAiBusy("runScanBtn", "cancelScanAiBtn", true);
+          if (!isBatch) {
+            if (status) status.textContent = "Analysiere Foto …";
+            const prompt = "Erkenne das abgebildete Sammlerobjekt (z.B. Videospiel, Konsole, Pokémon-Karte inkl. Set/Nummer, Amiibo, Parfum/Kosmetik). "
+              + "Antworte ausschließlich als gültiges JSON-Objekt ohne Markdown-Block mit genau diesen Feldern: "
+              + '{"name":"","main":"","sub":"","type":"","min":null,"max":null}. '
+              + "Erlaubte Hauptkategorien (main) bevorzugt aus: " + mains.join(", ") + ". "
+              + "min und max sind geschätzte Marktpreise in EUR (Zahl oder null).";
+            try {
+              const parsed = await callGeminiJson(prompt, { base64: scanImageBase64, mime: scanImageMime });
+              closeModal("scanModal");
+              openEditor(null, openAddBtn || document.getElementById("openAddBtn"));
+              if (parsed && parsed.name) document.getElementById("fName").value = String(parsed.name).trim();
+              if (parsed && parsed.main && mains.indexOf(parsed.main) !== -1) {
+                document.getElementById("fMain").value = parsed.main;
+              }
+              if (parsed && parsed.sub) document.getElementById("fSub").value = String(parsed.sub).trim();
+              populateEditorTypes(
+                document.getElementById("fMain").value,
+                document.getElementById("fSub").value,
+                parsed && parsed.type ? String(parsed.type).trim() : null
+              );
+              const sMin = (parsed && parsed.min != null && Number.isFinite(Number(parsed.min)) && Number(parsed.min) >= 0) ? Number(parsed.min) : null;
+              const sMax = (parsed && parsed.max != null && Number.isFinite(Number(parsed.max)) && Number(parsed.max) >= 0) ? Number(parsed.max) : null;
+              if (sMin != null && sMax != null && sMax < sMin) {
+                document.getElementById("fMin").value = sMax;
+                document.getElementById("fMax").value = sMin;
+              } else {
+                if (sMin != null) document.getElementById("fMin").value = sMin;
+                if (sMax != null) document.getElementById("fMax").value = sMax;
+              }
+              toast("Erkannt – bitte kurz prüfen & speichern");
+            } catch (err) {
+              if (status) status.textContent = "Erkennung fehlgeschlagen: " + (err && err.message ? err.message : "Unbekannter Fehler");
+            } finally {
+              setAiBusy("runScanBtn", "cancelScanAiBtn", false);
+            }
+            return;
+          }
           listEl.classList.add("is-hidden"); applyBtn.classList.add("is-hidden");
           if (status) status.textContent = "Erkenne alle Objekte auf dem Foto …";
-          const mains = getMainCategories();
           const prompt = "Erkenne ALLE sichtbaren Sammlerobjekte auf diesem Bild (Spiele, Konsolen, Pokémon-Karten, Amiibos, Parfums). "
             + 'Antworte ausschließlich als JSON-Array ohne Markdown: [{"name":"","main":"","sub":"","type":"","status":"wishlist","emoji":"","min":null,"max":null}]. '
             + "main bevorzugt aus: " + mains.join(", ") + ". min/max in EUR oder null.";
           try {
             const arr = await callGeminiJson(prompt, { base64: scanImageBase64, mime: scanImageMime });
-            scanBatchItems = (Array.isArray(arr) ? arr : []).filter(x => x && String(x.name || "").trim()).map(x => normalizeItem(x, state.activeMain));
+            scanBatchItems = (Array.isArray(arr) ? arr : [])
+              .filter(x => x && String(x.name || "").trim())
+              .map(x => {
+                const it = normalizeItem(x, state.activeMain);
+                if (it.min != null && it.max != null && it.max < it.min) {
+                  const tmp = it.min; it.min = it.max; it.max = tmp;
+                }
+                return it;
+              });
             if (!scanBatchItems.length) {
               if (status) status.textContent = "Keine eindeutigen Objekte erkannt.";
             } else {
-              if (status) status.textContent = scanBatchItems.length + " Treffer gefunden – Haken prüfen und übernehmen:";
-              listEl.innerHTML = scanBatchItems.map((it, idx) =>
-                `<label class="ai-item"><input type="checkbox" data-batch-idx="${idx}" checked />
-                  <span class="ai-item-body">
-                    <span class="ai-item-title">${escapeAttr(it.emoji || defaultThumbEmoji(it))} ${escapeAttr(it.name)}</span>
-                    <span class="ai-item-meta">${escapeAttr(it.main)} · ${escapeAttr(it.sub)} · ${escapeAttr(it.type)} · ${fmtPriceRange(it)}</span>
-                  </span></label>`
-              ).join("");
-              listEl.classList.remove("is-hidden");
-              applyBtn.classList.remove("is-hidden");
+              renderScanBatchList();
             }
           } catch (err) {
-            if (status) status.textContent = "Stapel-Erkennung fehlgeschlagen: " + (err && err.message ? err.message : "Unbekannt");
+            if (status) status.textContent = "Stapel-Erkennung fehlgeschlagen: " + (err && err.message ? err.message : "Unbekannter Fehler");
           } finally {
-            runScanBtn.disabled = false;
+            setAiBusy("runScanBtn", "cancelScanAiBtn", false);
           }
         };
       }
-      const scanBatchApplyBtn = document.getElementById("scanBatchApplyBtn");
-      if (scanBatchApplyBtn) scanBatchApplyBtn.onclick = () => {
+      function applyPickedCandidates(selector, sourceList, modalId, toastSuffix, dedupExisting) {
         const picked = [];
-        document.querySelectorAll("#scanBatchList [data-batch-idx]:checked").forEach(cb => {
-          const it = scanBatchItems[Number(cb.dataset.batchIdx)];
-          if (it) picked.push(Object.assign({}, it, { id: nextItemId() }));
+        const seen = dedupExisting ? new Set(state.items.map(itemDedupKey)) : null;
+        let skipped = 0;
+        document.querySelectorAll(selector).forEach(cb => {
+          const idx = cb.dataset.batchIdx != null ? cb.dataset.batchIdx : cb.dataset.impIdx;
+          const it = sourceList[Number(idx)];
+          if (!it) return;
+          const candidate = Object.assign({}, it, { id: nextItemId() });
+          if (seen) {
+            const key = itemDedupKey(candidate);
+            if (seen.has(key)) { skipped++; return; }
+            seen.add(key);
+          }
+          picked.push(candidate);
         });
-        if (!picked.length) { toast("Nichts ausgewählt"); return; }
+        if (!picked.length) {
+          toast(skipped ? `Alle ${skipped} Einträge bereits vorhanden` : "Nichts ausgewählt");
+          return;
+        }
+        const pickedCandidate = Object.assign({}, state, { items: picked.concat(state.items) });
+        const pickedQuota = estimateStateFitsStorage(pickedCandidate);
+        if (!pickedQuota.ok) { toast(pickedQuota.reason); return; }
         mergeImportedMeta(picked);
         state.items = picked.concat(state.items);
-        save(); render(); closeModal("scanModal");
-        toast(picked.length + " Einträge übernommen");
-      };
+        save({ warnLarge: true }); render(); closeModal(modalId);
+        toast(skipped ? `${picked.length} Einträge ${toastSuffix} (${skipped} Duplikate übersprungen)` : (picked.length + " Einträge " + toastSuffix));
+      }
+      const scanBatchApplyBtn = document.getElementById("scanBatchApplyBtn");
+      if (scanBatchApplyBtn) scanBatchApplyBtn.onclick = () => applyPickedCandidates("#scanBatchList [data-batch-idx]:checked", scanBatchItems, "scanModal", "übernommen", true);
 
       /* 3. Rohdaten in Import-Format umwandeln */
       let aiImportCandidates = [];
@@ -2390,7 +2769,7 @@
         const listEl = document.getElementById("aiImportList");
         const applyBtn = document.getElementById("aiImportApplyBtn");
         if (!raw) { if (status) status.textContent = "Bitte Text einfügen."; return; }
-        aiParseImportBtn.disabled = true;
+        setAiBusy("aiParseImportBtn", "cancelImportAiBtn", true);
         listEl.classList.add("is-hidden"); applyBtn.classList.add("is-hidden");
         if (status) status.textContent = "Strukturiere Notizen …";
         const mains = getMainCategories();
@@ -2403,63 +2782,87 @@
           aiImportCandidates = (Array.isArray(arr) ? arr : []).filter(x => x && String(x.name || "").trim()).map(x => normalizeItem(x, state.activeMain));
           if (!aiImportCandidates.length) { if (status) status.textContent = "Keine Einträge erkannt."; }
           else {
+            const impExistingExact = new Set(state.items.map(itemDedupKey));
+            const impExistingFuzzy = new Set(state.items.map(itemFuzzyNameKey).filter(Boolean));
             if (status) status.textContent = aiImportCandidates.length + " Vorschläge erstellt:";
-            listEl.innerHTML = aiImportCandidates.map((it, idx) =>
-              `<label class="ai-item"><input type="checkbox" data-imp-idx="${idx}" checked />
+            const impControls = `<div class="manage-row"><button type="button" class="btn" id="impSelectAllBtn">Alle an</button><button type="button" class="btn" id="impSelectNoneBtn">Alle aus</button></div>`;
+            listEl.innerHTML = impControls + aiImportCandidates.map((it, idx) => {
+              const exDup = impExistingExact.has(itemDedupKey(it));
+              const fKey = itemFuzzyNameKey(it);
+              const fzDup = !exDup && fKey && impExistingFuzzy.has(fKey);
+              const dupNote = exDup ? " · Bereits vorhanden" : (fzDup ? " · Ähnlich vorhanden" : "");
+              return `<label class="ai-item"><input type="checkbox" data-imp-idx="${idx}" ${exDup ? "" : "checked"} />
                 <span class="ai-item-body">
                   <span class="ai-item-title">${escapeAttr(it.emoji || defaultThumbEmoji(it))} ${escapeAttr(it.name)}</span>
-                  <span class="ai-item-meta">${escapeAttr(it.main)} · ${escapeAttr(it.sub)} · ${escapeAttr(it.type)} · ${escapeAttr(it.status)} · ${fmtPriceRange(it)}</span>
-                </span></label>`
-            ).join("");
+                  <span class="ai-item-meta">${escapeAttr(it.main)} · ${escapeAttr(it.sub)} · ${escapeAttr(it.type)} · ${escapeAttr(it.status)} · ${fmtPriceRange(it)}${escapeAttr(dupNote)}</span>
+                </span></label>`;
+            }).join("");
+            const impAll = document.getElementById("impSelectAllBtn");
+            const impNone = document.getElementById("impSelectNoneBtn");
+            if (impAll) impAll.onclick = () => listEl.querySelectorAll("[data-imp-idx]").forEach(cb => { cb.checked = true; });
+            if (impNone) impNone.onclick = () => listEl.querySelectorAll("[data-imp-idx]").forEach(cb => { cb.checked = false; });
             listEl.classList.remove("is-hidden");
             applyBtn.classList.remove("is-hidden");
           }
         } catch (err) {
           if (status) status.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
-        } finally { aiParseImportBtn.disabled = false; }
+        } finally { setAiBusy("aiParseImportBtn", "cancelImportAiBtn", false); }
       };
       const aiImportApplyBtn = document.getElementById("aiImportApplyBtn");
-      if (aiImportApplyBtn) aiImportApplyBtn.onclick = () => {
-        const picked = [];
-        document.querySelectorAll("#aiImportList [data-imp-idx]:checked").forEach(cb => {
-          const it = aiImportCandidates[Number(cb.dataset.impIdx)];
-          if (it) picked.push(Object.assign({}, it, { id: nextItemId() }));
-        });
-        if (!picked.length) { toast("Nichts ausgewählt"); return; }
-        mergeImportedMeta(picked);
-        state.items = picked.concat(state.items);
-        save(); render(); closeModal("aiHubModal");
-        toast(picked.length + " Einträge importiert");
-      };
+      if (aiImportApplyBtn) aiImportApplyBtn.onclick = () => applyPickedCandidates("#aiImportList [data-imp-idx]:checked", aiImportCandidates, "aiHubModal", "importiert", true);
 
       /* 4. Pflege & Bereinigung (Lokal + KI) */
       let aiCleanupFixes = [];
-      function renderCleanupList(fixes, emptyMsg) {
+      function renderCleanupList(fixes, emptyMsg, hints) {
+        const hintList = Array.isArray(hints) ? hints : [];
         aiCleanupFixes = fixes;
         const listEl = document.getElementById("aiCleanupList");
         const applyBtn = document.getElementById("aiCleanupApplyBtn");
         const status = document.getElementById("aiCleanupStatus");
-        if (!fixes.length) {
-          listEl.classList.add("is-hidden"); applyBtn.classList.add("is-hidden");
+        if (!fixes.length && !hintList.length) {
+          listEl.innerHTML = "";
+          listEl.classList.add("is-hidden");
+          applyBtn.classList.add("is-hidden");
           if (status) status.textContent = emptyMsg || "Keine Probleme gefunden – sieht sauber aus!";
           return;
         }
-        if (status) status.textContent = fixes.length + " Vorschlag/Vorschläge gefunden:";
-        listEl.innerHTML = fixes.map((f, idx) =>
+        const fixesHtml = fixes.map((f, idx) =>
           `<label class="ai-item"><input type="checkbox" data-fix-idx="${idx}" checked />
             <span class="ai-item-body">
               <span class="ai-item-title">${escapeAttr(f.title)}</span>
               <span class="ai-item-meta">${escapeAttr(f.detail)}</span>
             </span></label>`
         ).join("");
+        const hintsHtml = hintList.map(h =>
+          `<div class="ai-item"><span class="ai-item-body"><span class="ai-item-title">${escapeAttr(h.title)}</span><span class="ai-item-meta">${escapeAttr(h.detail)}</span></span></div>`
+        ).join("");
+        const cleanControls = fixes.length
+          ? `<div class="manage-row"><button type="button" class="btn" id="cleanSelectAllBtn">Alle an</button><button type="button" class="btn" id="cleanSelectNoneBtn">Alle aus</button></div>`
+          : "";
+        listEl.innerHTML = cleanControls + fixesHtml + hintsHtml;
+        const cleanAll = document.getElementById("cleanSelectAllBtn");
+        const cleanNone = document.getElementById("cleanSelectNoneBtn");
+        if (cleanAll) cleanAll.onclick = () => listEl.querySelectorAll("[data-fix-idx]").forEach(cb => { cb.checked = true; });
+        if (cleanNone) cleanNone.onclick = () => listEl.querySelectorAll("[data-fix-idx]").forEach(cb => { cb.checked = false; });
         listEl.classList.remove("is-hidden");
-        applyBtn.classList.remove("is-hidden");
+        applyBtn.classList.toggle("is-hidden", fixes.length === 0);
+        if (status) {
+          if (hintList.length) {
+            const parts = [];
+            if (fixes.length) parts.push(fixes.length + " Korrektur(en)");
+            parts.push(hintList.length + " Hinweis(e)");
+            status.textContent = "Sofort-Check: " + parts.join(", ") + " gefunden.";
+          } else {
+            status.textContent = fixes.length + " Vorschlag/Vorschläge gefunden:";
+          }
+        }
       }
 
       const aiLocalAuditBtn = document.getElementById("aiLocalAuditBtn");
       if (aiLocalAuditBtn) aiLocalAuditBtn.onclick = () => {
         const fixes = [];
         const seen = new Map();
+        const hints = [];
         state.items.forEach(it => {
           if (it.min != null && it.max != null && it.max < it.min) {
             fixes.push({
@@ -2468,22 +2871,21 @@
               apply: () => { const tmp = it.min; it.min = it.max; it.max = tmp; }
             });
           }
-          const k = String(it.name || "").trim().toLowerCase() + "::" + String(it.sub || "").toLowerCase();
+          const k = itemDedupKey(it);
           if (seen.has(k)) {
-            fixes.push({
-              title: "Mögliches Duplikat: " + it.name,
-              detail: `Mehrfach in „${it.sub}“ vorhanden (Hinweis – wird nicht automatisch gelöscht).`,
-              apply: () => {}
+            hints.push({
+              title: "Exaktes Duplikat: " + it.name,
+              detail: `Mehrfach in „${it.main} · ${it.sub} · ${it.type}“ vorhanden (Hinweis – wird nicht automatisch gelöscht).`
             });
           } else seen.set(k, it.id);
         });
-        renderCleanupList(fixes, "Sofort-Check: keine Preis-Fehler oder exakten Duplikate gefunden.");
+        renderCleanupList(fixes, "Sofort-Check: keine Preis-Fehler oder exakten Duplikate gefunden.", hints);
       };
 
       const aiDeepAuditBtn = document.getElementById("aiDeepAuditBtn");
       if (aiDeepAuditBtn) aiDeepAuditBtn.onclick = async () => {
         const status = document.getElementById("aiCleanupStatus");
-        aiDeepAuditBtn.disabled = true;
+        setAiBusy("aiDeepAuditBtn", "cancelCleanupAiBtn", true);
         if (status) status.textContent = "KI prüft Sammlung auf Schreibvarianten & fehlende Emojis …";
         const compact = state.items.map(i => ({ id: i.id, name: i.name, main: i.main, sub: i.sub, type: i.type, emoji: i.emoji || "" }));
         const prompt = "Prüfe diese Sammlungsliste auf (1) fehlende passende Emojis, (2) offensichtliche Schreibvarianten/Abkürzungen die man vereinheitlichen sollte, oder (3) unpassende Typen/Kategorien. "
@@ -2498,22 +2900,25 @@
               title: String(x.title || target.name),
               detail: String(x.detail || ""),
               apply: () => {
-                if (x.patch.emoji) { const em = sanitizeEmoji(x.patch.emoji); if (em) target.emoji = em; }
-                if (x.patch.name && String(x.patch.name).trim()) target.name = String(x.patch.name).trim();
-                if (x.patch.type && String(x.patch.type).trim()) target.type = String(x.patch.type).trim();
+                const safePatch = isPlainObj(x.patch) ? x.patch : {};
+                if (safePatch.emoji) { const em = sanitizeEmoji(safePatch.emoji); if (em) target.emoji = em; }
+                if (safePatch.name && String(safePatch.name).trim()) target.name = String(safePatch.name).trim().slice(0, 160);
+                if (safePatch.type && String(safePatch.type).trim()) target.type = String(safePatch.type).trim().slice(0, 60);
               }
             };
           }).filter(Boolean);
           renderCleanupList(fixes, "KI-Prüfung: keine weiteren Optimierungen gefunden.");
         } catch (err) {
           if (status) status.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
-        } finally { aiDeepAuditBtn.disabled = false; }
+        } finally { setAiBusy("aiDeepAuditBtn", "cancelCleanupAiBtn", false); }
       };
 
       const aiCleanupApplyBtn = document.getElementById("aiCleanupApplyBtn");
       if (aiCleanupApplyBtn) aiCleanupApplyBtn.onclick = () => {
+        const checked = Array.from(document.querySelectorAll("#aiCleanupList [data-fix-idx]:checked"));
+        if (!checked.length) { toast("Nichts ausgewählt"); return; }
         let count = 0;
-        document.querySelectorAll("#aiCleanupList [data-fix-idx]:checked").forEach(cb => {
+        checked.forEach(cb => {
           const fix = aiCleanupFixes[Number(cb.dataset.fixIdx)];
           if (fix && typeof fix.apply === "function") { fix.apply(); count++; }
         });
@@ -2536,13 +2941,8 @@
         if (!filtered.length) {
           out.textContent = "Keine offenen Einträge gefunden" + (budget != null ? " unter " + budget + " €." : ".");
         } else {
-          out.textContent = (budget != null ? `Offene Einträge bis ${budget} € (${filtered.length}):
-
-` : `Alle offenen Einträge (${filtered.length}):
-
-`)
-            + filtered.map(i => `• ${i.name} (${i.sub}) – ${fmtPriceRange(i)}`).join("
-");
+          out.textContent = (budget != null ? `Offene Einträge bis ${budget} € (${filtered.length}):\n\n` : `Alle offenen Einträge (${filtered.length}):\n\n`)
+            + filtered.map(i => `• ${i.name} (${i.sub}) – ${fmtPriceRange(i)}`).join("\n");
         }
         out.classList.remove("is-hidden");
       };
@@ -2552,7 +2952,7 @@
         const q = (document.getElementById("aiAdvisorQuestion").value || "Was sollte ich als Nächstes kaufen?").trim();
         const budget = normalizePrice(document.getElementById("aiAdvisorBudget").value);
         const out = document.getElementById("aiAdvisorOutput");
-        aiAdvisorRunBtn.disabled = true;
+        setAiBusy("aiAdvisorRunBtn", "cancelAdvisorAiBtn", true);
         out.textContent = "Erstelle Auswertung …";
         out.classList.remove("is-hidden");
         const openItems = state.items.filter(i => i.status !== "owned").map(i => ({ name: i.name, main: i.main, sub: i.sub, status: i.status, min: i.min, max: i.max }));
@@ -2564,7 +2964,7 @@
           out.textContent = text.trim() || "Keine Antwort erhalten.";
         } catch (err) {
           out.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
-        } finally { aiAdvisorRunBtn.disabled = false; }
+        } finally { setAiBusy("aiAdvisorRunBtn", "cancelAdvisorAiBtn", false); }
       };
 
       /* 6. Karten- & Editions-Normalisierung */
@@ -2574,7 +2974,7 @@
         const out = document.getElementById("aiNormOutput");
         const links = document.getElementById("aiNormLinks");
         if (!raw) return;
-        aiNormRunBtn.disabled = true;
+        setAiBusy("aiNormRunBtn", "cancelNormAiBtn", true);
         out.textContent = "Normalisiere …"; out.classList.remove("is-hidden");
         links.classList.add("is-hidden");
         const prompt = `Normalisiere diesen Sammlerartikel (z.B. Pokémon-Karte, Videospiel, Edition): "${raw}". `
@@ -2588,17 +2988,32 @@
             "Region: " + (r.region || "-"),
             "Suchbegriff: " + (r.searchQuery || raw),
             r.notes ? "Hinweis: " + r.notes : ""
-          ].filter(Boolean).join("
-");
-          const enc = encodeURIComponent(r.searchQuery || r.cleanName || raw);
+          ].filter(Boolean).join("\n");
+          const enc = escapeAttr(encodeURIComponent(r.searchQuery || r.cleanName || raw));
           links.innerHTML = `<a class="btn" href="https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=${enc}" target="_blank" rel="noopener noreferrer">Idealo suchen</a>`
             + `<a class="btn" href="https://www.ebay.de/sch/i.html?_nkw=${enc}" target="_blank" rel="noopener noreferrer">eBay suchen</a>`;
           links.classList.remove("is-hidden");
         } catch (err) {
           out.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
-        } finally { aiNormRunBtn.disabled = false; }
+        } finally { setAiBusy("aiNormRunBtn", "cancelNormAiBtn", false); }
       };
 
+      window.addEventListener("storage", ev => {
+        if (ev.key === STORAGE_KEY && ev.newValue) {
+          const itemModalOpen = document.getElementById("itemModal").classList.contains("open");
+          state = loadState();
+          manageDraftMain = null;
+          manageDraftSub = null;
+          if (document.getElementById("manageModal").classList.contains("open")) {
+            populateManageModal(true);
+          }
+          if (!itemModalOpen) {
+            editingId = null;
+            render();
+          }
+          toast("Sammlung aus anderem Tab synchronisiert");
+        }
+      });
       render();
     })();
   </script>
