@@ -65,6 +65,55 @@
       --accent: #14b8a6; --accent-soft: rgba(20, 184, 166, 0.2); --accent-text: #061310;
       --card-bg: #0f201b;
     }
+    body[data-theme="synthwave"] {
+      --bg: #0d081c; --surface: #170e2f; --surface-2: #241547; --surface-3: #331e61;
+      --text: #fdf2ff; --muted: #d8a7ff; --border: rgba(232, 121, 249, 0.34);
+      --accent: #e879f9; --accent-soft: rgba(232, 121, 249, 0.22); --accent-text: #19051f;
+      --card-bg: #140c29;
+      --thumb-grad: linear-gradient(155deg, #2e1065, #701a75 58%, #0ea5e9 140%);
+    }
+    body[data-theme="oled"] {
+      --bg: #000000; --surface: #0b0b0e; --surface-2: #14141a; --surface-3: #1e1e26;
+      --text: #ffffff; --muted: #9ca3af; --border: rgba(255, 255, 255, 0.14);
+      --accent: #60a5fa; --accent-soft: rgba(96, 165, 250, 0.2); --accent-text: #07111e;
+      --card-bg: #09090c;
+    }
+    body[data-theme="forest"] {
+      --bg: #09130e; --surface: #102118; --surface-2: #173023; --surface-3: #204230;
+      --text: #ecfdf5; --muted: #86efac; --border: rgba(74, 222, 128, 0.24);
+      --accent: #22c55e; --accent-soft: rgba(34, 197, 94, 0.2); --accent-text: #05180c;
+      --card-bg: #0e1e16;
+    }
+    body[data-theme="sunset"] {
+      --bg: #180d12; --surface: #26141b; --surface-2: #361c26; --surface-3: #4a2634;
+      --text: #fff1f2; --muted: #fda4af; --border: rgba(251, 113, 133, 0.28);
+      --accent: #fb7185; --accent-soft: rgba(251, 113, 133, 0.22); --accent-text: #22060c;
+      --card-bg: #221218;
+    }
+    body[data-theme="ocean"] {
+      --bg: #07131d; --surface: #0d2030; --surface-2: #143047; --surface-3: #1c4261;
+      --text: #e0f2fe; --muted: #7dd3fc; --border: rgba(56, 189, 248, 0.25);
+      --accent: #0ea5e9; --accent-soft: rgba(14, 165, 233, 0.22); --accent-text: #04121c;
+      --card-bg: #0b1c2b;
+    }
+    body[data-theme="amber"] {
+      --bg: #141009; --surface: #211a0f; --surface-2: #302516; --surface-3: #42331e;
+      --text: #fefce8; --muted: #fcd34d; --border: rgba(245, 158, 11, 0.28);
+      --accent: #f59e0b; --accent-soft: rgba(245, 158, 11, 0.22); --accent-text: #1c1203;
+      --card-bg: #1d170d;
+    }
+    body[data-theme="paper"] {
+      --bg: #f4f1ea; --surface: #fbf9f5; --surface-2: #ece7dd; --surface-3: #dfd8ca;
+      --text: #1c1917; --muted: #57534e; --border: rgba(28, 25, 23, 0.14);
+      --accent: #0f766e; --accent-soft: rgba(15, 118, 110, 0.14); --accent-text: #ffffff;
+      --card-bg: #ffffff;
+    }
+    body[data-theme="royal"] {
+      --bg: #0f0c1d; --surface: #191430; --surface-2: #241d45; --surface-3: #31275c;
+      --text: #f5f3ff; --muted: #c4b5fd; --border: rgba(167, 139, 250, 0.28);
+      --accent: #8b5cf6; --accent-soft: rgba(139, 92, 246, 0.22); --accent-text: #ffffff;
+      --card-bg: #16112b;
+    }
 
     /* Unterkategorie-Stile (überschreiben Akzente, Karten & Thumbnails sobald aktiv) */
     [data-substyle="playstation"] {
@@ -400,6 +449,14 @@
         <button type="button" class="btn" data-set-theme="retro">Retro</button>
         <button type="button" class="btn" data-set-theme="pokemon">Pokémon</button>
         <button type="button" class="btn" data-set-theme="cards">Karten</button>
+        <button type="button" class="btn" data-set-theme="synthwave">Synthwave</button>
+        <button type="button" class="btn" data-set-theme="oled">OLED Schwarz</button>
+        <button type="button" class="btn" data-set-theme="forest">Wald</button>
+        <button type="button" class="btn" data-set-theme="sunset">Sunset</button>
+        <button type="button" class="btn" data-set-theme="ocean">Ozean</button>
+        <button type="button" class="btn" data-set-theme="amber">Amber</button>
+        <button type="button" class="btn" data-set-theme="paper">Papier (Hell)</button>
+        <button type="button" class="btn" data-set-theme="royal">Royal Violett</button>
         <button type="button" class="btn" data-set-theme="default">Clean Dark</button>
       </div>
       <div style="border-top:1px solid var(--border); padding-top:12px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
