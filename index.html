@@ -462,6 +462,24 @@
         types: ["Spiel", "Zubehör", "Karte", "Parfum", "Pflege"],
         mainIcons: { "Konsolen": "🎮", "Karten": "🃏", "Zubehör": "🧩", "Kosmetik": "🧴" },
         subStyles: Object.assign({}, AUTO_SUB_STYLES),
+        subTypes: {
+          "Konsolen::PS1": ["Spiel"],
+          "Konsolen::PS2": ["Spiel", "Zubehör"],
+          "Konsolen::PS3": ["Spiel"],
+          "Konsolen::PS4": ["Spiel"],
+          "Konsolen::PS5": ["Spiel"],
+          "Konsolen::GameCube": ["Spiel"],
+          "Konsolen::Game Boy": ["Spiel"],
+          "Konsolen::DS": ["Spiel"],
+          "Konsolen::Switch 2": ["Spiel"],
+          "Karten::HGSS": ["Karte"],
+          "Karten::DP & Platin": ["Karte"],
+          "Karten::Promo & V": ["Karte"],
+          "Zubehör::Amiibo": ["Zubehör"],
+          "Zubehör::Power-Up Bänder": ["Zubehör"],
+          "Kosmetik::Beauty": ["Pflege"],
+          "Kosmetik::Parfum": ["Parfum"]
+        },
         items: [
           { id: 1, main: "Konsolen", sub: "PS1", type: "Spiel", status: "wishlist", min: 90, max: 160, name: "Silent Hill" },
           { id: 2, main: "Konsolen", sub: "PS1", type: "Spiel", status: "wishlist", min: 10, max: 20, name: "Croc 2" },
@@ -502,7 +520,8 @@
           const parsed = JSON.parse(raw);
           const def = cloneDefault();
           return Object.assign(def, parsed, {
-            subStyles: Object.assign({}, def.subStyles, parsed.subStyles || {})
+            subStyles: Object.assign({}, def.subStyles, parsed.subStyles || {}),
+            subTypes: Object.assign({}, def.subTypes, parsed.subTypes || {})
           });
         } catch (e) { return cloneDefault(); }
       }
@@ -575,6 +594,18 @@
         if (Object.prototype.hasOwnProperty.call(state.subStyles, sub)) return state.subStyles[sub];
         return AUTO_SUB_STYLES[sub] || "";
       }
+      function subTypeKey(main, sub) {
+        return String(main || "") + "::" + String(sub || "");
+      }
+      function getTypesForScope(main, sub, scopeItems) {
+        const itemTypes = (scopeItems || []).map(i => i.type).filter(Boolean);
+        if (sub && sub !== "Alle") {
+          const key = subTypeKey(main, sub);
+          const custom = (state.subTypes && Array.isArray(state.subTypes[key])) ? state.subTypes[key] : [];
+          return Array.from(new Set(custom.concat(itemTypes)));
+        }
+        return Array.from(new Set((state.types || []).concat(state.items.filter(i => i.main === main).map(i => i.type))));
+      }
 
       function render() {
         document.body.dataset.theme = state.theme === "default" ? "" : state.theme;
@@ -625,7 +656,10 @@
           };
         });
 
-        const types = ["Alle"].concat(Array.from(new Set(state.types.concat(mainItems.map(i => i.type)))));
+        const inSubEarly = state.activeSub !== "Alle";
+        const scopeItemsEarly = inSubEarly ? mainItems.filter(i => i.sub === state.activeSub) : mainItems;
+        const scopedTypes = getTypesForScope(state.activeMain, state.activeSub, scopeItemsEarly);
+        const types = ["Alle"].concat(scopedTypes);
         if (types.indexOf(state.activeType) === -1) state.activeType = "Alle";
         const typeRow = document.getElementById("typeRow");
         typeRow.innerHTML = `<span class="row-label">Typ:</span>` + types.map(t =>
@@ -741,12 +775,28 @@
         });
       }
 
+      function populateEditorTypes(targetMain, targetSub, preferredType) {
+        const typeSel = document.getElementById("fType");
+        const subClean = (targetSub || "").trim();
+        const subItems = state.items.filter(x => x.main === targetMain && (!subClean || subClean === "Alle" || x.sub === subClean));
+        const editorTypes = Array.from(new Set(
+          getTypesForScope(targetMain, subClean || "Alle", subItems)
+            .concat(preferredType ? [preferredType] : [])
+            .concat(state.types || [])
+        ));
+        typeSel.innerHTML = editorTypes.map(t => `<option value="${escapeAttr(t)}">${escapeAttr(t)}</option>`).join("");
+        if (preferredType && editorTypes.indexOf(preferredType) !== -1) {
+          typeSel.value = preferredType;
+        }
+      }
+
       function openEditor(id) {
         editingId = id;
         const mainSel = document.getElementById("fMain");
-        const typeSel = document.getElementById("fType");
         mainSel.innerHTML = getMainCategories().map(m => `<option value="${escapeAttr(m)}">${escapeAttr(m)}</option>`).join("");
-        typeSel.innerHTML = state.types.map(t => `<option value="${escapeAttr(t)}">${escapeAttr(t)}</option>`).join("");
+        const currentItem = id != null ? state.items.find(x => x.id === id) : null;
+        const targetMain = currentItem ? currentItem.main : state.activeMain;
+        const targetSub = currentItem ? currentItem.sub : state.activeSub;
 
         const delBtn = document.getElementById("deleteItemBtn");
         if (id != null) {
@@ -756,7 +806,7 @@
           document.getElementById("fName").value = it.name;
           mainSel.value = it.main;
           document.getElementById("fSub").value = it.sub;
-          typeSel.value = it.type;
+          populateEditorTypes(it.main, it.sub, it.type);
           document.getElementById("fStatus").value = it.status;
           document.getElementById("fMin").value = it.min != null ? it.min : "";
           document.getElementById("fMax").value = it.max != null ? it.max : "";
@@ -776,13 +826,23 @@
           document.getElementById("fEmoji").value = "";
           document.getElementById("fEmojiCustom").value = "";
           mainSel.value = state.activeMain;
-          document.getElementById("fSub").value = state.activeSub !== "Alle" ? state.activeSub : "";
+          const initSub = state.activeSub !== "Alle" ? state.activeSub : "";
+          document.getElementById("fSub").value = initSub;
+          populateEditorTypes(state.activeMain, initSub, null);
           delBtn.style.display = "none";
         }
         openModal("itemModal");
       }
 
       document.getElementById("openAddBtn").onclick = () => openEditor(null);
+      document.getElementById("fMain").onchange = () => {
+        const typeSel = document.getElementById("fType");
+        populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, typeSel.value);
+      };
+      document.getElementById("fSub").oninput = () => {
+        const typeSel = document.getElementById("fType");
+        populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, typeSel.value);
+      };
       document.getElementById("catForm").onsubmit = e => {
         e.preventDefault();
         const name = document.getElementById("catNameInput").value.trim();
@@ -791,7 +851,15 @@
           state.mainIcons[name] = (document.getElementById("catIconInput").value || "📦").trim();
           state.activeMain = name; state.activeSub = "Alle"; state.activeType = "Alle";
         } else {
-          if (state.types.indexOf(name) === -1) state.types.push(name);
+          if (state.activeSub && state.activeSub !== "Alle") {
+            const key = subTypeKey(state.activeMain, state.activeSub);
+            if (!state.subTypes) state.subTypes = {};
+            const list = Array.isArray(state.subTypes[key]) ? state.subTypes[key] : [];
+            if (list.indexOf(name) === -1) list.push(name);
+            state.subTypes[key] = list;
+          } else {
+            if (state.types.indexOf(name) === -1) state.types.push(name);
+          }
           state.activeType = name;
         }
         save(); closeModal("catModal"); render(); toast("Gespeichert");
@@ -817,6 +885,12 @@
           if (idx !== -1) state.items[idx] = Object.assign({}, state.items[idx], payload);
         } else {
           state.items.unshift(Object.assign({ id: Date.now() }, payload));
+        }
+        if (payload.sub && payload.sub !== "Alle" && payload.type) {
+          const sk = subTypeKey(payload.main, payload.sub);
+          if (!state.subTypes) state.subTypes = {};
+          if (!state.subTypes[sk]) state.subTypes[sk] = [payload.type];
+          else if (state.subTypes[sk].indexOf(payload.type) === -1) state.subTypes[sk].push(payload.type);
         }
         state.activeMain = payload.main;
         save(); closeModal("itemModal"); render(); toast("Eintrag gespeichert");
@@ -929,6 +1003,14 @@
                 url: x.url
               }));
               if (!imported.length) { toast("JSON-Array leer"); return false; }
+              if (!state.subTypes) state.subTypes = {};
+              imported.forEach(it => {
+                if (it.sub && it.sub !== "Alle" && it.type) {
+                  const sk = subTypeKey(it.main, it.sub);
+                  if (!state.subTypes[sk]) state.subTypes[sk] = [it.type];
+                  else if (state.subTypes[sk].indexOf(it.type) === -1) state.subTypes[sk].push(it.type);
+                }
+              });
               state.items = imported.concat(state.items);
               save(); render(); toast(imported.length + " Einträge importiert");
               return true;
@@ -938,6 +1020,7 @@
             state = Object.assign(def, parsed, {
               mainIcons: Object.assign({}, def.mainIcons, parsed.mainIcons || {}),
               subStyles: Object.assign({}, def.subStyles, parsed.subStyles || {}),
+              subTypes: Object.assign({}, def.subTypes, parsed.subTypes || {}),
               types: Array.isArray(parsed.types) && parsed.types.length ? parsed.types : def.types
             });
             save(); render(); toast("JSON importiert");
@@ -964,11 +1047,13 @@
               const n = Number(String(v).replace(",", "."));
               return Number.isFinite(n) ? n : null;
             };
+            const finalSub = cat || "Allgemein";
+            const finalType = (typ && typ.toLowerCase() !== "sonstiges") ? typ : (main === "Karten" ? "Karte" : main === "Kosmetik" ? "Parfum" : main === "Zubehör" ? "Zubehör" : "Spiel");
             state.items.push({
               id: Date.now() + Math.random(),
               main,
-              sub: cat || "Allgemein",
-              type: (typ && typ.toLowerCase() !== "sonstiges") ? typ : (main === "Karten" ? "Karte" : main === "Kosmetik" ? "Parfum" : main === "Zubehör" ? "Zubehör" : "Spiel"),
+              sub: finalSub,
+              type: finalType,
               status: mapNotionStatus(stRaw),
               min: parseNum(minP),
               max: parseNum(maxP),
@@ -976,6 +1061,12 @@
               url: link || undefined,
               note: note || undefined
             });
+            if (finalSub && finalSub !== "Alle" && finalType) {
+              const sk = subTypeKey(main, finalSub);
+              if (!state.subTypes) state.subTypes = {};
+              if (!state.subTypes[sk]) state.subTypes[sk] = [finalType];
+              else if (state.subTypes[sk].indexOf(finalType) === -1) state.subTypes[sk].push(finalType);
+            }
             count++;
           } else {
             const [main, sub, type, name, status, min, max] = parts;
@@ -985,11 +1076,18 @@
               const n = Number(String(v).replace(",", "."));
               return Number.isFinite(n) ? n : null;
             };
+            const finalMain = main || state.activeMain;
+            const finalSub = sub || "Allgemein";
+            const finalType = type || "Spiel";
             state.items.push({
-              id: Date.now() + Math.random(), main: main || state.activeMain, sub: sub || "Allgemein", type: type || "Spiel",
+              id: Date.now() + Math.random(), main: finalMain, sub: finalSub, type: finalType,
               status: ["owned", "shipping", "wishlist"].indexOf(status) !== -1 ? status : "wishlist",
               min: parseNum(min), max: parseNum(max), name
             });
+            const sk = subTypeKey(finalMain, finalSub);
+            if (!state.subTypes) state.subTypes = {};
+            if (!state.subTypes[sk]) state.subTypes[sk] = [finalType];
+            else if (state.subTypes[sk].indexOf(finalType) === -1) state.subTypes[sk].push(finalType);
             count++;
           }
         }
