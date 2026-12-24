@@ -872,13 +872,20 @@
           openModal("themeModal");
         };
 
+        const grid = document.getElementById("cardsGrid");
+        if (!showSubAndType) {
+          grid.style.display = "none";
+          grid.innerHTML = "";
+          return;
+        }
+        grid.style.display = "";
+
         const filtered = scopeItems.filter(it => {
           if (inSub && state.statusFilter !== "all" && it.status !== state.statusFilter) return false;
           if (state.activeType !== "Alle" && it.type !== state.activeType) return false;
           return true;
         });
 
-        const grid = document.getElementById("cardsGrid");
         if (!filtered.length) {
           grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">Keine Einträge für diesen Filter gefunden.</div>`;
           return;
