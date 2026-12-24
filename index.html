@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Meine Sammlung (v11)</title>
+  <title>Meine Sammlung (v14)</title>
   <meta name="theme-color" content="#2563eb" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src https://generativelanguage.googleapis.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
@@ -653,9 +653,9 @@
           <span class="scan-hint" id="aiFormHint">Füllt Kategorie, Typ, Emoji &amp; Preisspanne vor.</span>
         </div>
         <div class="form-grid">
-          <label class="field full">Name<input id="fName" required placeholder="z. B. Silent Hill" /></label>
+          <label class="field full">Name<input id="fName" required maxlength="160" placeholder="z. B. Silent Hill" /></label>
           <label class="field">Hauptkategorie<select id="fMain"></select></label>
-          <label class="field">Unterkategorie<input id="fSub" required placeholder="z. B. PS1" /></label>
+          <label class="field">Unterkategorie<input id="fSub" required maxlength="80" placeholder="z. B. PS1" /></label>
           <label class="field">Typ<select id="fType"></select></label>
           <label class="field">Status
             <select id="fStatus">
@@ -778,7 +778,7 @@
   <!-- KI-Einstellungen Modal -->
   <div class="modal-backdrop" id="aiSettingsModal" role="dialog" aria-modal="true" aria-labelledby="aiSettingsTitle">
     <div class="modal-box narrow">
-      <div class="modal-head"><strong id="aiSettingsTitle">KI-Fotoerkennung Einstellungen</strong><button type="button" class="btn" data-close="aiSettingsModal" aria-label="Schließen">✕</button></div>
+      <div class="modal-head"><strong id="aiSettingsTitle">KI-Einstellungen</strong><button type="button" class="btn" data-close="aiSettingsModal" aria-label="Schließen">✕</button></div>
       <div class="stack-col">
         <label class="field">Gemini API-Key (nur lokal in deinem Browser gespeichert)
           <input id="aiApiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
@@ -789,7 +789,7 @@
             <option value="gemini-2.5-pro">gemini-2.5-pro (sehr genau)</option>
           </select>
         </label>
-        <div class="scan-hint">Hinweis: Der API-Key wird ausschließlich in <code>localStorage</code> auf diesem Gerät gespeichert und nicht in JSON-Backups oder CSV-Exporte geschrieben.</div>
+        <div class="scan-hint">Hinweis: Der API-Key wird ausschließlich in <code>localStorage</code> auf diesem Gerät gespeichert und nicht in JSON-Backups oder CSV-Exporte geschrieben. Bei direktem Browser-Aufruf wird er als Query-Parameter an die Gemini-API gesendet.</div>
         <div class="modal-actions">
           <button type="button" class="btn danger-text" id="clearAiKeyBtn">Key löschen</button>
           <div class="actions-right">
@@ -1046,6 +1046,8 @@
       }
       function save(options) {
         const warnLarge = Boolean(options && options.warnLarge);
+        const strict = Boolean(options && options.strict);
+        const silent = Boolean(options && options.silent);
         try {
           const serialized = JSON.stringify(state);
           if (warnLarge && serialized.length > 4 * 1024 * 1024) {
@@ -1056,7 +1058,12 @@
             }
           }
           localStorage.setItem(STORAGE_KEY, serialized);
-        } catch (e) { toast("Speicher voll – Änderungen evtl. nicht dauerhaft"); }
+          return true;
+        } catch (e) {
+          if (!silent) toast("Speicher voll – Änderungen evtl. nicht dauerhaft");
+          if (strict) throw e;
+          return false;
+        }
       }
 
       let itemIdSeq = 0;
@@ -1083,6 +1090,7 @@
       let pendingDelete = null;
       let manageDraftMain = null;
       let manageDraftSub = null;
+      let pendingStorageRender = false;
       const modalTriggerStack = [];
 
       function escapeAttr(val) {
@@ -1130,8 +1138,15 @@
             break;
           }
         }
-        if (opener && typeof opener.focus === "function" && opener.offsetParent !== null) {
-          requestAnimationFrame(() => opener.focus());
+        if (opener && document.body.contains(opener) && typeof opener.focus === "function" && opener.offsetParent !== null) {
+          requestAnimationFrame(() => {
+            if (document.body.contains(opener) && opener.offsetParent !== null) opener.focus();
+          });
+        }
+        if (id === "itemModal" && pendingStorageRender) {
+          pendingStorageRender = false;
+          editingId = null;
+          render();
         }
       }
 
@@ -1945,6 +1960,13 @@
             state.items.forEach(i => { if (i.main === curMain && i.sub === curSub && i.type === targetType) { i.type = "Allgemein"; migrated++; } });
           } else {
             state.types = (state.types || []).filter(t => t !== targetType);
+            if (isPlainObj(state.subTypes)) {
+              Object.keys(state.subTypes).forEach(k => {
+                if (k.indexOf(curMain + "::") === 0 && Array.isArray(state.subTypes[k])) {
+                  state.subTypes[k] = state.subTypes[k].filter(t => t !== targetType);
+                }
+              });
+            }
             state.items.forEach(i => { if (i.main === curMain && i.type === targetType) { i.type = "Allgemein"; migrated++; } });
           }
           if (migrated) {
@@ -2032,7 +2054,7 @@
               try {
                 mergeImportedMeta(uniqueImported);
                 state.items = uniqueImported.concat(state.items);
-                save({ warnLarge: true }); render();
+                save({ warnLarge: true, strict: true, silent: true }); render();
               } catch (saveErr) {
                 restoreStateSnapshot(snapArr); render();
                 toast("Import fehlgeschlagen – Zustand wiederhergestellt"); return false;
@@ -2083,7 +2105,7 @@
             const snapFull = cloneStateSnapshot();
             try {
               state = nextFullState;
-              save({ warnLarge: true }); render();
+              save({ warnLarge: true, strict: true, silent: true }); render();
             } catch (fullErr) {
               restoreStateSnapshot(snapFull); render();
               toast("JSON-Import fehlgeschlagen – Zustand wiederhergestellt"); return false;
@@ -2160,7 +2182,7 @@
         try {
           mergeImportedMeta(accepted);
           state.items = accepted.concat(state.items);
-          save({ warnLarge: true }); render();
+          save({ warnLarge: true, strict: true, silent: true }); render();
         } catch (saveErr) {
           restoreStateSnapshot(snapCsv); render();
           toast("CSV-Import fehlgeschlagen – Zustand wiederhergestellt"); return false;
@@ -2749,12 +2771,22 @@
           toast(skipped ? `Alle ${skipped} Einträge bereits vorhanden` : "Nichts ausgewählt");
           return;
         }
+        if (picked.length + state.items.length > 10000) {
+          toast("Import überschreitet das Limit von 10.000 Einträgen."); return;
+        }
         const pickedCandidate = Object.assign({}, state, { items: picked.concat(state.items) });
         const pickedQuota = estimateStateFitsStorage(pickedCandidate);
         if (!pickedQuota.ok) { toast(pickedQuota.reason); return; }
-        mergeImportedMeta(picked);
-        state.items = picked.concat(state.items);
-        save({ warnLarge: true }); render(); closeModal(modalId);
+        const snapPicked = cloneStateSnapshot();
+        try {
+          mergeImportedMeta(picked);
+          state.items = picked.concat(state.items);
+          save({ warnLarge: true, strict: true, silent: true });
+          render(); closeModal(modalId);
+        } catch (saveErr) {
+          restoreStateSnapshot(snapPicked); render();
+          toast("Übernahme fehlgeschlagen – Zustand wiederhergestellt"); return;
+        }
         toast(skipped ? `${picked.length} Einträge ${toastSuffix} (${skipped} Duplikate übersprungen)` : (picked.length + " Einträge " + toastSuffix));
       }
       const scanBatchApplyBtn = document.getElementById("scanBatchApplyBtn");
@@ -2865,10 +2897,15 @@
         const hints = [];
         state.items.forEach(it => {
           if (it.min != null && it.max != null && it.max < it.min) {
+            const targetId = String(it.id);
             fixes.push({
               title: "Preisspanne tauschen: " + it.name,
               detail: `Min (${it.min} €) > Max (${it.max} €) → tausche auf ${it.max}–${it.min} €`,
-              apply: () => { const tmp = it.min; it.min = it.max; it.max = tmp; }
+              apply: () => {
+                const cur = state.items.find(x => String(x.id) === targetId);
+                if (!cur || cur.min == null || cur.max == null || cur.max >= cur.min) return;
+                const tmp = cur.min; cur.min = cur.max; cur.max = tmp;
+              }
             });
           }
           const k = itemDedupKey(it);
@@ -2896,14 +2933,17 @@
           const fixes = (Array.isArray(arr) ? arr : []).map(x => {
             const target = state.items.find(it => String(it.id) === String(x.id));
             if (!target || !x.patch) return null;
+            const targetId = String(target.id);
+            const safePatch = isPlainObj(x.patch) ? Object.assign({}, x.patch) : {};
             return {
               title: String(x.title || target.name),
               detail: String(x.detail || ""),
               apply: () => {
-                const safePatch = isPlainObj(x.patch) ? x.patch : {};
-                if (safePatch.emoji) { const em = sanitizeEmoji(safePatch.emoji); if (em) target.emoji = em; }
-                if (safePatch.name && String(safePatch.name).trim()) target.name = String(safePatch.name).trim().slice(0, 160);
-                if (safePatch.type && String(safePatch.type).trim()) target.type = String(safePatch.type).trim().slice(0, 60);
+                const curTarget = state.items.find(it => String(it.id) === targetId);
+                if (!curTarget) return;
+                if (safePatch.emoji) { const em = sanitizeEmoji(safePatch.emoji); if (em) curTarget.emoji = em; }
+                if (safePatch.name && String(safePatch.name).trim()) curTarget.name = String(safePatch.name).trim().slice(0, 160);
+                if (safePatch.type && String(safePatch.type).trim()) curTarget.type = String(safePatch.type).trim().slice(0, 60);
               }
             };
           }).filter(Boolean);
@@ -2917,12 +2957,23 @@
       if (aiCleanupApplyBtn) aiCleanupApplyBtn.onclick = () => {
         const checked = Array.from(document.querySelectorAll("#aiCleanupList [data-fix-idx]:checked"));
         if (!checked.length) { toast("Nichts ausgewählt"); return; }
+        const snapCleanup = cloneStateSnapshot();
         let count = 0;
         checked.forEach(cb => {
           const fix = aiCleanupFixes[Number(cb.dataset.fixIdx)];
           if (fix && typeof fix.apply === "function") { fix.apply(); count++; }
         });
-        save(); render();
+        const cleanupQuota = estimateStateFitsStorage(state);
+        if (!cleanupQuota.ok) {
+          restoreStateSnapshot(snapCleanup); render();
+          toast(cleanupQuota.reason); return;
+        }
+        try {
+          save({ warnLarge: true, strict: true, silent: true }); render();
+        } catch (saveErr) {
+          restoreStateSnapshot(snapCleanup); render();
+          toast("Korrekturen fehlgeschlagen – Zustand wiederhergestellt"); return;
+        }
         document.getElementById("aiCleanupList").classList.add("is-hidden");
         aiCleanupApplyBtn.classList.add("is-hidden");
         document.getElementById("aiCleanupStatus").textContent = count + " Korrektur(en) angewendet.";
@@ -3004,12 +3055,30 @@
           state = loadState();
           manageDraftMain = null;
           manageDraftSub = null;
+          aiCleanupFixes = [];
+          aiImportCandidates = [];
+          scanBatchItems = [];
+          const cleanList = document.getElementById("aiCleanupList");
+          const cleanApply = document.getElementById("aiCleanupApplyBtn");
+          if (cleanList) { cleanList.innerHTML = ""; cleanList.classList.add("is-hidden"); }
+          if (cleanApply) cleanApply.classList.add("is-hidden");
+          const impList = document.getElementById("aiImportList");
+          const impApply = document.getElementById("aiImportApplyBtn");
+          if (impList) { impList.innerHTML = ""; impList.classList.add("is-hidden"); }
+          if (impApply) impApply.classList.add("is-hidden");
+          const scanList = document.getElementById("scanBatchList");
+          const scanApply = document.getElementById("scanBatchApplyBtn");
+          if (scanList) { scanList.innerHTML = ""; scanList.classList.add("is-hidden"); }
+          if (scanApply) scanApply.classList.add("is-hidden");
           if (document.getElementById("manageModal").classList.contains("open")) {
             populateManageModal(true);
           }
           if (!itemModalOpen) {
+            pendingStorageRender = false;
             editingId = null;
             render();
+          } else {
+            pendingStorageRender = true;
           }
           toast("Sammlung aus anderem Tab synchronisiert");
         }
