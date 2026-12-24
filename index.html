@@ -13,6 +13,7 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232563eb'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='88' font-weight='900' fill='%23ffffff'%3EMS%3C/text%3E%3C/svg%3E" />
   <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Meine%20Sammlung%22%2C%22short_name%22%3A%22Sammlung%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b111a%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22start_url%22%3A%22.%22%7D" />
   <style>
+    /* Default / "Clean Dark" theme */
     :root {
       --bg: #0c0e13;
       --surface: #141821;
@@ -33,7 +34,6 @@
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
     }
 
-    /* Globale Basis-Themes */
     body[data-theme="retro"] {
       --bg: #120c1d; --surface: #1c132c; --surface-2: #281b3e; --surface-3: #372554;
       --text: #fdf4ff; --muted: #d8b4fe; --border: rgba(244, 114, 182, 0.35);
@@ -115,7 +115,6 @@
       --card-bg: #16112b;
     }
 
-    /* Unterkategorie-Stile (überschreiben Akzente, Karten & Thumbnails sobald aktiv) */
     [data-substyle="playstation"] {
       --accent: #1d4ed8; --accent-soft: rgba(29, 78, 216, 0.24); --accent-text: #ffffff;
       --border: rgba(59, 130, 246, 0.35); --card-bg: #0e1930;
@@ -207,12 +206,24 @@
       min-height: 44px; position: relative; z-index: 400;
       background: var(--bg);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; cursor: pointer; user-select: none; }
+    .brand:hover .brand-badge { transform: scale(1.04); }
     .brand-badge {
       width: 32px; height: 32px; border-radius: 10px; background: var(--accent);
       color: var(--accent-text); display: grid; place-items: center; font-size: 0.95rem; font-weight: 900;
     }
-    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; position: relative; }
+
+    .dropdown-menu {
+      display: none; position: absolute; right: 0; top: 44px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 6px; min-width: 172px; z-index: 500; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    }
+    .dropdown-menu.open { display: block; }
+    .dropdown-item {
+      width: 100%; justify-content: flex-start; border-radius: 9px; border: none; background: transparent;
+    }
+    .dropdown-item:hover { background: var(--surface-3); }
 
     .btn {
       background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
@@ -221,6 +232,8 @@
     }
     .btn:active { transform: scale(0.97); }
     .btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+    .btn.danger-text { color: var(--wish); }
+    .btn.danger-solid { background: var(--wish); color: #fff; border-color: transparent; }
 
     .chips-row {
       display: flex; align-items: center; gap: 8px; overflow-x: auto;
@@ -241,7 +254,6 @@
     }
     .chip.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
     .chip.dashed { border-style: dashed; color: var(--muted); }
-
 
     .search-wrap {
       display: flex; align-items: center; gap: 8px;
@@ -270,11 +282,17 @@
     }
     .cat-tile:hover { border-color: var(--accent); }
     .cat-tile:active { transform: scale(0.98); }
+    .cat-tile.active {
+      border-color: var(--accent);
+      background: linear-gradient(160deg, var(--accent-soft), var(--surface));
+      box-shadow: 0 0 0 1px var(--accent);
+    }
     .cat-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .cat-tile-name { font-weight: 800; font-size: 0.96rem; display: flex; align-items: center; gap: 7px; }
     .cat-tile-pct { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
     .cat-tile-counts { font-size: 0.76rem; color: var(--muted); display: flex; gap: 7px; flex-wrap: wrap; }
     .cat-tile-price { font-size: 0.84rem; font-weight: 700; color: var(--text); }
+    .price-note { font-size: 0.74rem; color: var(--muted); font-weight: 500; }
 
     .summary-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -291,7 +309,9 @@
     .status-filter-btn.active {
       background: var(--accent); color: var(--accent-text); border-color: transparent;
     }
+    .status-filter-btn.disabled-hint { opacity: 0.65; cursor: default; }
     .summary-mid { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; }
+    .summary-meta { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); }
     .price-pill { font-weight: 700; color: var(--text); }
     .progress-track { height: 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
     .progress-fill { height: 100%; background: var(--ok); border-radius: 999px; transition: width 0.25s ease; }
@@ -372,7 +392,30 @@
       width: min(560px, 100%); max-height: 92vh; overflow-y: auto; background: var(--surface);
       color: var(--text); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
     }
+    .modal-box.narrow { max-width: 420px; }
     .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-section-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+    .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+    .substyle-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .toggle-row {
+      border-top: 1px solid var(--border); padding-top: 12px; margin-bottom: 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .toggle-title { font-size: 0.85rem; font-weight: 700; }
+    .toggle-sub { font-size: 0.75rem; color: var(--muted); }
+    .substyle-box { border-top: 1px solid var(--border); padding-top: 12px; }
+    .substyle-box.disabled { opacity: 0.5; }
+    .stack-col { display: flex; flex-direction: column; gap: 10px; }
+    .stack-col.loose { gap: 14px; }
+    .center-btn { justify-content: center; }
+    .manage-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .manage-label { font-size: 0.78rem; color: var(--muted); margin-bottom: 6px; }
+    .manage-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .manage-select { flex: 1; min-width: 160px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .manage-input { flex: 1; min-width: 140px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .confirm-copy { margin: 0 0 14px; font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
+    .actions-right { display: flex; gap: 8px; margin-left: auto; }
+    .actions-end { justify-content: flex-end; }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .form-grid .full { grid-column: 1 / -1; }
     label.field { display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; color: var(--muted); }
@@ -382,7 +425,8 @@
     }
     textarea.import-area { min-height: 140px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
     .modal-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-
+    .empty-span { grid-column: 1 / -1; }
+    .muted-pct { color: var(--muted); margin-left: 6px; }
 
     .toast {
       position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
@@ -392,6 +436,59 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .empty { background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); padding: 28px; text-align: center; color: var(--muted); }
+        .ai-tabs {
+      display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+      margin-bottom: 12px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
+    }
+    .ai-tabs::-webkit-scrollbar { display: none; }
+    .ai-tab {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 6px 12px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .ai-tab.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+    .ai-pane { display: none; }
+    .ai-pane.active { display: flex; flex-direction: column; gap: 10px; }
+    .ai-list {
+      display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto;
+    }
+    .ai-item {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 11px; display: flex; align-items: flex-start; gap: 9px; font-size: 0.82rem;
+    }
+    .ai-item input[type="checkbox"] { margin-top: 3px; flex-shrink: 0; accent-color: var(--accent); }
+    .ai-item-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .ai-item-title { font-weight: 700; color: var(--text); }
+    .ai-item-meta { color: var(--muted); font-size: 0.74rem; line-height: 1.35; }
+    .ai-output {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 12px; font-size: 0.84rem; line-height: 1.5; color: var(--text);
+      white-space: pre-wrap; max-height: 260px; overflow-y: auto;
+    }
+    .ai-inline-bar {
+      display: flex; gap: 8px; align-items: center; flex-wrap: wrap;
+      margin-bottom: 10px; padding: 8px 10px; border-radius: 10px;
+      background: var(--accent-soft); border: 1px solid var(--border);
+    }
+    .ai-badge {
+      font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+      background: var(--surface-3); color: var(--text); border: 1px solid var(--border);
+      display: inline-block; margin-left: 4px;
+    }
+    .scan-preview {
+      width: 100%; max-height: 240px; object-fit: contain; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface-2); display: none;
+    }
+    .scan-preview.show { display: block; }
+    .scan-status {
+      font-size: 0.85rem; color: var(--muted); line-height: 1.45;
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .scan-hint {
+      font-size: 0.74rem; color: var(--muted); line-height: 1.4;
+    }
+    .is-hidden { display: none !important; }
     @supports (padding-top: env(safe-area-inset-top)) {
       body::before {
         content: "";
@@ -412,39 +509,43 @@
         <span class="brand-badge">MS</span>
         <span>Meine Sammlung</span>
       </div>
-      <div class="top-actions" style="position:relative;">
+      <div class="top-actions">
+        <button type="button" class="btn" id="openScanBtn" title="Foto- & Stapel-Erkennung">📷 Scan</button>
+        <button type="button" class="btn" id="topAiHubBtn" title="KI-Assistent (Import, Pflege, Beratung)">✨ KI</button>
         <button type="button" class="btn primary" id="openAddBtn">+ Neu</button>
-        <button type="button" class="btn" id="moreMenuBtn" aria-label="Mehr Aktionen">⋮</button>
-        <div id="moreMenu" style="display:none; position:absolute; right:0; top:44px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:6px; min-width:165px; z-index:500; box-shadow:0 12px 30px rgba(0,0,0,0.45);">
-          <button type="button" class="btn" id="openThemeBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">🎨 Stile</button>
-          <button type="button" class="btn" id="manageBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">✎ Verwalten</button>
-          <button type="button" class="btn" id="backupBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↓ Backup (JSON)</button>
-          <button type="button" class="btn" id="exportCsvBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↓ Export (CSV)</button>
-          <button type="button" class="btn" id="importBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↑ Import</button>
+        <button type="button" class="btn" id="moreMenuBtn" aria-label="Mehr Aktionen" aria-expanded="false" aria-controls="moreMenu">⋮</button>
+        <div id="moreMenu" class="dropdown-menu" role="menu">
+          <button type="button" class="btn dropdown-item" id="openThemeBtn" role="menuitem">🎨 Stile</button>
+          <button type="button" class="btn dropdown-item" id="openAiHubBtn" role="menuitem">✨ KI-Assistent</button>
+          <button type="button" class="btn dropdown-item" id="openAiSettingsBtn" role="menuitem">🤖 KI-Einstellungen</button>
+          <button type="button" class="btn dropdown-item" id="manageBtn" role="menuitem">✎ Verwalten</button>
+          <button type="button" class="btn dropdown-item" id="backupBtn" role="menuitem">↓ Backup (JSON)</button>
+          <button type="button" class="btn dropdown-item" id="exportCsvBtn" role="menuitem">↓ Export (CSV)</button>
+          <button type="button" class="btn dropdown-item" id="importBtn" role="menuitem">↑ Import</button>
         </div>
       </div>
     </div>
 
     <div class="chips-row" id="mainCatRow"></div>
-<div class="chips-row" id="subCatRow"></div>
+    <div class="chips-row" id="subCatRow"></div>
     <div class="chips-row" id="typeRow"></div>
 
     <section class="summary-card" id="summaryCard"></section>
-    <div class="search-wrap" id="searchWrap" style="display:none;">
+    <div class="search-wrap is-hidden" id="searchWrap">
       <span aria-hidden="true">🔍</span>
       <input type="search" id="homeSearchInput" placeholder="Sammlung durchsuchen (Name, Unterkategorie, Typ)..." autocomplete="off" />
-      <button type="button" class="search-clear" id="homeSearchClear" style="display:none;">✕</button>
+      <button type="button" class="search-clear is-hidden" id="homeSearchClear">✕</button>
     </div>
     <section class="cat-tiles" id="catTiles"></section>
     <section class="grid" id="cardsGrid"></section>
   </div>
 
   <!-- Design & Unterkategorie-Stil Modal -->
-  <div class="modal-backdrop" id="themeModal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" id="themeModal" role="dialog" aria-modal="true" aria-labelledby="themeModalTitle">
     <div class="modal-box">
-      <div class="modal-head"><strong>Designs &amp; Unterkategorie-Stil</strong><button type="button" class="btn" data-close="themeModal">✕</button></div>
-      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Basis-Design (Hauptkategorie)</div>
-      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px;">
+      <div class="modal-head"><strong id="themeModalTitle">Designs &amp; Unterkategorie-Stil</strong><button type="button" class="btn" data-close="themeModal" aria-label="Schließen">✕</button></div>
+      <div class="modal-section-label">Basis-Design (Hauptkategorie)</div>
+      <div class="theme-grid">
         <button type="button" class="btn" data-set-theme="console">Konsolen</button>
         <button type="button" class="btn" data-set-theme="retro">Retro</button>
         <button type="button" class="btn" data-set-theme="pokemon">Pokémon</button>
@@ -459,16 +560,16 @@
         <button type="button" class="btn" data-set-theme="royal">Royal Violett</button>
         <button type="button" class="btn" data-set-theme="default">Clean Dark</button>
       </div>
-      <div style="border-top:1px solid var(--border); padding-top:12px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <div class="toggle-row">
         <div>
-          <div style="font-size:0.85rem; font-weight:700;">Status-Rahmen &amp; Glow</div>
-          <div style="font-size:0.75rem; color:var(--muted);">✅ Grün · 🚚 Amber · ❌ Rot auf Karten</div>
+          <div class="toggle-title">Status-Rahmen &amp; Glow</div>
+          <div class="toggle-sub">✅ Grün · 🚚 Amber · ❌ Rot auf Karten</div>
         </div>
         <button type="button" class="btn" id="toggleStatusAccentsBtn">Aus</button>
       </div>
-      <div id="subStyleBox" style="border-top:1px solid var(--border); padding-top:12px;">
-        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Stil für Unterkategorie: <strong id="subStyleTarget">Alle</strong></div>
-        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
+      <div id="subStyleBox" class="substyle-box">
+        <div class="modal-section-label">Stil für Unterkategorie: <strong id="subStyleTarget">Alle</strong></div>
+        <div class="substyle-grid">
           <button type="button" class="btn" data-set-substyle="">Standard (wie Hauptkategorie)</button>
           <button type="button" class="btn" data-set-substyle="playstation">PlayStation Stil</button>
           <button type="button" class="btn" data-set-substyle="xbox">Xbox Stil</button>
@@ -489,9 +590,9 @@
   </div>
 
   <!-- Add Category / Type Modal -->
-  <div class="modal-backdrop" id="catModal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" id="catModal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
     <div class="modal-box">
-      <div class="modal-head"><strong id="catModalTitle">Neu anlegen</strong><button type="button" class="btn" data-close="catModal">✕</button></div>
+      <div class="modal-head"><strong id="catModalTitle">Neu anlegen</strong><button type="button" class="btn" data-close="catModal" aria-label="Schließen">✕</button></div>
       <form id="catForm">
         <div class="form-grid">
           <label class="field full">Name<input id="catNameInput" required placeholder="z. B. LEGO oder Steelbook" /></label>
@@ -506,13 +607,13 @@
   </div>
 
   <!-- Import Modal -->
-  <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
     <div class="modal-box">
-      <div class="modal-head"><strong>JSON / CSV Import</strong><button type="button" class="btn" data-close="importModal">✕</button></div>
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <label class="btn" style="justify-content:center;">
+      <div class="modal-head"><strong id="importModalTitle">JSON / CSV Import</strong><button type="button" class="btn" data-close="importModal" aria-label="Schließen">✕</button></div>
+      <div class="stack-col">
+        <label class="btn center-btn">
           Datei auswählen (.json / .csv)
-          <input type="file" id="fileInput" accept=".json,.csv,text/csv,application/json" style="display:none;" />
+          <input type="file" id="fileInput" accept=".json,.csv,text/csv,application/json" class="is-hidden" />
         </label>
         <label class="field">Oder JSON / CSV-Text einfügen (Hauptkategorie;Unterkategorie;Typ;Name;Status;Min;Max)
           <textarea class="import-area" id="importText" placeholder="Konsolen;PS1;Spiel;Silent Hill;wishlist;90;160"></textarea>
@@ -526,10 +627,15 @@
   </div>
 
   <!-- Item Modal -->
-  <div class="modal-backdrop" id="itemModal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
     <div class="modal-box">
-      <div class="modal-head"><strong id="itemModalTitle">Neuer Eintrag</strong><button type="button" class="btn" data-close="itemModal">✕</button></div>
+      <div class="modal-head"><strong id="itemModalTitle">Neuer Eintrag</strong><button type="button" class="btn" data-close="itemModal" aria-label="Schließen">✕</button></div>
       <form id="itemForm">
+        <div class="ai-inline-bar">
+          <button type="button" class="btn" id="aiFillFromNameBtn">✨ KI: Aus Name ergänzen</button>
+          <button type="button" class="btn" id="aiNormalizeBtn">🃏 Edition / Suchbegriff</button>
+          <span class="scan-hint" id="aiFormHint">Füllt Kategorie, Typ, Emoji &amp; Preisspanne vor.</span>
+        </div>
         <div class="form-grid">
           <label class="field full">Name<input id="fName" required placeholder="z. B. Silent Hill" /></label>
           <label class="field">Hauptkategorie<select id="fMain"></select></label>
@@ -563,8 +669,8 @@
           <label class="field">Eigenes Emoji<input id="fEmojiCustom" placeholder="z. B. 🎁 oder 🏆" maxlength="16" /></label>
         </div>
         <div class="modal-actions">
-          <button type="button" class="btn" id="deleteItemBtn" style="color:var(--wish); display:none;">Löschen</button>
-          <div style="display:flex; gap:8px; margin-left:auto;">
+          <button type="button" class="btn danger-text is-hidden" id="deleteItemBtn">Löschen</button>
+          <div class="actions-right">
             <button type="button" class="btn" data-close="itemModal">Abbrechen</button>
             <button type="submit" class="btn primary">Speichern</button>
           </div>
@@ -574,35 +680,35 @@
   </div>
 
   <!-- Manage Categories & Types Modal -->
-  <div class="modal-backdrop" id="manageModal" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" id="manageModal" role="dialog" aria-modal="true" aria-labelledby="manageModalTitle">
     <div class="modal-box">
-      <div class="modal-head"><strong>Kategorien &amp; Typen verwalten</strong><button type="button" class="btn" data-close="manageModal">✕</button></div>
-      <div style="display:flex; flex-direction:column; gap:14px;">
-        <div style="border:1px solid var(--border); border-radius:12px; padding:12px;">
-          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Hauptkategorie umbenennen / löschen</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <select id="mgMainSel" style="flex:1; min-width:160px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;"></select>
-            <input id="mgMainName" placeholder="Neuer Name" style="flex:1; min-width:140px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;" />
+      <div class="modal-head"><strong id="manageModalTitle">Kategorien &amp; Typen verwalten</strong><button type="button" class="btn" data-close="manageModal" aria-label="Schließen">✕</button></div>
+      <div class="stack-col loose">
+        <div class="manage-card">
+          <div class="manage-label">Hauptkategorie umbenennen / löschen</div>
+          <div class="manage-row">
+            <select id="mgMainSel" class="manage-select"></select>
+            <input id="mgMainName" class="manage-input" placeholder="Neuer Name" />
             <button type="button" class="btn primary" id="mgMainRenameBtn">Umbenennen</button>
-            <button type="button" class="btn" id="mgMainDeleteBtn" style="color:var(--wish);">Löschen</button>
+            <button type="button" class="btn danger-text" id="mgMainDeleteBtn">Löschen</button>
           </div>
         </div>
-        <div style="border:1px solid var(--border); border-radius:12px; padding:12px;">
-          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Unterkategorie (in <strong id="mgSubMainLabel"></strong>) umbenennen / löschen</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <select id="mgSubSel" style="flex:1; min-width:160px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;"></select>
-            <input id="mgSubName" placeholder="Neuer Name" style="flex:1; min-width:140px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;" />
+        <div class="manage-card">
+          <div class="manage-label">Unterkategorie (in <strong id="mgSubMainLabel"></strong>) umbenennen / löschen</div>
+          <div class="manage-row">
+            <select id="mgSubSel" class="manage-select"></select>
+            <input id="mgSubName" class="manage-input" placeholder="Neuer Name" />
             <button type="button" class="btn primary" id="mgSubRenameBtn">Umbenennen</button>
-            <button type="button" class="btn" id="mgSubDeleteBtn" style="color:var(--wish);">Löschen</button>
+            <button type="button" class="btn danger-text" id="mgSubDeleteBtn">Löschen</button>
           </div>
         </div>
-        <div style="border:1px solid var(--border); border-radius:12px; padding:12px;">
-          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Typ (<strong id="mgTypeScopeLabel"></strong>) umbenennen / löschen</div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <select id="mgTypeSel" style="flex:1; min-width:160px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;"></select>
-            <input id="mgTypeName" placeholder="Neuer Name" style="flex:1; min-width:140px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;" />
+        <div class="manage-card">
+          <div class="manage-label">Typ (<strong id="mgTypeScopeLabel"></strong>) umbenennen / löschen</div>
+          <div class="manage-row">
+            <select id="mgTypeSel" class="manage-select"></select>
+            <input id="mgTypeName" class="manage-input" placeholder="Neuer Name" />
             <button type="button" class="btn primary" id="mgTypeRenameBtn">Umbenennen</button>
-            <button type="button" class="btn" id="mgTypeDeleteBtn" style="color:var(--wish);">Löschen</button>
+            <button type="button" class="btn danger-text" id="mgTypeDeleteBtn">Löschen</button>
           </div>
         </div>
       </div>
@@ -610,13 +716,135 @@
   </div>
 
   <!-- Confirm Delete Modal -->
-  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
-    <div class="modal-box" style="max-width:420px;">
-      <div class="modal-head"><strong>Löschen bestätigen</strong><button type="button" class="btn" data-close="confirmModal">✕</button></div>
-      <p id="confirmText" style="margin:0 0 14px; font-size:0.9rem; color:var(--muted); line-height:1.45;"></p>
-      <div class="modal-actions" style="justify-content:flex-end;">
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box narrow">
+      <div class="modal-head"><strong id="confirmModalTitle">Löschen bestätigen</strong><button type="button" class="btn" data-close="confirmModal" aria-label="Schließen">✕</button></div>
+      <p id="confirmText" class="confirm-copy"></p>
+      <div class="modal-actions actions-end">
         <button type="button" class="btn" data-close="confirmModal">Abbrechen</button>
-        <button type="button" class="btn" id="confirmDeleteBtn" style="background:var(--wish); color:#fff; border-color:transparent;">Endgültig löschen</button>
+        <button type="button" class="btn danger-solid" id="confirmDeleteBtn">Endgültig löschen</button>
+      </div>
+    </div>
+  </div>
+
+    <!-- KI-Fotoerkennung Modal -->
+  <div class="modal-backdrop" id="scanModal" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
+    <div class="modal-box">
+      <div class="modal-head"><strong id="scanModalTitle">📷 Foto-Erkennung (optional)</strong><button type="button" class="btn" data-close="scanModal" aria-label="Schließen">✕</button></div>
+      <div class="stack-col">
+        <label class="btn primary center-btn">
+          📸 Foto aufnehmen / Bild wählen
+          <input type="file" id="scanFileInput" accept="image/*" capture="environment" class="is-hidden" />
+        </label>
+        <img id="scanPreview" class="scan-preview" alt="Vorschau des Fotos" />
+        <label class="ai-item" style="padding:7px 10px; cursor:pointer;">
+          <input type="checkbox" id="scanBatchToggle" />
+          <span class="ai-item-body">
+            <span class="ai-item-title">Stapel-Erkennung (mehrere Objekte auf einem Bild)</span>
+            <span class="ai-item-meta">Erstellt eine Auswahlliste statt nur eines einzelnen Formulars.</span>
+          </span>
+        </label>
+        <div id="scanStatus" class="scan-status">Wähle ein Foto eines Spiels, einer Karte, eines Amiibos oder eines Parfums aus. Mit hinterlegtem Gemini API-Key werden Name, Kategorie, Typ, Emoji und Preisspanne vorgeschlagen.</div>
+        <div id="scanBatchList" class="ai-list is-hidden"></div>
+        <button type="button" class="btn primary is-hidden center-btn" id="scanBatchApplyBtn">Ausgewählte übernehmen</button>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="scanOpenSettingsBtn">🤖 API-Key</button>
+          <div class="actions-right">
+            <button type="button" class="btn" data-close="scanModal">Abbrechen</button>
+            <button type="button" class="btn primary" id="runScanBtn" disabled>Erkennen &amp; Übernehmen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KI-Einstellungen Modal -->
+  <div class="modal-backdrop" id="aiSettingsModal" role="dialog" aria-modal="true" aria-labelledby="aiSettingsTitle">
+    <div class="modal-box narrow">
+      <div class="modal-head"><strong id="aiSettingsTitle">KI-Fotoerkennung Einstellungen</strong><button type="button" class="btn" data-close="aiSettingsModal" aria-label="Schließen">✕</button></div>
+      <div class="stack-col">
+        <label class="field">Gemini API-Key (nur lokal in deinem Browser gespeichert)
+          <input id="aiApiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+        </label>
+        <label class="field">Modell
+          <select id="aiModelSelect">
+            <option value="gemini-2.5-flash">gemini-2.5-flash (schnell &amp; günstig)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (sehr genau)</option>
+          </select>
+        </label>
+        <div class="scan-hint">Hinweis: Der API-Key wird ausschließlich in <code>localStorage</code> auf diesem Gerät gespeichert und nicht in JSON-Backups oder CSV-Exporte geschrieben.</div>
+        <div class="modal-actions">
+          <button type="button" class="btn danger-text" id="clearAiKeyBtn">Key löschen</button>
+          <div class="actions-right">
+            <button type="button" class="btn" data-close="aiSettingsModal">Abbrechen</button>
+            <button type="button" class="btn primary" id="saveAiSettingsBtn">Speichern</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    <!-- KI-Assistent Hub Modal -->
+  <div class="modal-backdrop" id="aiHubModal" role="dialog" aria-modal="true" aria-labelledby="aiHubTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="aiHubTitle">✨ KI-Assistent</strong>
+        <button type="button" class="btn" data-close="aiHubModal" aria-label="Schließen">✕</button>
+      </div>
+      <div class="ai-tabs" role="tablist">
+        <button type="button" class="ai-tab active" data-ai-tab="import">📥 Text-Import</button>
+        <button type="button" class="ai-tab" data-ai-tab="cleanup">🧹 Pflege &amp; Check</button>
+        <button type="button" class="ai-tab" data-ai-tab="advisor">💡 Budget &amp; Ratgeber</button>
+        <button type="button" class="ai-tab" data-ai-tab="normalize">🃏 Editionen</button>
+      </div>
+
+      <!-- Tab 1: Rohdaten-Import -->
+      <div class="ai-pane active" data-ai-pane="import">
+        <div class="scan-hint">Füge unsortierte Notizen, Flohmarkt-Funde oder Chat-Listen ein. Die KI wandelt sie in strukturierte Vorschläge um – du wählst aus, was übernommen wird.</div>
+        <textarea class="import-area" id="aiImportInput" placeholder="z.B.:&#10;Flohmarkt heute: Silent Hill PS1 für 90-130 Euro&#10;Pokémon Smaragd Game Boy (fehlt noch, ca 120€)&#10;Dior Sauvage Parfum schon gekauft"></textarea>
+        <div class="manage-row">
+          <button type="button" class="btn primary" id="aiParseImportBtn">✨ Analysieren</button>
+          <span class="scan-hint" id="aiImportStatus"></span>
+        </div>
+        <div id="aiImportList" class="ai-list is-hidden"></div>
+        <button type="button" class="btn primary is-hidden center-btn" id="aiImportApplyBtn">Ausgewählte importieren</button>
+      </div>
+
+      <!-- Tab 2: Pflege & Bereinigung -->
+      <div class="ai-pane" data-ai-pane="cleanup">
+        <div class="scan-hint">Prüft deine Sammlung auf Duplikate, Schreibvarianten, fehlende Emojis/Kategorien und unlogische Preisspannen (z.B. Min &gt; Max).</div>
+        <div class="manage-row">
+          <button type="button" class="btn" id="aiLocalAuditBtn">⚡ Sofort-Check (ohne KI)</button>
+          <button type="button" class="btn primary" id="aiDeepAuditBtn">✨ KI-Prüfung (Schreibvarianten &amp; Emojis)</button>
+        </div>
+        <div id="aiCleanupStatus" class="scan-hint"></div>
+        <div id="aiCleanupList" class="ai-list is-hidden"></div>
+        <button type="button" class="btn primary is-hidden center-btn" id="aiCleanupApplyBtn">Ausgewählte Korrekturen anwenden</button>
+      </div>
+
+      <!-- Tab 3: Auswertungen & Einkaufsplanung -->
+      <div class="ai-pane" data-ai-pane="advisor">
+        <div class="scan-hint">Stelle eine Frage an deine offene Wunschliste (z.B. Budget-Planung, Prioritäten oder Plattform-Empfehlungen).</div>
+        <div class="manage-row">
+          <input id="aiAdvisorBudget" class="manage-input" type="number" min="0" placeholder="Budget in € (optional)" style="max-width:170px;" />
+          <input id="aiAdvisorQuestion" class="manage-input" placeholder="z.B. Welche PS1/DS-Spiele lohnen sich zuerst?" />
+        </div>
+        <div class="manage-row">
+          <button type="button" class="btn primary" id="aiAdvisorRunBtn">✨ Auswertung starten</button>
+          <button type="button" class="btn" id="aiAdvisorQuickBtn">Offene unter Budget</button>
+        </div>
+        <div id="aiAdvisorOutput" class="ai-output is-hidden"></div>
+      </div>
+
+      <!-- Tab 4: Karten- & Editions-Normalisierung -->
+      <div class="ai-pane" data-ai-pane="normalize">
+        <div class="scan-hint">Extrahiert Set-Code, Sprache (JP/DE/EN), Region oder Edition aus einem Namen und liefert einen sauberen Suchbegriff für Idealo/eBay.</div>
+        <div class="manage-row">
+          <input id="aiNormInput" class="manage-input" placeholder="z.B. Garados HS 123 JP reverse oder Four Swords PAL" />
+          <button type="button" class="btn primary" id="aiNormRunBtn">✨ Normalisieren</button>
+        </div>
+        <div id="aiNormOutput" class="ai-output is-hidden"></div>
+        <div id="aiNormLinks" class="manage-row is-hidden"></div>
       </div>
     </div>
   </div>
@@ -625,7 +853,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "Meine Sammlung";
+      const STORAGE_KEY = "meine_sammlung_v2";
 
       const AUTO_SUB_STYLES = {
         "PS1": "ps-case", "PS2": "ps-case", "PS3": "ps-case", "PS4": "ps-case", "PS5": "ps-case",
@@ -700,46 +928,78 @@
       };
 
       function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+      function isPlainObj(v) { return Boolean(v && typeof v === "object" && !Array.isArray(v)); }
+      function isSafeKey(k) { return k !== "__proto__" && k !== "constructor" && k !== "prototype"; }
+      function safeMergeObj(base, ...sources) {
+        const out = Object.assign({}, base);
+        for (const src of sources) {
+          if (!isPlainObj(src)) continue;
+          for (const k of Object.keys(src)) {
+            if (isSafeKey(k)) out[k] = src[k];
+          }
+        }
+        return out;
+      }
+      function normalizePrice(v) {
+        if (v == null || v === "") return null;
+        const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
+        return Number.isFinite(n) && n >= 0 ? n : null;
+      }
+      function sanitizeEmoji(raw) {
+        if (raw == null) return undefined;
+        const s = String(raw).trim();
+        if (!s || s.length > 16) return undefined;
+        // Reject obvious ASCII words/sentences so CSV text columns cannot hijack thumbnails
+        if (/^[a-zA-Z0-9_.\-\s]{3,}$/.test(s)) return undefined;
+        return s;
+      }
+      function itemDedupKey(it) {
+        return `${String(it.main || "").toLowerCase()}::${String(it.sub || "").toLowerCase()}::${String(it.type || "").toLowerCase()}::${String(it.name || "").toLowerCase()}`;
+      }
+      function normalizeItem(x, fallbackMain) {
+        const emoji = sanitizeEmoji(x.emoji);
+        return {
+          id: (String(x.id || "").trim() ? String(x.id).trim() : String(nextItemId())),
+          main: String(x.main || fallbackMain || "Konsolen").trim() || (fallbackMain || "Konsolen"),
+          sub: String(x.sub || "Allgemein").trim() || "Allgemein",
+          type: String(x.type || "Spiel").trim() || "Spiel",
+          status: ["owned", "shipping", "wishlist"].indexOf(x.status) !== -1 ? x.status : "wishlist",
+          min: normalizePrice(x.min),
+          max: normalizePrice(x.max),
+          name: String(x.name).trim(),
+          emoji
+        };
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return cloneDefault();
           const parsed = JSON.parse(raw);
-          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return cloneDefault();
+          if (!isPlainObj(parsed)) return cloneDefault();
           const def = cloneDefault();
-          return Object.assign(def, parsed, {
+          return safeMergeObj(def, {
+            theme: (typeof parsed.theme === "string" && parsed.theme) ? parsed.theme : def.theme,
+            activeMain: (typeof parsed.activeMain === "string" && parsed.activeMain) ? parsed.activeMain : def.activeMain,
+            activeSub: (typeof parsed.activeSub === "string" && parsed.activeSub) ? parsed.activeSub : def.activeSub,
+            activeType: (typeof parsed.activeType === "string" && parsed.activeType) ? parsed.activeType : def.activeType,
+            statusFilter: (typeof parsed.statusFilter === "string" && parsed.statusFilter) ? parsed.statusFilter : def.statusFilter,
+            lastBackup: (typeof parsed.lastBackup === "string" || parsed.lastBackup === null) ? parsed.lastBackup : def.lastBackup,
             statusAccents: typeof parsed.statusAccents === "boolean" ? parsed.statusAccents : false,
-            mainIcons: (parsed.mainIcons && typeof parsed.mainIcons === "object" && !Array.isArray(parsed.mainIcons))
-              ? Object.assign({}, def.mainIcons, parsed.mainIcons) : def.mainIcons,
-            subStyles: (parsed.subStyles && typeof parsed.subStyles === "object" && !Array.isArray(parsed.subStyles))
-              ? Object.assign({}, def.subStyles, parsed.subStyles) : def.subStyles,
-            subTypes: (parsed.subTypes && typeof parsed.subTypes === "object" && !Array.isArray(parsed.subTypes))
-              ? Object.assign({}, def.subTypes, parsed.subTypes) : def.subTypes,
+            mainIcons: isPlainObj(parsed.mainIcons) ? safeMergeObj(def.mainIcons, parsed.mainIcons) : def.mainIcons,
+            subStyles: isPlainObj(parsed.subStyles) ? safeMergeObj(def.subStyles, parsed.subStyles) : def.subStyles,
+            subTypes: isPlainObj(parsed.subTypes) ? safeMergeObj(def.subTypes, parsed.subTypes) : def.subTypes,
             types: Array.isArray(parsed.types) && parsed.types.length ? parsed.types : def.types,
-            items: Array.isArray(parsed.items) ? parsed.items.filter(x => x && typeof x === "object" && String(x.name || "").trim()).map((x, idx) => {
-              const normP = v => {
-                if (v == null || v === "") return null;
-                const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
-                return Number.isFinite(n) ? n : null;
-              };
-              return Object.assign({}, x, {
-                id: (String(x.id || "").trim() ? String(x.id).trim() : String(Date.now() * 1000 + idx + 1)),
-                main: String(x.main || def.activeMain).trim() || def.activeMain,
-                sub: String(x.sub || "Allgemein").trim() || "Allgemein",
-                type: String(x.type || "Spiel").trim() || "Spiel",
-                status: ["owned", "shipping", "wishlist"].indexOf(x.status) !== -1 ? x.status : "wishlist",
-                min: normP(x.min),
-                max: normP(x.max),
-                name: String(x.name).trim(),
-                img: undefined,
-                url: undefined,
-                note: undefined
-              });
-            }) : def.items
+            items: Array.isArray(parsed.items)
+              ? parsed.items.filter(x => isPlainObj(x) && String(x.name || "").trim()).map(x => normalizeItem(x, def.activeMain))
+              : def.items
           });
         } catch (e) { return cloneDefault(); }
       }
-      function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { toast("Speicher voll – Änderungen evtl. nicht dauerhaft"); } }
+      function save() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+        catch (e) { toast("Speicher voll – Änderungen evtl. nicht dauerhaft"); }
+      }
 
       let itemIdSeq = 0;
       function nextItemId() {
@@ -757,6 +1017,7 @@
       let pendingDelete = null;
       let manageDraftMain = null;
       let manageDraftSub = null;
+      const modalTriggerStack = [];
 
       function escapeAttr(val) {
         return String(val == null ? "" : val)
@@ -773,11 +1034,40 @@
         toast._t = setTimeout(() => el.classList.remove("show"), 2200);
       }
 
-      function openModal(id) { document.getElementById(id).classList.add("open"); }
+      function getFocusable(container) {
+        return Array.from(container.querySelectorAll(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )).filter(el => el.offsetParent !== null);
+      }
+      function openModal(id, triggerEl) {
+        const opener = (triggerEl instanceof HTMLElement)
+          ? triggerEl
+          : (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+        modalTriggerStack.push({ id, opener });
+        const backdrop = document.getElementById(id);
+        backdrop.classList.add("open");
+        requestAnimationFrame(() => {
+          const focusables = getFocusable(backdrop);
+          if (focusables.length) focusables[0].focus();
+        });
+      }
       function closeModal(id) {
         if (id === "confirmModal") pendingDelete = null;
-        document.getElementById(id).classList.remove("open");
+        const backdrop = document.getElementById(id);
+        backdrop.classList.remove("open");
+        let opener = null;
+        for (let i = modalTriggerStack.length - 1; i >= 0; i--) {
+          if (modalTriggerStack[i].id === id) {
+            opener = modalTriggerStack[i].opener;
+            modalTriggerStack.splice(i, 1);
+            break;
+          }
+        }
+        if (opener && typeof opener.focus === "function" && opener.offsetParent !== null) {
+          requestAnimationFrame(() => opener.focus());
+        }
       }
+
       function getMainCategories() {
         return Array.from(new Set(Object.keys(state.mainIcons || {}).concat(state.items.map(i => i.main))));
       }
@@ -786,6 +1076,18 @@
         if (it.min == null && it.max == null) return "k. A.";
         if (it.min != null && it.max != null && it.min !== it.max) return it.min + "–" + it.max + " €";
         return (it.min != null ? it.min : it.max) + " €";
+      }
+      function summarizeOpenPrices(items) {
+        const openItems = items.filter(i => i.status !== "owned");
+        let minSum = 0, maxSum = 0, missingCount = 0;
+        for (const it of openItems) {
+          const hasMin = it.min != null;
+          const hasMax = it.max != null;
+          if (!hasMin && !hasMax) missingCount++;
+          minSum += hasMin ? it.min : 0;
+          maxSum += hasMax ? it.max : (hasMin ? it.min : 0);
+        }
+        return { minSum, maxSum, missingCount };
       }
       function defaultThumbEmoji(it) {
         if (it && it.emoji) return it.emoji;
@@ -801,9 +1103,7 @@
         return "🎮";
       }
 
-      function subStyleKey(main, sub) {
-        return String(main || "") + "::" + String(sub || "");
-      }
+      function subStyleKey(main, sub) { return String(main || "") + "::" + String(sub || ""); }
       function getSubStyle(sub, main) {
         if (!sub || sub === "Alle") return "";
         const scopedKey = subStyleKey(main || state.activeMain, sub);
@@ -815,9 +1115,7 @@
         }
         return AUTO_SUB_STYLES[sub] || "";
       }
-      function subTypeKey(main, sub) {
-        return String(main || "") + "::" + String(sub || "");
-      }
+      function subTypeKey(main, sub) { return String(main || "") + "::" + String(sub || ""); }
       function getTypesForScope(main, sub, scopeItems) {
         const itemTypes = (scopeItems || []).map(i => i.type).filter(Boolean);
         if (sub && sub !== "Alle") {
@@ -828,8 +1126,80 @@
         return Array.from(new Set((state.types || []).concat(state.items.filter(i => i.main === main).map(i => i.type))));
       }
 
+      const THEME_COLORS = {
+        console: "#0b111a", retro: "#120c1d", pokemon: "#140d10", cards: "#0a1411",
+        synthwave: "#0d081c", oled: "#000000", forest: "#09130e", sunset: "#180d12",
+        ocean: "#07131d", amber: "#141009", paper: "#f4f1ea", royal: "#0f0c1d",
+        default: "#0c0e13"
+      };
+      function syncThemeColor() {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (!meta) return;
+        meta.setAttribute("content", THEME_COLORS[state.theme || "default"] || THEME_COLORS.default);
+      }
+
+      const cardsGridEl = document.getElementById("cardsGrid");
+      cardsGridEl.addEventListener("click", ev => {
+        const cycleBtn = ev.target.closest("[data-cycle]");
+        if (cycleBtn) {
+          const it = state.items.find(x => String(x.id) === String(cycleBtn.dataset.cycle));
+          if (!it) return;
+          const order = ["wishlist", "shipping", "owned"];
+          it.status = order[(order.indexOf(it.status) + 1) % order.length];
+          save(); render();
+          return;
+        }
+        const editEl = ev.target.closest("[data-edit]");
+        if (editEl) {
+          const it = state.items.find(x => String(x.id) === String(editEl.dataset.edit));
+          if (!it) return;
+          openEditor(it.id, editEl);
+        }
+      });
+
+      function renderItemCards(container, items) {
+        container.innerHTML = items.map(it => {
+          const enc = encodeURIComponent(it.name);
+          const idealoUrl = "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc;
+          const ebayUrl = "https://www.ebay.de/sch/i.html?_nkw=" + enc;
+          const cardStyle = getSubStyle(it.sub, it.main);
+          const stLabel = it.status === "owned" ? "✅ Hab ich" : it.status === "shipping" ? "🚚 Bestellt" : "❌ Fehlt";
+          const attrs = [
+            `data-status="${escapeAttr(it.status)}"`,
+            cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""
+          ].filter(Boolean).join(" ");
+          return `<article class="item-card" ${attrs}>
+            <div class="thumb" data-cycle="${escapeAttr(it.id)}" title="Status wechseln">
+              <span class="thumb-emoji">${escapeAttr(defaultThumbEmoji(it))}</span>
+              <span class="sub-tag">${escapeAttr(it.sub)}</span>
+            </div>
+            <div class="card-body">
+              <div class="item-title" data-edit="${escapeAttr(it.id)}">${escapeAttr(it.name)}</div>
+              <div class="item-type">${escapeAttr(it.type)}</div>
+              <div class="card-footer">
+                <div class="card-footer-top">
+                  <span class="price-label">${fmtPriceRange(it)}</span>
+                  <span class="status-pill">${stLabel}</span>
+                </div>
+                <div class="compare-group">
+                  <a class="compare-link idealo" href="${escapeAttr(idealoUrl)}" target="_blank" rel="noopener noreferrer">Idealo</a>
+                  <a class="compare-link" href="${escapeAttr(ebayUrl)}" target="_blank" rel="noopener noreferrer">eBay</a>
+                </div>
+              </div>
+            </div>
+          </article>`;
+        }).join("");
+      }
+
+      function setMoreMenuOpen(open) {
+        if (!moreMenu || !moreMenuBtn) return;
+        moreMenu.classList.toggle("open", open);
+        moreMenuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      }
+
       function render() {
         document.body.dataset.theme = state.theme === "default" ? "" : state.theme;
+        syncThemeColor();
         document.body.dataset.statusAccents = state.statusAccents ? "on" : "off";
         const accentBtn = document.getElementById("toggleStatusAccentsBtn");
         if (accentBtn) {
@@ -861,13 +1231,13 @@
           };
         });
 
-        document.getElementById("addMainBtn").onclick = () => {
+        document.getElementById("addMainBtn").onclick = ev => {
           catMode = "main";
           document.getElementById("catModalTitle").textContent = "Neue Hauptkategorie";
-          document.getElementById("catIconField").style.display = "flex";
+          document.getElementById("catIconField").classList.remove("is-hidden");
           document.getElementById("catNameInput").value = "";
           document.getElementById("catIconInput").value = "📦";
-          openModal("catModal");
+          openModal("catModal", ev.currentTarget);
         };
 
         const mainItems = state.items.filter(i => i.main === state.activeMain);
@@ -879,7 +1249,7 @@
 
         const showSubAndType = expandedMain === state.activeMain;
         const subRow = document.getElementById("subCatRow");
-        subRow.style.display = showSubAndType ? "flex" : "none";
+        subRow.classList.toggle("is-hidden", !showSubAndType);
         subRow.innerHTML = `<span class="row-label">Unter:</span>` + subs.map(s =>
           `<button type="button" class="chip ${s === state.activeSub ? "active" : ""}" data-sub="${escapeAttr(s)}">${escapeAttr(s)}</button>`
         ).join("");
@@ -900,7 +1270,7 @@
         const types = ["Alle"].concat(scopedTypes);
         if (types.indexOf(state.activeType) === -1) state.activeType = "Alle";
         const typeRow = document.getElementById("typeRow");
-        typeRow.style.display = showSubAndType ? "flex" : "none";
+        typeRow.classList.toggle("is-hidden", !showSubAndType);
         typeRow.innerHTML = `<span class="row-label">Typ:</span>` + types.map(t =>
           `<button type="button" class="chip ${t === state.activeType ? "active" : ""}" data-type="${escapeAttr(t)}">${escapeAttr(t)}</button>`
         ).join("") + `<button type="button" class="chip dashed" id="addTypeChip">+ Typ</button>`;
@@ -908,12 +1278,12 @@
         typeRow.querySelectorAll("[data-type]").forEach(btn => {
           btn.onclick = () => { state.activeType = btn.dataset.type; save(); render(); };
         });
-        document.getElementById("addTypeChip").onclick = () => {
+        document.getElementById("addTypeChip").onclick = ev => {
           catMode = "type";
           document.getElementById("catModalTitle").textContent = "Neuer Typ";
-          document.getElementById("catIconField").style.display = "none";
+          document.getElementById("catIconField").classList.add("is-hidden");
           document.getElementById("catNameInput").value = "";
-          openModal("catModal");
+          openModal("catModal", ev.currentTarget);
         };
 
         const inSub = state.activeSub !== "Alle";
@@ -923,31 +1293,34 @@
         const owned = scopeItems.filter(i => i.status === "owned").length;
         const shipping = scopeItems.filter(i => i.status === "shipping").length;
         const missing = scopeItems.filter(i => i.status === "wishlist").length;
-        const openItems = scopeItems.filter(i => i.status !== "owned");
-        const openMin = openItems.reduce((s, i) => s + (i.min || 0), 0);
-        const openMax = openItems.reduce((s, i) => s + (i.max || 0), 0);
+        const priceSummary = summarizeOpenPrices(scopeItems);
         const pct = scopeItems.length ? Math.round((owned / scopeItems.length) * 100) : 0;
         const activeFilter = inSub ? state.statusFilter : "all";
         const summaryHeading = !showSubAndType
           ? "Gesamte Sammlung"
           : ((state.mainIcons && state.mainIcons[state.activeMain]) || "📁") + " " + state.activeMain + (inSub ? " · " + state.activeSub : "");
 
+        const filterCls = st => `status-filter-btn ${activeFilter === st ? "active" : ""} ${!inSub && st !== "all" ? "disabled-hint" : ""}`;
+        const priceNoteHtml = priceSummary.missingCount ? ` <span class="price-note">(${priceSummary.missingCount} ohne Preis)</span>` : "";
+
         document.getElementById("summaryCard").innerHTML = `
           <div class="summary-top">
             <div class="summary-title">
               <span>${escapeAttr(summaryHeading)}</span>
               <span class="counts">
-                <button type="button" class="status-filter-btn ${activeFilter === "all" ? "active" : ""}" data-status="all">Alle ${scopeItems.length}</button>
-                <button type="button" class="status-filter-btn ${activeFilter === "wishlist" ? "active" : ""}" data-status="wishlist">❌ ${missing}</button>
-                <button type="button" class="status-filter-btn ${activeFilter === "shipping" ? "active" : ""}" data-status="shipping">🚚 ${shipping}</button>
-                <button type="button" class="status-filter-btn ${activeFilter === "owned" ? "active" : ""}" data-status="owned">✅ ${owned}</button>
+                <button type="button" class="${filterCls("all")}" data-status="all">Alle ${scopeItems.length}</button>
+                <button type="button" class="${filterCls("wishlist")}" data-status="wishlist" ${!inSub ? 'aria-disabled="true" title="Nur in Unterkategorien filterbar"' : ""}>❌ ${missing}</button>
+                <button type="button" class="${filterCls("shipping")}" data-status="shipping" ${!inSub ? 'aria-disabled="true" title="Nur in Unterkategorien filterbar"' : ""}>🚚 ${shipping}</button>
+                <button type="button" class="${filterCls("owned")}" data-status="owned" ${!inSub ? 'aria-disabled="true" title="Nur in Unterkategorien filterbar"' : ""}>✅ ${owned}</button>
               </span>
             </div>
-
           </div>
           <div class="summary-mid">
-            <div>${!showSubAndType ? "Gesamtpreis offen" : "Offen"}: <span class="price-pill">${fmtEur(openMin)}–${fmtEur(openMax)}</span> <span style="color:var(--muted); margin-left:6px;">${pct}%</span></div>
-            <div style="font-size:0.78rem; color:var(--muted);">${!showSubAndType ? "Hauptkategorie antippen zum Öffnen" : (activeSubStyle ? "Stil: " + escapeAttr(activeSubStyle) : "Nur diese Kategorie")}</div>
+            <div>${!showSubAndType ? "Gesamtpreis offen" : "Offen"}: <span class="price-pill">${fmtEur(priceSummary.minSum)}–${fmtEur(priceSummary.maxSum)}</span>${priceNoteHtml}<span class="muted-pct">${pct}%</span></div>
+            <div class="summary-meta">
+              <span>${!showSubAndType ? "Hauptkategorie antippen zum Öffnen" : (activeSubStyle ? "Stil: " + escapeAttr(activeSubStyle) : "Nur diese Kategorie")}</span>
+              ${showSubAndType ? `<button type="button" class="link-btn" id="backToHomeBtn">Startseite</button>` : ""}
+            </div>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           <div class="summary-foot">
@@ -955,24 +1328,27 @@
           </div>
         `;
 
+        const backBtn = document.getElementById("backToHomeBtn");
+        if (backBtn) {
+          backBtn.onclick = () => {
+            expandedMain = null;
+            state.activeSub = "Alle";
+            state.activeType = "Alle";
+            state.statusFilter = "all";
+            save(); render();
+          };
+        }
         document.querySelectorAll("#summaryCard .status-filter-btn").forEach(btn => {
           btn.onclick = () => {
             const nextStatus = btn.dataset.status || "all";
             if (!inSub && nextStatus !== "all") {
-              toast("Status-Filter gilt in Unterkategorien – zeige alle");
+              toast("Status-Filter gilt in Unterkategorien");
+              return;
             }
             state.statusFilter = nextStatus;
-            save();
-            render();
+            save(); render();
           };
         });
-
-        document.getElementById("openThemeBtn").onclick = () => {
-          moreMenu.style.display = "none";
-          document.getElementById("subStyleTarget").textContent = inSub ? state.activeSub : "Keine Unterkategorie gewählt";
-          document.getElementById("subStyleBox").style.opacity = inSub ? "1" : "0.5";
-          openModal("themeModal");
-        };
 
         const searchWrap = document.getElementById("searchWrap");
         const searchInput = document.getElementById("homeSearchInput");
@@ -981,31 +1357,23 @@
         const grid = document.getElementById("cardsGrid");
 
         if (!showSubAndType) {
-          searchWrap.style.display = "flex";
+          searchWrap.classList.remove("is-hidden");
           if (searchInput.value !== homeSearchQuery) searchInput.value = homeSearchQuery;
-          searchClear.style.display = homeSearchQuery ? "inline-flex" : "none";
-          searchInput.oninput = () => {
-            homeSearchQuery = searchInput.value;
-            render();
-          };
-          searchClear.onclick = () => {
-            homeSearchQuery = "";
-            searchInput.value = "";
-            render();
-          };
+          searchClear.classList.toggle("is-hidden", !homeSearchQuery);
+          searchInput.oninput = () => { homeSearchQuery = searchInput.value; render(); };
+          searchClear.onclick = () => { homeSearchQuery = ""; searchInput.value = ""; render(); };
 
-          catTiles.style.display = "grid";
+          catTiles.classList.remove("is-hidden");
           catTiles.innerHTML = mains.map(m => {
             const mItems = state.items.filter(i => i.main === m);
             const mOwned = mItems.filter(i => i.status === "owned").length;
             const mShip = mItems.filter(i => i.status === "shipping").length;
             const mWish = mItems.filter(i => i.status === "wishlist").length;
-            const mOpen = mItems.filter(i => i.status !== "owned");
-            const mMin = mOpen.reduce((s, i) => s + (i.min || 0), 0);
-            const mMax = mOpen.reduce((s, i) => s + (i.max || 0), 0);
+            const mPrice = summarizeOpenPrices(mItems);
             const mPct = mItems.length ? Math.round((mOwned / mItems.length) * 100) : 0;
             const icon = (state.mainIcons && state.mainIcons[m]) || "📁";
-            return `<button type="button" class="cat-tile" data-open-main="${escapeAttr(m)}">
+            const isCurrentMain = m === state.activeMain;
+            return `<button type="button" class="cat-tile ${isCurrentMain ? "active" : ""}" data-open-main="${escapeAttr(m)}">
               <div class="cat-tile-top">
                 <span class="cat-tile-name"><span>${escapeAttr(icon)}</span><span>${escapeAttr(m)}</span></span>
                 <span class="cat-tile-pct">${mPct}%</span>
@@ -1016,7 +1384,7 @@
                 <span>✅ ${mOwned}</span>
               </div>
               <div class="progress-track"><div class="progress-fill" style="width:${mPct}%"></div></div>
-              <div class="cat-tile-price">${fmtEur(mMin)}–${fmtEur(mMax)}</div>
+              <div class="cat-tile-price">${fmtEur(mPrice.minSum)}–${fmtEur(mPrice.maxSum)}</div>
             </button>`;
           }).join("");
           catTiles.querySelectorAll("[data-open-main]").forEach(btn => {
@@ -1032,11 +1400,11 @@
 
           const q = homeSearchQuery.trim().toLowerCase();
           if (!q) {
-            grid.style.display = "none";
+            grid.classList.add("is-hidden");
             grid.innerHTML = "";
             return;
           }
-          grid.style.display = "";
+          grid.classList.remove("is-hidden");
           const filtered = state.items.filter(it =>
             String(it.name || "").toLowerCase().includes(q) ||
             String(it.sub || "").toLowerCase().includes(q) ||
@@ -1044,64 +1412,17 @@
             String(it.main || "").toLowerCase().includes(q)
           );
           if (!filtered.length) {
-            grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">Keine Treffer für „${escapeAttr(homeSearchQuery.trim())}“.</div>`;
+            grid.innerHTML = `<div class="empty empty-span">Keine Treffer für „${escapeAttr(homeSearchQuery.trim())}“.</div>`;
             return;
           }
-          grid.innerHTML = filtered.map(it => {
-            const enc = encodeURIComponent(it.name);
-            const idealoUrl = "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc;
-            const ebayUrl = "https://www.ebay.de/sch/i.html?_nkw=" + enc;
-            const cardStyle = getSubStyle(it.sub, it.main);
-            const stLabel = it.status === "owned" ? "✅ Hab ich" : it.status === "shipping" ? "🚚 Bestellt" : "❌ Fehlt";
-            const attrs = [
-              `data-status="${escapeAttr(it.status)}"`,
-              cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""
-            ].filter(Boolean).join(" ");
-            return `<article class="item-card" ${attrs}>
-              <div class="thumb" data-cycle="${escapeAttr(it.id)}" title="Status wechseln">
-                <span class="thumb-emoji">${escapeAttr(defaultThumbEmoji(it))}</span>
-                <span class="sub-tag">${escapeAttr(it.sub)}</span>
-              </div>
-              <div class="card-body">
-                <div class="item-title" data-edit="${escapeAttr(it.id)}">${escapeAttr(it.name)}</div>
-                <div class="item-type">${escapeAttr(it.type)}</div>
-                <div class="card-footer">
-                  <div class="card-footer-top">
-                    <span class="price-label">${fmtPriceRange(it)}</span>
-                    <span class="status-pill">${stLabel}</span>
-                  </div>
-                  <div class="compare-group">
-                    <a class="compare-link idealo" href="${escapeAttr(idealoUrl)}" target="_blank" rel="noopener noreferrer">Idealo</a>
-                    <a class="compare-link" href="${escapeAttr(ebayUrl)}" target="_blank" rel="noopener noreferrer">eBay</a>
-                  </div>
-                </div>
-              </div>
-            </article>`;
-          }).join("");
-          const findItemByAttrIdS = rawId => state.items.find(x => String(x.id) === String(rawId));
-          grid.querySelectorAll("[data-cycle]").forEach(btn => {
-            btn.onclick = () => {
-              const it = findItemByAttrIdS(btn.dataset.cycle);
-              if (!it) return;
-              const order = ["wishlist", "shipping", "owned"];
-              it.status = order[(order.indexOf(it.status) + 1) % order.length];
-              save(); render();
-            };
-          });
-          grid.querySelectorAll("[data-edit]").forEach(el => {
-            el.onclick = () => {
-              const it = findItemByAttrIdS(el.dataset.edit);
-              if (!it) return;
-              openEditor(it.id);
-            };
-          });
+          renderItemCards(grid, filtered);
           return;
         }
 
-        searchWrap.style.display = "none";
-        catTiles.style.display = "none";
+        searchWrap.classList.add("is-hidden");
+        catTiles.classList.add("is-hidden");
         catTiles.innerHTML = "";
-        grid.style.display = "";
+        grid.classList.remove("is-hidden");
 
         const filtered = scopeItems.filter(it => {
           if (inSub && state.statusFilter !== "all" && it.status !== state.statusFilter) return false;
@@ -1110,62 +1431,10 @@
         });
 
         if (!filtered.length) {
-          grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">Keine Einträge für diesen Filter gefunden.</div>`;
+          grid.innerHTML = `<div class="empty empty-span">Keine Einträge für diesen Filter gefunden.</div>`;
           return;
         }
-
-        grid.innerHTML = filtered.map(it => {
-          const enc = encodeURIComponent(it.name);
-          const idealoUrl = "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc;
-          const ebayUrl = "https://www.ebay.de/sch/i.html?_nkw=" + enc;
-          const cardStyle = getSubStyle(it.sub, it.main);
-          const stLabel = it.status === "owned" ? "✅ Hab ich" : it.status === "shipping" ? "🚚 Bestellt" : "❌ Fehlt";
-          const attrs = [
-            `data-status="${escapeAttr(it.status)}"`,
-            cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""
-          ].filter(Boolean).join(" ");
-          return `<article class="item-card" ${attrs}>
-            <div class="thumb" data-cycle="${escapeAttr(it.id)}" title="Status wechseln">
-              <span class="thumb-emoji">${escapeAttr(defaultThumbEmoji(it))}</span>
-              <span class="sub-tag">${escapeAttr(it.sub)}</span>
-            </div>
-            <div class="card-body">
-              <div class="item-title" data-edit="${escapeAttr(it.id)}">${escapeAttr(it.name)}</div>
-              <div class="item-type">${escapeAttr(it.type)}</div>
-              <div class="card-footer">
-                <div class="card-footer-top">
-                  <span class="price-label">${fmtPriceRange(it)}</span>
-                  <span class="status-pill">${stLabel}</span>
-                </div>
-                <div class="compare-group">
-                  <a class="compare-link idealo" href="${escapeAttr(idealoUrl)}" target="_blank" rel="noopener noreferrer">Idealo</a>
-                  <a class="compare-link" href="${escapeAttr(ebayUrl)}" target="_blank" rel="noopener noreferrer">eBay</a>
-                </div>
-              </div>
-            </div>
-          </article>`;
-        }).join("");
-
-        const findItemByAttrId = rawId => {
-          const s = String(rawId);
-          return state.items.find(x => String(x.id) === s);
-        };
-        grid.querySelectorAll("[data-cycle]").forEach(btn => {
-          btn.onclick = () => {
-            const it = findItemByAttrId(btn.dataset.cycle);
-            if (!it) return;
-            const order = ["wishlist", "shipping", "owned"];
-            it.status = order[(order.indexOf(it.status) + 1) % order.length];
-            save(); render();
-          };
-        });
-        grid.querySelectorAll("[data-edit]").forEach(el => {
-          el.onclick = () => {
-            const it = findItemByAttrId(el.dataset.edit);
-            if (!it) return;
-            openEditor(it.id);
-          };
-        });
+        renderItemCards(grid, filtered);
       }
 
       function populateEditorTypes(targetMain, targetSub, preferredType) {
@@ -1183,14 +1452,10 @@
         }
       }
 
-      function openEditor(id) {
+      function openEditor(id, triggerEl) {
         editingId = id;
         const mainSel = document.getElementById("fMain");
         mainSel.innerHTML = getMainCategories().map(m => `<option value="${escapeAttr(m)}">${escapeAttr(m)}</option>`).join("");
-        const currentItem = id != null ? state.items.find(x => String(x.id) === String(id)) : null;
-        const targetMain = currentItem ? currentItem.main : state.activeMain;
-        const targetSub = currentItem ? currentItem.sub : state.activeSub;
-
         const delBtn = document.getElementById("deleteItemBtn");
         if (id != null) {
           const it = state.items.find(x => String(x.id) === String(id));
@@ -1211,7 +1476,7 @@
             document.getElementById("fEmoji").value = "";
             document.getElementById("fEmojiCustom").value = it.emoji || "";
           }
-          delBtn.style.display = "inline-flex";
+          delBtn.classList.remove("is-hidden");
         } else {
           document.getElementById("itemModalTitle").textContent = "Neuer Eintrag";
           document.getElementById("itemForm").reset();
@@ -1221,20 +1486,24 @@
           const initSub = state.activeSub !== "Alle" ? state.activeSub : "";
           document.getElementById("fSub").value = initSub;
           populateEditorTypes(state.activeMain, initSub, null);
-          delBtn.style.display = "none";
+          delBtn.classList.add("is-hidden");
         }
-        openModal("itemModal");
+        openModal("itemModal", triggerEl);
       }
 
-      document.getElementById("openAddBtn").onclick = () => openEditor(null);
+      document.getElementById("openAddBtn").onclick = ev => openEditor(null, ev.currentTarget);
+      document.getElementById("fEmoji").onchange = () => {
+        if (document.getElementById("fEmoji").value) {
+          document.getElementById("fEmojiCustom").value = "";
+        }
+      };
       document.getElementById("fMain").onchange = () => {
-        const typeSel = document.getElementById("fType");
-        populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, typeSel.value);
+        populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, document.getElementById("fType").value);
       };
       document.getElementById("fSub").oninput = () => {
-        const typeSel = document.getElementById("fType");
-        populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, typeSel.value);
+        populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, document.getElementById("fType").value);
       };
+
       document.getElementById("catForm").onsubmit = e => {
         e.preventDefault();
         const name = document.getElementById("catNameInput").value.trim();
@@ -1246,7 +1515,7 @@
           if (state.types.indexOf(name) === -1) state.types.push(name);
           if (state.activeSub && state.activeSub !== "Alle") {
             const key = subTypeKey(state.activeMain, state.activeSub);
-            if (!state.subTypes) state.subTypes = {};
+            if (!isPlainObj(state.subTypes)) state.subTypes = {};
             const list = Array.isArray(state.subTypes[key]) ? state.subTypes[key] : [];
             if (list.indexOf(name) === -1) list.push(name);
             state.subTypes[key] = list;
@@ -1266,9 +1535,13 @@
           sub: document.getElementById("fSub").value.trim(),
           type: document.getElementById("fType").value,
           status: document.getElementById("fStatus").value,
-          min: (minV === "" || !Number.isFinite(Number(minV))) ? null : Number(minV),
-          max: (maxV === "" || !Number.isFinite(Number(maxV))) ? null : Number(maxV),
-          emoji: (document.getElementById("fEmojiCustom").value.trim() || document.getElementById("fEmoji").value || undefined),
+          min: normalizePrice(minV),
+          max: normalizePrice(maxV),
+          emoji: (function () {
+            const custom = sanitizeEmoji(document.getElementById("fEmojiCustom").value);
+            const preset = document.getElementById("fEmoji").value;
+            return custom || preset || undefined;
+          })()
         };
         if (payload.min != null && payload.max != null && payload.max < payload.min) {
           toast("Max-Preis darf nicht kleiner als Min-Preis sein");
@@ -1282,7 +1555,7 @@
         }
         if (payload.sub && payload.sub !== "Alle" && payload.type) {
           const sk = subTypeKey(payload.main, payload.sub);
-          if (!state.subTypes) state.subTypes = {};
+          if (!isPlainObj(state.subTypes)) state.subTypes = {};
           if (!state.subTypes[sk]) state.subTypes[sk] = [payload.type];
           else if (state.subTypes[sk].indexOf(payload.type) === -1) state.subTypes[sk].push(payload.type);
         }
@@ -1290,30 +1563,28 @@
         save(); closeModal("itemModal"); render(); toast("Eintrag gespeichert");
       };
 
-      document.getElementById("deleteItemBtn").onclick = () => {
+      document.getElementById("deleteItemBtn").onclick = ev => {
         if (editingId == null) return;
         const targetId = editingId;
         const it = state.items.find(x => String(x.id) === String(targetId));
         const label = it ? `„${it.name}“` : "diesen Eintrag";
-        askDeleteConfirm(
-          `${label} endgültig löschen?`,
-          () => {
-            state.items = state.items.filter(x => String(x.id) !== String(targetId));
-            save(); closeModal("itemModal"); render(); toast("Gelöscht");
-          }
-        );
+        askDeleteConfirm(`${label} endgültig löschen?`, () => {
+          state.items = state.items.filter(x => String(x.id) !== String(targetId));
+          save(); closeModal("itemModal"); render(); toast("Gelöscht");
+        }, ev.currentTarget);
       };
 
       document.querySelectorAll("[data-close]").forEach(btn => { btn.onclick = () => closeModal(btn.dataset.close); });
-      document.querySelectorAll(".modal-backdrop").forEach(bd => { bd.onclick = e => { if (e.target === bd) { if (bd.id === "confirmModal") pendingDelete = null; bd.classList.remove("open"); } }; });
+      document.querySelectorAll(".modal-backdrop").forEach(bd => {
+        bd.onclick = e => { if (e.target === bd) closeModal(bd.id); };
+      });
 
       document.querySelectorAll("[data-set-theme]").forEach(btn => {
         btn.onclick = () => { state.theme = btn.dataset.setTheme; save(); closeModal("themeModal"); render(); toast("Basis-Design geändert"); };
       });
       document.getElementById("toggleStatusAccentsBtn").onclick = () => {
         state.statusAccents = !state.statusAccents;
-        save();
-        render();
+        save(); render();
         toast(state.statusAccents ? "Status-Rahmen aktiviert" : "Status-Rahmen deaktiviert");
       };
       document.querySelectorAll("[data-set-substyle]").forEach(btn => {
@@ -1322,95 +1593,88 @@
           const styleKey = btn.dataset.setSubstyle;
           const scopedKey = subStyleKey(state.activeMain, state.activeSub);
           if (styleKey) state.subStyles[scopedKey] = styleKey;
-          else {
-            delete state.subStyles[scopedKey];
-            delete state.subStyles[state.activeSub];
-          }
+          else { delete state.subStyles[scopedKey]; delete state.subStyles[state.activeSub]; }
           save(); closeModal("themeModal"); render(); toast("Unterkategorie-Stil gespeichert");
         };
       });
-
-      document.getElementById("backupBtn").onclick = async () => {
-        moreMenu.style.display = "none";
-        const now = new Date();
-        const stamp = now.toLocaleDateString("de-DE") + ", " + now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-        const previewState = Object.assign({}, state, { lastBackup: stamp });
-        const json = JSON.stringify(previewState, null, 2);
-        let downloaded = false;
-        let copied = false;
-        try {
-          const blob = new Blob([json], { type: "application/json" });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url; a.download = "meine-sammlung-backup.json";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(url), 1500);
-          downloaded = true;
-        } catch (e) {}
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          try {
-            await navigator.clipboard.writeText(json);
-            copied = true;
-          } catch (e) {}
-        }
-        if (downloaded || copied) {
-          state.lastBackup = stamp;
-          save();
-          render();
-          toast(downloaded && copied ? "Backup heruntergeladen & kopiert" : (downloaded ? "Backup heruntergeladen" : "Backup in Zwischenablage kopiert"));
-        } else {
-          toast("Backup fehlgeschlagen");
-        }
-      };
 
       const moreMenu = document.getElementById("moreMenu");
       const moreMenuBtn = document.getElementById("moreMenuBtn");
       moreMenuBtn.onclick = e => {
         e.stopPropagation();
-        moreMenu.style.display = moreMenu.style.display === "block" ? "none" : "block";
+        setMoreMenuOpen(!moreMenu.classList.contains("open"));
       };
-      document.addEventListener("click", () => { if (moreMenu) moreMenu.style.display = "none"; });
+      document.addEventListener("click", () => setMoreMenuOpen(false));
+
+      document.getElementById("openThemeBtn").onclick = ev => {
+        setMoreMenuOpen(false);
+        const inSub = state.activeSub !== "Alle";
+        document.getElementById("subStyleTarget").textContent = inSub ? state.activeSub : "Keine Unterkategorie gewählt";
+        document.getElementById("subStyleBox").classList.toggle("disabled", !inSub);
+        openModal("themeModal", ev.currentTarget);
+      };
+
+      document.getElementById("backupBtn").onclick = async () => {
+        setMoreMenuOpen(false);
+        const now = new Date();
+        const stamp = now.toLocaleDateString("de-DE") + ", " + now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+        const json = JSON.stringify(Object.assign({}, state, { lastBackup: stamp }), null, 2);
+        let downloaded = false, copied = false;
+        try {
+          const blob = new Blob([json], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "meine-sammlung-backup.json";
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          downloaded = true;
+        } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try { await navigator.clipboard.writeText(json); copied = true; } catch (e) {}
+        }
+        if (downloaded || copied) {
+          state.lastBackup = stamp; save(); render();
+          toast(downloaded && copied ? "Backup heruntergeladen & kopiert" : (downloaded ? "Backup heruntergeladen" : "Backup in Zwischenablage kopiert"));
+        } else { toast("Backup fehlgeschlagen"); }
+      };
+
       document.getElementById("exportCsvBtn").onclick = async () => {
-        moreMenu.style.display = "none";
+        setMoreMenuOpen(false);
         const escCsv = v => {
-          const s = String(v == null ? "" : v);
+          let s = String(v == null ? "" : v);
+          if (/^[=+\-@\t\r\n]/.test(s)) s = "'" + s;
           return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
         };
         const header = ["Hauptkategorie","Unterkategorie","Typ","Name","Status","Min","Max","Emoji"].join(";");
         const rows = state.items.map(it => [
           it.main, it.sub, it.type, it.name, it.status,
-          it.min != null ? it.min : "", it.max != null ? it.max : "",
-          it.emoji || ""
+          it.min != null ? it.min : "", it.max != null ? it.max : "", it.emoji || ""
         ].map(escCsv).join(";"));
         const csv = "\uFEFF" + [header].concat(rows).join("\r\n");
-        let downloaded = false;
-        let copied = false;
+        let downloaded = false, copied = false;
         try {
           const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
           a.href = url; a.download = "meine-sammlung.csv";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
+          document.body.appendChild(a); a.click(); a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 1500);
           downloaded = true;
         } catch (e) {}
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          try {
-            await navigator.clipboard.writeText(csv);
-            copied = true;
-          } catch (e) {}
+          try { await navigator.clipboard.writeText(csv); copied = true; } catch (e) {}
         }
         if (downloaded || copied) {
           toast(downloaded && copied ? "CSV exportiert & kopiert" : (downloaded ? "CSV exportiert" : "CSV in Zwischenablage kopiert"));
-        } else {
-          toast("CSV-Export fehlgeschlagen");
-        }
+        } else { toast("CSV-Export fehlgeschlagen"); }
       };
-      document.getElementById("importBtn").onclick = () => { moreMenu.style.display = "none"; document.getElementById("importText").value = ""; openModal("importModal"); };
+
+      document.getElementById("importBtn").onclick = ev => {
+        setMoreMenuOpen(false);
+        document.getElementById("importText").value = "";
+        openModal("importModal", ev.currentTarget);
+      };
+
       function populateManageModal(resetDraft) {
         const mains = getMainCategories();
         if (resetDraft || !manageDraftMain || mains.indexOf(manageDraftMain) === -1) {
@@ -1444,10 +1708,10 @@
         document.getElementById("mgTypeName").value = "";
       }
 
-      document.getElementById("manageBtn").onclick = () => {
-        moreMenu.style.display = "none";
+      document.getElementById("manageBtn").onclick = ev => {
+        setMoreMenuOpen(false);
         populateManageModal(true);
-        openModal("manageModal");
+        openModal("manageModal", ev.currentTarget);
       };
       document.getElementById("mgMainSel").onchange = () => {
         manageDraftMain = document.getElementById("mgMainSel").value;
@@ -1459,14 +1723,13 @@
         populateManageModal(false);
       };
 
-      function askDeleteConfirm(message, action) {
+      function askDeleteConfirm(message, action, triggerEl) {
         pendingDelete = action;
         document.getElementById("confirmText").textContent = message;
-        openModal("confirmModal");
+        openModal("confirmModal", triggerEl);
       }
       document.getElementById("confirmDeleteBtn").onclick = () => {
         if (typeof pendingDelete === "function") pendingDelete();
-        pendingDelete = null;
         closeModal("confirmModal");
       };
 
@@ -1474,68 +1737,47 @@
         const oldName = document.getElementById("mgMainSel").value;
         const newName = document.getElementById("mgMainName").value.trim();
         if (!oldName || !newName || oldName === newName) return;
-        const existing = getMainCategories();
-        if (existing.some(m => m.toLowerCase() === newName.toLowerCase() && m !== oldName)) {
-          toast("Hauptkategorie existiert bereits");
-          return;
+        if (getMainCategories().some(m => m.toLowerCase() === newName.toLowerCase() && m !== oldName)) {
+          toast("Hauptkategorie existiert bereits"); return;
         }
         state.items.forEach(i => { if (i.main === oldName) i.main = newName; });
         if (state.mainIcons && Object.prototype.hasOwnProperty.call(state.mainIcons, oldName)) {
-          state.mainIcons[newName] = state.mainIcons[oldName];
-          delete state.mainIcons[oldName];
+          state.mainIcons[newName] = state.mainIcons[oldName]; delete state.mainIcons[oldName];
         }
-        const nextSubTypes = {};
-        Object.keys(state.subTypes || {}).forEach(k => {
-          if (k.indexOf(oldName + "::") === 0) nextSubTypes[newName + "::" + k.slice(oldName.length + 2)] = state.subTypes[k];
-          else nextSubTypes[k] = state.subTypes[k];
-        });
-        state.subTypes = nextSubTypes;
-        const nextSubStyles = {};
-        Object.keys(state.subStyles || {}).forEach(k => {
-          if (k.indexOf(oldName + "::") === 0) nextSubStyles[newName + "::" + k.slice(oldName.length + 2)] = state.subStyles[k];
-          else nextSubStyles[k] = state.subStyles[k];
-        });
-        state.subStyles = nextSubStyles;
+        const remapPrefix = obj => {
+          const out = {};
+          Object.keys(obj || {}).forEach(k => {
+            if (k.indexOf(oldName + "::") === 0) out[newName + "::" + k.slice(oldName.length + 2)] = obj[k];
+            else out[k] = obj[k];
+          });
+          return out;
+        };
+        state.subTypes = remapPrefix(state.subTypes);
+        state.subStyles = remapPrefix(state.subStyles);
         if (state.activeMain === oldName) state.activeMain = newName;
+        if (expandedMain === oldName) expandedMain = newName;
         manageDraftMain = newName;
         save(); render(); populateManageModal(false); toast("Hauptkategorie umbenannt");
       };
-      document.getElementById("mgMainDeleteBtn").onclick = () => {
+      document.getElementById("mgMainDeleteBtn").onclick = ev => {
         const target = document.getElementById("mgMainSel").value;
         if (!target) return;
         const count = state.items.filter(i => i.main === target).length;
-        askDeleteConfirm(
-          `Hauptkategorie „${target}“ inklusive ${count} Einträgen endgültig löschen?`,
-          () => {
-            state.items = state.items.filter(i => i.main !== target);
-            if (state.mainIcons) delete state.mainIcons[target];
-            Object.keys(state.subTypes || {}).forEach(k => { if (k.indexOf(target + "::") === 0) delete state.subTypes[k]; });
-            const removedSubs = new Set(
-              Object.keys(state.subStyles || {})
-                .filter(k => k.indexOf(target + "::") === 0)
-                .map(k => k.slice(target.length + 2))
-            );
-            Object.keys(state.subStyles || {}).forEach(k => {
-              if (k.indexOf(target + "::") === 0) delete state.subStyles[k];
-            });
-            const stillUsedSubs = new Set(state.items.map(i => i.sub));
-            removedSubs.forEach(s => {
-              if (!stillUsedSubs.has(s) && Object.prototype.hasOwnProperty.call(state.subStyles, s)) {
-                delete state.subStyles[s];
-              }
-            });
-            const left = getMainCategories();
-            if (state.activeMain === target) {
-              state.activeMain = left[0] || "Konsolen";
-              state.activeSub = "Alle";
-            }
-            if (manageDraftMain === target) {
-              manageDraftMain = left[0] || "Konsolen";
-              manageDraftSub = "Alle";
-            }
-            save(); render(); populateManageModal(false); toast("Hauptkategorie gelöscht");
-          }
-        );
+        askDeleteConfirm(`Hauptkategorie „${target}“ inklusive ${count} Einträgen endgültig löschen?`, () => {
+          state.items = state.items.filter(i => i.main !== target);
+          if (state.mainIcons) delete state.mainIcons[target];
+          const removedSubs = new Set(
+            Object.keys(state.subStyles || {}).filter(k => k.indexOf(target + "::") === 0).map(k => k.slice(target.length + 2))
+          );
+          Object.keys(state.subTypes || {}).forEach(k => { if (k.indexOf(target + "::") === 0) delete state.subTypes[k]; });
+          Object.keys(state.subStyles || {}).forEach(k => { if (k.indexOf(target + "::") === 0) delete state.subStyles[k]; });
+          const stillUsedSubs = new Set(state.items.map(i => i.sub));
+          removedSubs.forEach(s => { if (!stillUsedSubs.has(s) && Object.prototype.hasOwnProperty.call(state.subStyles, s)) delete state.subStyles[s]; });
+          const left = getMainCategories();
+          if (state.activeMain === target) { state.activeMain = left[0] || "Konsolen"; state.activeSub = "Alle"; if (expandedMain === target) expandedMain = null; }
+          if (manageDraftMain === target) { manageDraftMain = left[0] || "Konsolen"; manageDraftSub = "Alle"; }
+          save(); render(); populateManageModal(false); toast("Hauptkategorie gelöscht");
+        }, ev.currentTarget);
       };
 
       document.getElementById("mgSubRenameBtn").onclick = () => {
@@ -1543,44 +1785,32 @@
         const oldSub = document.getElementById("mgSubSel").value;
         const newSub = document.getElementById("mgSubName").value.trim();
         if (!curMain || !oldSub || !newSub || oldSub === newSub) return;
-        const existingSubs = state.items.filter(i => i.main === curMain).map(i => i.sub);
-        if (existingSubs.some(s => s.toLowerCase() === newSub.toLowerCase() && s !== oldSub)) {
-          toast("Unterkategorie existiert bereits");
-          return;
+        if (state.items.filter(i => i.main === curMain).map(i => i.sub).some(s => s.toLowerCase() === newSub.toLowerCase() && s !== oldSub)) {
+          toast("Unterkategorie existiert bereits"); return;
         }
         state.items.forEach(i => { if (i.main === curMain && i.sub === oldSub) i.sub = newSub; });
-        const oldKey = subTypeKey(curMain, oldSub);
-        const newKey = subTypeKey(curMain, newSub);
-        if (state.subTypes && Object.prototype.hasOwnProperty.call(state.subTypes, oldKey)) {
-          state.subTypes[newKey] = state.subTypes[oldKey];
-          delete state.subTypes[oldKey];
-        }
-        const oldStyleKey = subStyleKey(curMain, oldSub);
-        const newStyleKey = subStyleKey(curMain, newSub);
-        if (state.subStyles && Object.prototype.hasOwnProperty.call(state.subStyles, oldStyleKey)) {
-          state.subStyles[newStyleKey] = state.subStyles[oldStyleKey];
-          delete state.subStyles[oldStyleKey];
-        }
+        const moveKey = (map, oldK, newK) => {
+          if (map && Object.prototype.hasOwnProperty.call(map, oldK)) { map[newK] = map[oldK]; delete map[oldK]; }
+        };
+        moveKey(state.subTypes, subTypeKey(curMain, oldSub), subTypeKey(curMain, newSub));
+        moveKey(state.subStyles, subStyleKey(curMain, oldSub), subStyleKey(curMain, newSub));
         if (state.activeMain === curMain && state.activeSub === oldSub) state.activeSub = newSub;
         if (manageDraftMain === curMain && manageDraftSub === oldSub) manageDraftSub = newSub;
         save(); render(); populateManageModal(false); toast("Unterkategorie umbenannt");
       };
-      document.getElementById("mgSubDeleteBtn").onclick = () => {
+      document.getElementById("mgSubDeleteBtn").onclick = ev => {
         const curMain = document.getElementById("mgMainSel").value;
         const oldSub = document.getElementById("mgSubSel").value;
         if (!curMain || !oldSub) return;
         const count = state.items.filter(i => i.main === curMain && i.sub === oldSub).length;
-        askDeleteConfirm(
-          `Unterkategorie „${oldSub}“ (${curMain}) inklusive ${count} Einträgen endgültig löschen?`,
-          () => {
-            state.items = state.items.filter(i => !(i.main === curMain && i.sub === oldSub));
-            if (state.subTypes) delete state.subTypes[subTypeKey(curMain, oldSub)];
-            if (state.subStyles) delete state.subStyles[subStyleKey(curMain, oldSub)];
-            if (state.activeMain === curMain && state.activeSub === oldSub) state.activeSub = "Alle";
-            if (manageDraftMain === curMain && manageDraftSub === oldSub) manageDraftSub = "Alle";
-            save(); render(); populateManageModal(false); toast("Unterkategorie gelöscht");
-          }
-        );
+        askDeleteConfirm(`Unterkategorie „${oldSub}“ (${curMain}) inklusive ${count} Einträgen endgültig löschen?`, () => {
+          state.items = state.items.filter(i => !(i.main === curMain && i.sub === oldSub));
+          if (state.subTypes) delete state.subTypes[subTypeKey(curMain, oldSub)];
+          if (state.subStyles) delete state.subStyles[subStyleKey(curMain, oldSub)];
+          if (state.activeMain === curMain && state.activeSub === oldSub) state.activeSub = "Alle";
+          if (manageDraftMain === curMain && manageDraftSub === oldSub) manageDraftSub = "Alle";
+          save(); render(); populateManageModal(false); toast("Unterkategorie gelöscht");
+        }, ev.currentTarget);
       };
 
       document.getElementById("mgTypeRenameBtn").onclick = () => {
@@ -1596,35 +1826,44 @@
           state.items.forEach(i => { if (i.main === curMain && i.sub === curSub && i.type === oldType) i.type = newType; });
         } else {
           state.types = Array.from(new Set((state.types || []).map(t => t === oldType ? newType : t)));
+          if (isPlainObj(state.subTypes)) {
+            Object.keys(state.subTypes).forEach(k => {
+              if (Array.isArray(state.subTypes[k])) state.subTypes[k] = Array.from(new Set(state.subTypes[k].map(t => t === oldType ? newType : t)));
+            });
+          }
           state.items.forEach(i => { if (i.main === curMain && i.type === oldType) i.type = newType; });
         }
         if (state.activeType === oldType) state.activeType = newType;
         save(); render(); populateManageModal(false); toast("Typ umbenannt");
       };
-      document.getElementById("mgTypeDeleteBtn").onclick = () => {
+      document.getElementById("mgTypeDeleteBtn").onclick = ev => {
         const curMain = document.getElementById("mgMainSel").value;
         const curSub = document.getElementById("mgSubSel").value;
         const targetType = document.getElementById("mgTypeSel").value;
         if (!targetType) return;
-        askDeleteConfirm(
-          `Typ „${targetType}“ löschen und betroffene Einträge auf „Allgemein“ setzen?`,
-          () => {
-            const scoped = Boolean(curSub && curSub !== "Alle");
-            let migrated = 0;
+        askDeleteConfirm(`Typ „${targetType}“ löschen und betroffene Einträge auf „Allgemein“ setzen?`, () => {
+          const scoped = Boolean(curSub && curSub !== "Alle");
+          let migrated = 0;
+          if (scoped) {
+            const sk = subTypeKey(curMain, curSub);
+            if (!isPlainObj(state.subTypes)) state.subTypes = {};
+            state.subTypes[sk] = (Array.isArray(state.subTypes[sk]) ? state.subTypes[sk] : []).filter(t => t !== targetType);
+            state.items.forEach(i => { if (i.main === curMain && i.sub === curSub && i.type === targetType) { i.type = "Allgemein"; migrated++; } });
+          } else {
+            state.types = (state.types || []).filter(t => t !== targetType);
+            state.items.forEach(i => { if (i.main === curMain && i.type === targetType) { i.type = "Allgemein"; migrated++; } });
+          }
+          if (migrated) {
+            if (state.types.indexOf("Allgemein") === -1) state.types.push("Allgemein");
             if (scoped) {
               const sk = subTypeKey(curMain, curSub);
-              if (!state.subTypes || typeof state.subTypes !== "object" || Array.isArray(state.subTypes)) state.subTypes = {};
-              state.subTypes[sk] = (Array.isArray(state.subTypes[sk]) ? state.subTypes[sk] : []).filter(t => t !== targetType);
-              state.items.forEach(i => { if (i.main === curMain && i.sub === curSub && i.type === targetType) { i.type = "Allgemein"; migrated++; } });
-            } else {
-              state.types = (state.types || []).filter(t => t !== targetType);
-              state.items.forEach(i => { if (i.main === curMain && i.type === targetType) { i.type = "Allgemein"; migrated++; } });
+              if (!Array.isArray(state.subTypes[sk])) state.subTypes[sk] = [];
+              if (state.subTypes[sk].indexOf("Allgemein") === -1) state.subTypes[sk].push("Allgemein");
             }
-            if (migrated && state.types.indexOf("Allgemein") === -1) state.types.push("Allgemein");
-            save(); render(); populateManageModal(false);
-            toast(migrated ? `Typ gelöscht (${migrated} auf Allgemein)` : "Typ gelöscht");
           }
-        );
+          save(); render(); populateManageModal(false);
+          toast(migrated ? `Typ gelöscht (${migrated} auf Allgemein)` : "Typ gelöscht");
+        }, ev.currentTarget);
       };
 
       function mapNotionStatus(raw) {
@@ -1641,6 +1880,21 @@
         if (c.indexOf("amiibo") !== -1 || t.indexOf("figur") !== -1 || t.indexOf("zubehör") !== -1) return "Zubehör";
         return "Konsolen";
       }
+      function mergeImportedMeta(items) {
+        if (!isPlainObj(state.subTypes)) state.subTypes = {};
+        if (!isPlainObj(state.mainIcons)) state.mainIcons = {};
+        if (!Array.isArray(state.types)) state.types = [];
+        items.forEach(it => {
+          if (it.sub && it.sub !== "Alle" && it.type) {
+            const sk = subTypeKey(it.main, it.sub);
+            if (!state.subTypes[sk]) state.subTypes[sk] = [it.type];
+            else if (state.subTypes[sk].indexOf(it.type) === -1) state.subTypes[sk].push(it.type);
+          }
+          if (it.main && !Object.prototype.hasOwnProperty.call(state.mainIcons, it.main)) state.mainIcons[it.main] = "📁";
+          if (it.type && state.types.indexOf(it.type) === -1) state.types.push(it.type);
+        });
+      }
+
       function applyImportText(text) {
         const trimmed = String(text || "").replace(/^\uFEFF/, "").trim();
         if (!trimmed) { toast("Kein Import-Text vorhanden"); return false; }
@@ -1648,247 +1902,116 @@
           try {
             const parsed = JSON.parse(trimmed);
             if (Array.isArray(parsed)) {
-              const normPriceArr = v => {
-                if (v == null || v === "") return null;
-                const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
-                return Number.isFinite(n) ? n : null;
-              };
-              const imported = parsed.filter(x => x && String(x.name || "").trim()).map((x, idx) => ({
-                id: (String(x.id || "").trim() ? String(x.id).trim() : String(Date.now() * 1000 + idx + 1)),
-                main: String(x.main || state.activeMain).trim() || state.activeMain,
-                sub: String(x.sub || "Allgemein").trim() || "Allgemein",
-                type: String(x.type || "Spiel").trim() || "Spiel",
-                status: ["owned", "shipping", "wishlist"].indexOf(x.status) !== -1 ? x.status : "wishlist",
-                min: normPriceArr(x.min),
-                max: normPriceArr(x.max),
-                name: String(x.name).trim(),
-                emoji: x.emoji ? (String(x.emoji).trim().slice(0, 16) || undefined) : undefined
-              }));
+              const imported = parsed.filter(x => isPlainObj(x) && String(x.name || "").trim()).map(x => normalizeItem(x, state.activeMain));
               if (!imported.length) { toast("JSON-Array leer"); return false; }
-              const seen = new Set(state.items.map(i => `${(i.main||"").toLowerCase()}::${(i.sub||"").toLowerCase()}::${(i.type||"").toLowerCase()}::${(i.name||"").toLowerCase()}`));
-              const uniqueImported = imported.filter(it => {
-                const k = `${it.main.toLowerCase()}::${it.sub.toLowerCase()}::${it.type.toLowerCase()}::${it.name.toLowerCase()}`;
-                if (seen.has(k)) return false;
-                seen.add(k);
-                return true;
-              });
+              const seen = new Set(state.items.map(itemDedupKey));
+              const uniqueImported = imported.filter(it => { const k = itemDedupKey(it); if (seen.has(k)) return false; seen.add(k); return true; });
               const skipped = imported.length - uniqueImported.length;
-              if (!state.subTypes || typeof state.subTypes !== "object" || Array.isArray(state.subTypes)) state.subTypes = {};
-              if (!state.mainIcons || typeof state.mainIcons !== "object" || Array.isArray(state.mainIcons)) state.mainIcons = {};
-              if (!Array.isArray(state.types)) state.types = [];
-              uniqueImported.forEach(it => {
-                if (it.sub && it.sub !== "Alle" && it.type) {
-                  const sk = subTypeKey(it.main, it.sub);
-                  if (!state.subTypes[sk]) state.subTypes[sk] = [it.type];
-                  else if (state.subTypes[sk].indexOf(it.type) === -1) state.subTypes[sk].push(it.type);
-                }
-                if (it.main && !Object.prototype.hasOwnProperty.call(state.mainIcons, it.main)) {
-                  state.mainIcons[it.main] = "📁";
-                }
-                if (it.type && state.types.indexOf(it.type) === -1) {
-                  state.types.push(it.type);
-                }
-              });
+              mergeImportedMeta(uniqueImported);
               state.items = uniqueImported.concat(state.items);
               save(); render();
               toast(skipped ? `${uniqueImported.length} importiert (${skipped} Duplikate übersprungen)` : (uniqueImported.length + " Einträge importiert"));
               return true;
             }
-            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !Array.isArray(parsed.items)) {
-              toast("JSON enthält keine gültige items-Liste");
-              return false;
+            if (!isPlainObj(parsed) || !Array.isArray(parsed.items)) {
+              toast("JSON enthält keine gültige items-Liste"); return false;
             }
             const def = cloneDefault();
-            const isPlainObj = v => v && typeof v === "object" && !Array.isArray(v);
-            const normPrice = v => {
-              if (v == null || v === "") return null;
-              const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
-              return Number.isFinite(n) ? n : null;
-            };
-            const normItems = parsed.items
-              .filter(x => x && typeof x === "object" && String(x.name || "").trim())
-              .map((x, idx) => ({
-                id: (String(x.id || "").trim() ? String(x.id).trim() : String(Date.now() * 1000 + idx + 1)),
-                main: String(x.main || def.activeMain).trim() || def.activeMain,
-                sub: String(x.sub || "Allgemein").trim() || "Allgemein",
-                type: String(x.type || "Spiel").trim() || "Spiel",
-                status: ["owned", "shipping", "wishlist"].indexOf(x.status) !== -1 ? x.status : "wishlist",
-                min: normPrice(x.min),
-                max: normPrice(x.max),
-                name: String(x.name).trim(),
-                emoji: x.emoji ? (String(x.emoji).trim().slice(0, 16) || undefined) : undefined
-              }));
+            const normItems = parsed.items.filter(x => isPlainObj(x) && String(x.name || "").trim()).map(x => normalizeItem(x, def.activeMain));
             const seenFull = new Set();
-            const dedupFullItems = normItems.filter(it => {
-              const k = `${it.main.toLowerCase()}::${it.sub.toLowerCase()}::${it.type.toLowerCase()}::${it.name.toLowerCase()}`;
-              if (seenFull.has(k)) return false;
-              seenFull.add(k);
-              return true;
-            });
+            const dedupFullItems = normItems.filter(it => { const k = itemDedupKey(it); if (seenFull.has(k)) return false; seenFull.add(k); return true; });
             const fullSkipped = normItems.length - dedupFullItems.length;
-            const prevMain = state.activeMain;
-            const prevSub = state.activeSub;
-            const prevType = state.activeType;
-            const prevStatus = state.statusFilter;
-            const prevBackup = state.lastBackup;
+            const prevMain = state.activeMain, prevSub = state.activeSub, prevType = state.activeType, prevStatus = state.statusFilter, prevBackup = state.lastBackup;
+
             const mergedTypes = Array.from(new Set(
-              (state.types || [])
-                .concat(Array.isArray(parsed.types) ? parsed.types : [])
-                .concat(def.types)
+              (state.types || []).concat(Array.isArray(parsed.types) ? parsed.types : []).concat(def.types).concat(dedupFullItems.map(it => it.type).filter(Boolean))
             ));
             const mergedSubTypes = Object.assign({}, def.subTypes);
-            if (isPlainObj(state.subTypes)) {
-              Object.keys(state.subTypes).forEach(k => {
-                mergedSubTypes[k] = Array.from(new Set(mergedSubTypes[k] || []).concat(Array.isArray(state.subTypes[k]) ? state.subTypes[k] : []));
+            [state.subTypes, parsed.subTypes].forEach(src => {
+              if (!isPlainObj(src)) return;
+              Object.keys(src).forEach(k => {
+                if (!isSafeKey(k)) return;
+                mergedSubTypes[k] = Array.from(new Set((mergedSubTypes[k] || []).concat(Array.isArray(src[k]) ? src[k] : [])));
               });
-            }
-            if (isPlainObj(parsed.subTypes)) {
-              Object.keys(parsed.subTypes).forEach(k => {
-                mergedSubTypes[k] = Array.from(new Set(mergedSubTypes[k] || []).concat(Array.isArray(parsed.subTypes[k]) ? parsed.subTypes[k] : []));
-              });
-            }
-            state = Object.assign(def, parsed, {
+            });
+            const existingKeys = new Set(state.items.map(itemDedupKey));
+            const extra = dedupFullItems.filter(it => !existingKeys.has(itemDedupKey(it)));
+
+            state = safeMergeObj(def, {
               theme: (typeof parsed.theme === "string" && parsed.theme) ? parsed.theme : state.theme,
-              activeMain: prevMain,
-              activeSub: prevSub,
-              activeType: prevType,
-              statusFilter: prevStatus,
-              lastBackup: parsed.lastBackup || prevBackup,
-              mainIcons: Object.assign(
-                {},
-                def.mainIcons,
-                isPlainObj(state.mainIcons) ? state.mainIcons : {},
-                isPlainObj(parsed.mainIcons) ? parsed.mainIcons : {}
-              ),
-              subStyles: Object.assign(
-                {},
-                def.subStyles,
-                isPlainObj(state.subStyles) ? state.subStyles : {},
-                isPlainObj(parsed.subStyles) ? parsed.subStyles : {}
-              ),
+              statusAccents: typeof parsed.statusAccents === "boolean" ? parsed.statusAccents : state.statusAccents,
+              activeMain: prevMain, activeSub: prevSub, activeType: prevType, statusFilter: prevStatus, lastBackup: prevBackup,
+              mainIcons: safeMergeObj(def.mainIcons, state.mainIcons, parsed.mainIcons),
+              subStyles: safeMergeObj(def.subStyles, state.subStyles, parsed.subStyles),
               subTypes: mergedSubTypes,
               types: mergedTypes,
-              items: dedupFullItems
+              items: extra.concat(state.items)
             });
             save(); render();
             toast(fullSkipped ? `JSON importiert (${fullSkipped} Duplikate entfernt)` : "JSON importiert");
             return true;
-          } catch (err) {
-            toast("Ungültiges JSON");
-            return false;
-          }
+          } catch (err) { toast("Ungültiges JSON"); return false; }
         }
+
         function parseCsvRecords(input) {
           const records = [];
-          let row = [];
-          let cur = "";
-          let inQ = false;
-          let delim = null;
+          let row = [], cur = "", inQ = false, delim = null;
           for (let i = 0; i < input.length; i++) {
             const ch = input[i];
-            if (!delim && (ch === ";" || ch === "\t" || ch === ",")) {
-              delim = ch;
-            }
             if (ch === '"') {
-              if (inQ && input[i + 1] === '"') { cur += '"'; i++; }
-              else inQ = !inQ;
+              if (inQ && input[i + 1] === '"') { cur += '"'; i++; } else inQ = !inQ;
+            } else if (!inQ && !delim && (ch === ";" || ch === "\t" || ch === ",")) {
+              delim = ch;
+              row.push(cur.trim()); cur = "";
             } else if (!inQ && delim && ch === delim) {
-              row.push(cur.trim());
-              cur = "";
+              row.push(cur.trim()); cur = "";
             } else if (!inQ && (ch === "\r" || ch === "\n")) {
               if (ch === "\r" && input[i + 1] === "\n") i++;
               row.push(cur.trim());
-              if (row.some(cell => cell !== "")) {
-                records.push({ cells: row, delim: delim || ";" });
-              }
-              row = [];
-              cur = "";
-              delim = null;
-            } else {
-              cur += ch;
-            }
+              if (row.some(cell => cell !== "")) records.push({ cells: row, delim: delim || ";" });
+              row = []; cur = ""; delim = null;
+            } else cur += ch;
           }
           if (cur.length || row.length) {
             row.push(cur.trim());
-            if (row.some(cell => cell !== "")) {
-              records.push({ cells: row, delim: delim || ";" });
-            }
+            if (row.some(cell => cell !== "")) records.push({ cells: row, delim: delim || ";" });
           }
           return records;
         }
         const records = parseCsvRecords(trimmed);
         const parsedRows = [];
-        const nextId = nextItemId;
-        const parseNum = v => {
-          if (v == null || String(v).trim() === "") return null;
-          const n = Number(String(v).replace(",", ".").trim());
-          return Number.isFinite(n) ? n : null;
-        };
         for (let i = 0; i < records.length; i++) {
-          const delim = records[i].delim;
-          const parts = records[i].cells;
+          const { delim, cells: parts } = records[i];
           const h0 = (parts[0] || "").toLowerCase();
           if (i === 0 && (h0.indexOf("haupt") === 0 || h0 === "titel")) continue;
-          if (delim === "," && parts.length >= 4 && (parts[3].indexOf("Fehlt") !== -1 || parts[3].indexOf("Habe") !== -1 || parts[3].indexOf("Bestellt") !== -1 || parts[3].indexOf("✅") !== -1 || parts[3].indexOf("❌") !== -1 || parts[3].indexOf("🚚") !== -1)) {
-            const [title, cat, typ, stRaw, minP, maxP, emojiLegacy] = parts;
+          if (delim === "," && parts.length >= 4 && /Fehlt|Habe|Bestellt|✅|❌|🚚/.test(parts[3])) {
+            const [title, cat, typ, stRaw, minP, maxP] = parts;
             if (!title) continue;
             const main = mapNotionMain(cat, typ);
             const finalSub = cat || "Allgemein";
             const finalType = (typ && typ.toLowerCase() !== "sonstiges") ? typ : (main === "Karten" ? "Karte" : main === "Kosmetik" ? "Parfum" : main === "Zubehör" ? "Zubehör" : "Spiel");
-            const emojiVal = parts.length >= 10 ? parts[8] : (parts.length >= 8 ? parts[7] : emojiLegacy);
-            parsedRows.push({
-              id: nextId(),
-              main,
-              sub: finalSub,
-              type: finalType,
-              status: mapNotionStatus(stRaw),
-              min: parseNum(minP),
-              max: parseNum(maxP),
-              name: title,
-              emoji: emojiVal ? (String(emojiVal).trim().slice(0, 16) || undefined) : undefined
-            });
+            parsedRows.push(normalizeItem({
+              id: nextItemId(), main, sub: finalSub, type: finalType,
+              status: mapNotionStatus(stRaw), min: minP, max: maxP, name: title,
+              emoji: undefined
+            }, state.activeMain));
           } else {
-            const [main, sub, type, name, status, min, max, emojiLegacy] = parts;
+            const unguardCsv = v => (typeof v === "string" && /^'[=+\-@\t\r\n]/.test(v)) ? v.slice(1) : v;
+            const [main, sub, type, name, status, min, max] = parts.map(unguardCsv);
             if (!name) continue;
-            const finalMain = main || state.activeMain;
-            const finalSub = sub || "Allgemein";
-            const finalType = type || "Spiel";
-            const emojiVal = parts.length >= 11 ? parts[9] : (parts.length >= 8 ? parts[7] : emojiLegacy);
-            parsedRows.push({
-              id: nextId(), main: finalMain, sub: finalSub, type: finalType,
-              status: ["owned", "shipping", "wishlist"].indexOf(status) !== -1 ? status : "wishlist",
-              min: parseNum(min), max: parseNum(max), name,
-              emoji: emojiVal ? (String(emojiVal).trim().slice(0, 16) || undefined) : undefined
-            });
+            parsedRows.push(normalizeItem({
+              id: nextItemId(), main: main || state.activeMain, sub: sub || "Allgemein", type: type || "Spiel",
+              status, min, max, name, emoji: parts.length >= 8 ? unguardCsv(parts[7]) : undefined
+            }, state.activeMain));
           }
         }
         if (!parsedRows.length) { toast("Keine gültigen CSV-Zeilen gefunden"); return false; }
-        const seenCsv = new Set(state.items.map(i => `${(i.main||"").toLowerCase()}::${(i.sub||"").toLowerCase()}::${(i.type||"").toLowerCase()}::${(i.name||"").toLowerCase()}`));
+        const seenCsv = new Set(state.items.map(itemDedupKey));
         const accepted = [];
         let skippedCsv = 0;
-        parsedRows.forEach(it => {
-          const k = `${(it.main||"").toLowerCase()}::${(it.sub||"").toLowerCase()}::${(it.type||"").toLowerCase()}::${(it.name||"").toLowerCase()}`;
-          if (seenCsv.has(k)) { skippedCsv++; return; }
-          seenCsv.add(k);
-          accepted.push(it);
-        });
-        state.items = state.items.concat(accepted);
-        if (!state.subTypes || typeof state.subTypes !== "object" || Array.isArray(state.subTypes)) state.subTypes = {};
-        if (!state.mainIcons || typeof state.mainIcons !== "object" || Array.isArray(state.mainIcons)) state.mainIcons = {};
-        if (!Array.isArray(state.types)) state.types = [];
-        accepted.forEach(it => {
-          if (it.sub && it.sub !== "Alle" && it.type) {
-            const sk = subTypeKey(it.main, it.sub);
-            if (!state.subTypes[sk]) state.subTypes[sk] = [it.type];
-            else if (state.subTypes[sk].indexOf(it.type) === -1) state.subTypes[sk].push(it.type);
-          }
-          if (it.type && state.types.indexOf(it.type) === -1) {
-            state.types.push(it.type);
-          }
-          if (it.main && !Object.prototype.hasOwnProperty.call(state.mainIcons, it.main)) {
-            state.mainIcons[it.main] = "📁";
-          }
-        });
+        parsedRows.forEach(it => { const k = itemDedupKey(it); if (seenCsv.has(k)) { skippedCsv++; return; } seenCsv.add(k); accepted.push(it); });
+        mergeImportedMeta(accepted);
+        state.items = accepted.concat(state.items);
         save(); render();
         toast(skippedCsv ? `${accepted.length} importiert (${skippedCsv} Duplikate übersprungen)` : (accepted.length + " Einträge importiert"));
         return true;
@@ -1907,19 +2030,575 @@
       };
 
       document.addEventListener("keydown", function (ev) {
-        if (ev.key !== "Escape") return;
         const openModals = Array.from(document.querySelectorAll(".modal-backdrop.open"));
         if (openModals.length) {
           const top = openModals[openModals.length - 1];
-          if (top.id === "confirmModal") pendingDelete = null;
-          top.classList.remove("open");
-        } else if (moreMenu && moreMenu.style.display === "block") {
-          moreMenu.style.display = "none";
+          if (ev.key === "Escape") { closeModal(top.id); return; }
+          if (ev.key === "Tab") {
+            const focusables = getFocusable(top);
+            if (!focusables.length) return;
+            const first = focusables[0], last = focusables[focusables.length - 1];
+            if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
+            else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
+          }
+          return;
+        }
+        if (ev.key === "Escape" && moreMenu && moreMenu.classList.contains("open")) {
+          setMoreMenuOpen(false);
+          moreMenuBtn.focus();
         }
       });
+
+      const brandEl = document.querySelector(".brand");
+      if (brandEl) {
+        brandEl.setAttribute("title", "Zur Startseite");
+        brandEl.onclick = () => {
+          expandedMain = null; state.activeSub = "Alle"; state.activeType = "Alle"; state.statusFilter = "all";
+          homeSearchQuery = "";
+          const sInput = document.getElementById("homeSearchInput");
+          if (sInput) sInput.value = "";
+          save(); render();
+        };
+      }
       window.addEventListener("error", function (ev) {
         try { toast("JS-Fehler: " + (ev.message || "Unbekannt")); } catch (e) {}
       });
+      /* Optional KI-Fotoerkennung (nur lokal mit eigenem Gemini API-Key) */
+      const AI_KEY_STORAGE = "meine_sammlung_ai_key";
+      const AI_MODEL_STORAGE = "meine_sammlung_ai_model";
+      let scanImageBase64 = null;
+      let scanImageMime = "image/jpeg";
+
+      function getAiKey() { try { return (localStorage.getItem(AI_KEY_STORAGE) || "").trim(); } catch (e) { return ""; } }
+      function getAiModel() { try { return (localStorage.getItem(AI_MODEL_STORAGE) || "gemini-2.5-flash").trim() || "gemini-2.5-flash"; } catch (e) { return "gemini-2.5-flash"; } }
+
+      function openAiSettings(triggerEl) {
+        setMoreMenuOpen(false);
+        const keyEl = document.getElementById("aiApiKeyInput");
+        const modelEl = document.getElementById("aiModelSelect");
+        if (keyEl) keyEl.value = getAiKey();
+        if (modelEl) modelEl.value = getAiModel();
+        openModal("aiSettingsModal", triggerEl);
+      }
+
+      const openAiSettingsBtn = document.getElementById("openAiSettingsBtn");
+      if (openAiSettingsBtn) openAiSettingsBtn.onclick = ev => openAiSettings(ev.currentTarget);
+      const scanOpenSettingsBtn = document.getElementById("scanOpenSettingsBtn");
+      if (scanOpenSettingsBtn) scanOpenSettingsBtn.onclick = ev => { closeModal("scanModal"); openAiSettings(ev.currentTarget); };
+
+      const saveAiSettingsBtn = document.getElementById("saveAiSettingsBtn");
+      if (saveAiSettingsBtn) saveAiSettingsBtn.onclick = () => {
+        try {
+          const k = (document.getElementById("aiApiKeyInput").value || "").trim();
+          const m = document.getElementById("aiModelSelect").value || "gemini-2.5-flash";
+          if (k) localStorage.setItem(AI_KEY_STORAGE, k);
+          else localStorage.removeItem(AI_KEY_STORAGE);
+          localStorage.setItem(AI_MODEL_STORAGE, m);
+          closeModal("aiSettingsModal");
+          toast(k ? "KI-Einstellungen gespeichert" : "API-Key entfernt");
+        } catch (e) { toast("Konnte Einstellungen nicht speichern"); }
+      };
+
+      const clearAiKeyBtn = document.getElementById("clearAiKeyBtn");
+      if (clearAiKeyBtn) clearAiKeyBtn.onclick = () => {
+        try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e) {}
+        const keyEl = document.getElementById("aiApiKeyInput");
+        if (keyEl) keyEl.value = "";
+        toast("API-Key gelöscht");
+      };
+
+      const openScanBtn = document.getElementById("openScanBtn");
+      if (openScanBtn) openScanBtn.onclick = ev => {
+        scanImageBase64 = null;
+        const preview = document.getElementById("scanPreview");
+        const status = document.getElementById("scanStatus");
+        const runBtn = document.getElementById("runScanBtn");
+        const fileEl = document.getElementById("scanFileInput");
+        if (fileEl) fileEl.value = "";
+        if (preview) { preview.src = ""; preview.classList.remove("show"); }
+        if (runBtn) runBtn.disabled = true;
+        if (status) {
+          status.textContent = getAiKey()
+            ? "Wähle ein Foto oder nimm eines mit der Kamera auf. Anschließend auf „Erkennen & Übernehmen“ tippen."
+            : "Kein API-Key hinterlegt: Tippe unten auf „API-Key“, um deinen eigenen Gemini API-Key lokal zu speichern.";
+        }
+        openModal("scanModal", ev.currentTarget);
+      };
+
+      const scanFileInput = document.getElementById("scanFileInput");
+      if (scanFileInput) scanFileInput.onchange = e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        scanImageMime = file.type || "image/jpeg";
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          const commaIdx = dataUrl.indexOf(",");
+          scanImageBase64 = commaIdx !== -1 ? dataUrl.slice(commaIdx + 1) : null;
+          const preview = document.getElementById("scanPreview");
+          const status = document.getElementById("scanStatus");
+          const runBtn = document.getElementById("runScanBtn");
+          if (preview && dataUrl) { preview.src = dataUrl; preview.classList.add("show"); }
+          if (runBtn) runBtn.disabled = !scanImageBase64;
+          if (status) status.textContent = scanImageBase64 ? "Foto geladen. Tippe auf „Erkennen & Übernehmen“." : "Bild konnte nicht gelesen werden.";
+        };
+        reader.readAsDataURL(file);
+      };
+
+      const runScanBtn = document.getElementById("runScanBtn");
+      if (runScanBtn) runScanBtn.onclick = async () => {
+        const apiKey = getAiKey();
+        const status = document.getElementById("scanStatus");
+        if (!apiKey) {
+          if (status) status.textContent = "Bitte zuerst unter „API-Key“ einen Gemini API-Key hinterlegen.";
+          return;
+        }
+        if (!scanImageBase64) {
+          if (status) status.textContent = "Bitte zuerst ein Foto auswählen.";
+          return;
+        }
+        runScanBtn.disabled = true;
+        if (status) status.textContent = "Analysiere Foto …";
+        const model = getAiModel();
+        const mains = getMainCategories();
+        const prompt = "Erkenne das abgebildete Sammlerobjekt (z.B. Videospiel, Konsole, Pokémon-Karte inkl. Set/Nummer, Amiibo, Parfum/Kosmetik). "
+          + "Antworte ausschließlich als gültiges JSON-Objekt ohne Markdown-Block mit genau diesen Feldern: "
+          + '{"name":"","main":"","sub":"","type":"","min":null,"max":null}. '
+          + "Erlaubte Hauptkategorien (main) bevorzugt aus: " + mains.join(", ") + ". "
+          + "min und max sind geschätzte Marktpreise in EUR (Zahl oder null).";
+        try {
+          const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: scanImageMime, data: scanImageBase64 } }
+                ]
+              }],
+              generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+            })
+          });
+          if (!resp.ok) {
+            const errTxt = await resp.text().catch(() => "");
+            throw new Error("HTTP " + resp.status + (errTxt ? ": " + errTxt.slice(0, 120) : ""));
+          }
+          const data = await resp.json();
+          const rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "";
+          const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+          const parsed = JSON.parse(cleaned);
+          closeModal("scanModal");
+          openEditor(null, openScanBtn);
+          if (parsed.name) document.getElementById("fName").value = String(parsed.name).trim();
+          if (parsed.main && mains.indexOf(parsed.main) !== -1) {
+            document.getElementById("fMain").value = parsed.main;
+          }
+          if (parsed.sub) document.getElementById("fSub").value = String(parsed.sub).trim();
+          populateEditorTypes(
+            document.getElementById("fMain").value,
+            document.getElementById("fSub").value,
+            parsed.type ? String(parsed.type).trim() : null
+          );
+          if (parsed.min != null && Number.isFinite(Number(parsed.min))) document.getElementById("fMin").value = Number(parsed.min);
+          if (parsed.max != null && Number.isFinite(Number(parsed.max))) document.getElementById("fMax").value = Number(parsed.max);
+          toast("Erkannt – bitte kurz prüfen & speichern");
+        } catch (err) {
+          if (status) status.textContent = "Erkennung fehlgeschlagen: " + (err && err.message ? err.message : "Unbekannter Fehler");
+          runScanBtn.disabled = false;
+        }
+      };
+
+      /* ===== Erweiterter KI-Assistent (alle Vorschläge mit Bestätigung) ===== */
+      async function callGeminiJson(promptText, imageObj) {
+        const apiKey = getAiKey();
+        if (!apiKey) throw new Error("Bitte zuerst unter „KI-Einstellungen“ deinen Gemini API-Key speichern.");
+        const model = getAiModel();
+        const parts = [{ text: promptText }];
+        if (imageObj && imageObj.base64) {
+          parts.push({ inline_data: { mime_type: imageObj.mime || "image/jpeg", data: imageObj.base64 } });
+        }
+        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
+          })
+        });
+        if (!resp.ok) {
+          const errTxt = await resp.text().catch(() => "");
+          throw new Error("HTTP " + resp.status + (errTxt ? ": " + errTxt.slice(0, 120) : ""));
+        }
+        const data = await resp.json();
+        const rawText = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "";
+        const cleaned = rawText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+        return JSON.parse(cleaned);
+      }
+
+      async function callGeminiText(promptText) {
+        const apiKey = getAiKey();
+        if (!apiKey) throw new Error("Bitte zuerst unter „KI-Einstellungen“ deinen Gemini API-Key speichern.");
+        const model = getAiModel();
+        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(apiKey);
+        const resp = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: { temperature: 0.35 }
+          })
+        });
+        if (!resp.ok) {
+          const errTxt = await resp.text().catch(() => "");
+          throw new Error("HTTP " + resp.status + (errTxt ? ": " + errTxt.slice(0, 120) : ""));
+        }
+        const data = await resp.json();
+        return (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "";
+      }
+
+      function openAiHub(tabName, triggerEl) {
+        setMoreMenuOpen(false);
+        if (tabName) {
+          document.querySelectorAll("[data-ai-tab]").forEach(b => b.classList.toggle("active", b.dataset.aiTab === tabName));
+          document.querySelectorAll("[data-ai-pane]").forEach(p => p.classList.toggle("active", p.dataset.aiPane === tabName));
+        }
+        openModal("aiHubModal", triggerEl);
+      }
+      const openAiHubBtn = document.getElementById("openAiHubBtn");
+      if (openAiHubBtn) openAiHubBtn.onclick = ev => openAiHub("import", ev.currentTarget);
+      const topAiHubBtn = document.getElementById("topAiHubBtn");
+      if (topAiHubBtn) topAiHubBtn.onclick = ev => openAiHub("import", ev.currentTarget);
+
+      document.querySelectorAll("[data-ai-tab]").forEach(btn => {
+        btn.onclick = () => {
+          const t = btn.dataset.aiTab;
+          document.querySelectorAll("[data-ai-tab]").forEach(b => b.classList.toggle("active", b.dataset.aiTab === t));
+          document.querySelectorAll("[data-ai-pane]").forEach(p => p.classList.toggle("active", p.dataset.aiPane === t));
+        };
+      });
+
+      /* 1. Komplettes Erst-Befüllen direkt im Item-Formular */
+      const aiFillFromNameBtn = document.getElementById("aiFillFromNameBtn");
+      if (aiFillFromNameBtn) aiFillFromNameBtn.onclick = async () => {
+        const nameVal = (document.getElementById("fName").value || "").trim();
+        const hint = document.getElementById("aiFormHint");
+        if (!nameVal) { if (hint) hint.textContent = "Bitte zuerst einen Namen eingeben."; return; }
+        aiFillFromNameBtn.disabled = true;
+        if (hint) hint.textContent = "Ergänze Felder per KI …";
+        const mains = getMainCategories();
+        const prompt = `Analysiere dieses Sammlerobjekt: "${nameVal}". `
+          + `Antworte ausschließlich als JSON ohne Markdown: {"name":"","main":"","sub":"","type":"","emoji":"","min":null,"max":null}. `
+          + `Hauptkategorie (main) bevorzugt aus: ${mains.join(", ")}. `
+          + `emoji ist genau ein passendes Emoji. min/max sind geschätzte EUR-Preise (Zahl oder null).`;
+        try {
+          const res = await callGeminiJson(prompt);
+          if (res.name) document.getElementById("fName").value = String(res.name).trim();
+          if (res.main && mains.indexOf(res.main) !== -1) document.getElementById("fMain").value = res.main;
+          if (res.sub) document.getElementById("fSub").value = String(res.sub).trim();
+          populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, res.type ? String(res.type).trim() : null);
+          if (res.min != null && Number.isFinite(Number(res.min))) document.getElementById("fMin").value = Number(res.min);
+          if (res.max != null && Number.isFinite(Number(res.max))) document.getElementById("fMax").value = Number(res.max);
+          if (res.emoji) {
+            const em = sanitizeEmoji(res.emoji);
+            if (em) { document.getElementById("fEmoji").value = ""; document.getElementById("fEmojiCustom").value = em; }
+          }
+          if (hint) hint.textContent = "Vorgeschlagen – bitte prüfen & speichern.";
+        } catch (err) {
+          if (hint) hint.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
+        } finally {
+          aiFillFromNameBtn.disabled = false;
+        }
+      };
+
+      const aiNormalizeBtn = document.getElementById("aiNormalizeBtn");
+      if (aiNormalizeBtn) aiNormalizeBtn.onclick = () => {
+        const nameVal = (document.getElementById("fName").value || "").trim();
+        closeModal("itemModal");
+        openAiHub("normalize", aiNormalizeBtn);
+        document.getElementById("aiNormInput").value = nameVal;
+      };
+
+      /* 2. Upgrade Scan-Button für Stapel-Erkennung */
+      let scanBatchItems = [];
+      if (runScanBtn) {
+        const prevHandler = runScanBtn.onclick;
+        runScanBtn.onclick = async () => {
+          const batchToggle = document.getElementById("scanBatchToggle");
+          const isBatch = Boolean(batchToggle && batchToggle.checked);
+          if (!isBatch) {
+            if (typeof prevHandler === "function") return prevHandler();
+            return;
+          }
+          const status = document.getElementById("scanStatus");
+          const listEl = document.getElementById("scanBatchList");
+          const applyBtn = document.getElementById("scanBatchApplyBtn");
+          if (!scanImageBase64) { if (status) status.textContent = "Bitte zuerst ein Foto auswählen."; return; }
+          runScanBtn.disabled = true;
+          listEl.classList.add("is-hidden"); applyBtn.classList.add("is-hidden");
+          if (status) status.textContent = "Erkenne alle Objekte auf dem Foto …";
+          const mains = getMainCategories();
+          const prompt = "Erkenne ALLE sichtbaren Sammlerobjekte auf diesem Bild (Spiele, Konsolen, Pokémon-Karten, Amiibos, Parfums). "
+            + 'Antworte ausschließlich als JSON-Array ohne Markdown: [{"name":"","main":"","sub":"","type":"","status":"wishlist","emoji":"","min":null,"max":null}]. '
+            + "main bevorzugt aus: " + mains.join(", ") + ". min/max in EUR oder null.";
+          try {
+            const arr = await callGeminiJson(prompt, { base64: scanImageBase64, mime: scanImageMime });
+            scanBatchItems = (Array.isArray(arr) ? arr : []).filter(x => x && String(x.name || "").trim()).map(x => normalizeItem(x, state.activeMain));
+            if (!scanBatchItems.length) {
+              if (status) status.textContent = "Keine eindeutigen Objekte erkannt.";
+            } else {
+              if (status) status.textContent = scanBatchItems.length + " Treffer gefunden – Haken prüfen und übernehmen:";
+              listEl.innerHTML = scanBatchItems.map((it, idx) =>
+                `<label class="ai-item"><input type="checkbox" data-batch-idx="${idx}" checked />
+                  <span class="ai-item-body">
+                    <span class="ai-item-title">${escapeAttr(it.emoji || defaultThumbEmoji(it))} ${escapeAttr(it.name)}</span>
+                    <span class="ai-item-meta">${escapeAttr(it.main)} · ${escapeAttr(it.sub)} · ${escapeAttr(it.type)} · ${fmtPriceRange(it)}</span>
+                  </span></label>`
+              ).join("");
+              listEl.classList.remove("is-hidden");
+              applyBtn.classList.remove("is-hidden");
+            }
+          } catch (err) {
+            if (status) status.textContent = "Stapel-Erkennung fehlgeschlagen: " + (err && err.message ? err.message : "Unbekannt");
+          } finally {
+            runScanBtn.disabled = false;
+          }
+        };
+      }
+      const scanBatchApplyBtn = document.getElementById("scanBatchApplyBtn");
+      if (scanBatchApplyBtn) scanBatchApplyBtn.onclick = () => {
+        const picked = [];
+        document.querySelectorAll("#scanBatchList [data-batch-idx]:checked").forEach(cb => {
+          const it = scanBatchItems[Number(cb.dataset.batchIdx)];
+          if (it) picked.push(Object.assign({}, it, { id: nextItemId() }));
+        });
+        if (!picked.length) { toast("Nichts ausgewählt"); return; }
+        mergeImportedMeta(picked);
+        state.items = picked.concat(state.items);
+        save(); render(); closeModal("scanModal");
+        toast(picked.length + " Einträge übernommen");
+      };
+
+      /* 3. Rohdaten in Import-Format umwandeln */
+      let aiImportCandidates = [];
+      const aiParseImportBtn = document.getElementById("aiParseImportBtn");
+      if (aiParseImportBtn) aiParseImportBtn.onclick = async () => {
+        const raw = (document.getElementById("aiImportInput").value || "").trim();
+        const status = document.getElementById("aiImportStatus");
+        const listEl = document.getElementById("aiImportList");
+        const applyBtn = document.getElementById("aiImportApplyBtn");
+        if (!raw) { if (status) status.textContent = "Bitte Text einfügen."; return; }
+        aiParseImportBtn.disabled = true;
+        listEl.classList.add("is-hidden"); applyBtn.classList.add("is-hidden");
+        if (status) status.textContent = "Strukturiere Notizen …";
+        const mains = getMainCategories();
+        const prompt = "Wandle folgende unsortierten Sammlungs-Notizen in ein JSON-Array ohne Markdown um: "
+          + '[{"name":"","main":"","sub":"","type":"","status":"wishlist|shipping|owned","emoji":"","min":null,"max":null}]. '
+          + "main bevorzugt aus: " + mains.join(", ") + ". "
+          + "Notizen:\n" + raw;
+        try {
+          const arr = await callGeminiJson(prompt);
+          aiImportCandidates = (Array.isArray(arr) ? arr : []).filter(x => x && String(x.name || "").trim()).map(x => normalizeItem(x, state.activeMain));
+          if (!aiImportCandidates.length) { if (status) status.textContent = "Keine Einträge erkannt."; }
+          else {
+            if (status) status.textContent = aiImportCandidates.length + " Vorschläge erstellt:";
+            listEl.innerHTML = aiImportCandidates.map((it, idx) =>
+              `<label class="ai-item"><input type="checkbox" data-imp-idx="${idx}" checked />
+                <span class="ai-item-body">
+                  <span class="ai-item-title">${escapeAttr(it.emoji || defaultThumbEmoji(it))} ${escapeAttr(it.name)}</span>
+                  <span class="ai-item-meta">${escapeAttr(it.main)} · ${escapeAttr(it.sub)} · ${escapeAttr(it.type)} · ${escapeAttr(it.status)} · ${fmtPriceRange(it)}</span>
+                </span></label>`
+            ).join("");
+            listEl.classList.remove("is-hidden");
+            applyBtn.classList.remove("is-hidden");
+          }
+        } catch (err) {
+          if (status) status.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
+        } finally { aiParseImportBtn.disabled = false; }
+      };
+      const aiImportApplyBtn = document.getElementById("aiImportApplyBtn");
+      if (aiImportApplyBtn) aiImportApplyBtn.onclick = () => {
+        const picked = [];
+        document.querySelectorAll("#aiImportList [data-imp-idx]:checked").forEach(cb => {
+          const it = aiImportCandidates[Number(cb.dataset.impIdx)];
+          if (it) picked.push(Object.assign({}, it, { id: nextItemId() }));
+        });
+        if (!picked.length) { toast("Nichts ausgewählt"); return; }
+        mergeImportedMeta(picked);
+        state.items = picked.concat(state.items);
+        save(); render(); closeModal("aiHubModal");
+        toast(picked.length + " Einträge importiert");
+      };
+
+      /* 4. Pflege & Bereinigung (Lokal + KI) */
+      let aiCleanupFixes = [];
+      function renderCleanupList(fixes, emptyMsg) {
+        aiCleanupFixes = fixes;
+        const listEl = document.getElementById("aiCleanupList");
+        const applyBtn = document.getElementById("aiCleanupApplyBtn");
+        const status = document.getElementById("aiCleanupStatus");
+        if (!fixes.length) {
+          listEl.classList.add("is-hidden"); applyBtn.classList.add("is-hidden");
+          if (status) status.textContent = emptyMsg || "Keine Probleme gefunden – sieht sauber aus!";
+          return;
+        }
+        if (status) status.textContent = fixes.length + " Vorschlag/Vorschläge gefunden:";
+        listEl.innerHTML = fixes.map((f, idx) =>
+          `<label class="ai-item"><input type="checkbox" data-fix-idx="${idx}" checked />
+            <span class="ai-item-body">
+              <span class="ai-item-title">${escapeAttr(f.title)}</span>
+              <span class="ai-item-meta">${escapeAttr(f.detail)}</span>
+            </span></label>`
+        ).join("");
+        listEl.classList.remove("is-hidden");
+        applyBtn.classList.remove("is-hidden");
+      }
+
+      const aiLocalAuditBtn = document.getElementById("aiLocalAuditBtn");
+      if (aiLocalAuditBtn) aiLocalAuditBtn.onclick = () => {
+        const fixes = [];
+        const seen = new Map();
+        state.items.forEach(it => {
+          if (it.min != null && it.max != null && it.max < it.min) {
+            fixes.push({
+              title: "Preisspanne tauschen: " + it.name,
+              detail: `Min (${it.min} €) > Max (${it.max} €) → tausche auf ${it.max}–${it.min} €`,
+              apply: () => { const tmp = it.min; it.min = it.max; it.max = tmp; }
+            });
+          }
+          const k = String(it.name || "").trim().toLowerCase() + "::" + String(it.sub || "").toLowerCase();
+          if (seen.has(k)) {
+            fixes.push({
+              title: "Mögliches Duplikat: " + it.name,
+              detail: `Mehrfach in „${it.sub}“ vorhanden (Hinweis – wird nicht automatisch gelöscht).`,
+              apply: () => {}
+            });
+          } else seen.set(k, it.id);
+        });
+        renderCleanupList(fixes, "Sofort-Check: keine Preis-Fehler oder exakten Duplikate gefunden.");
+      };
+
+      const aiDeepAuditBtn = document.getElementById("aiDeepAuditBtn");
+      if (aiDeepAuditBtn) aiDeepAuditBtn.onclick = async () => {
+        const status = document.getElementById("aiCleanupStatus");
+        aiDeepAuditBtn.disabled = true;
+        if (status) status.textContent = "KI prüft Sammlung auf Schreibvarianten & fehlende Emojis …";
+        const compact = state.items.map(i => ({ id: i.id, name: i.name, main: i.main, sub: i.sub, type: i.type, emoji: i.emoji || "" }));
+        const prompt = "Prüfe diese Sammlungsliste auf (1) fehlende passende Emojis, (2) offensichtliche Schreibvarianten/Abkürzungen die man vereinheitlichen sollte, oder (3) unpassende Typen/Kategorien. "
+          + 'Antworte ausschließlich als JSON-Array ohne Markdown (max 12 Vorschläge): [{"id":"","title":"","detail":"","patch":{"emoji":"","name":"","type":""}}]. '
+          + "Lasse im patch Felder weg, die nicht geändert werden sollen. Liste: " + JSON.stringify(compact);
+        try {
+          const arr = await callGeminiJson(prompt);
+          const fixes = (Array.isArray(arr) ? arr : []).map(x => {
+            const target = state.items.find(it => String(it.id) === String(x.id));
+            if (!target || !x.patch) return null;
+            return {
+              title: String(x.title || target.name),
+              detail: String(x.detail || ""),
+              apply: () => {
+                if (x.patch.emoji) { const em = sanitizeEmoji(x.patch.emoji); if (em) target.emoji = em; }
+                if (x.patch.name && String(x.patch.name).trim()) target.name = String(x.patch.name).trim();
+                if (x.patch.type && String(x.patch.type).trim()) target.type = String(x.patch.type).trim();
+              }
+            };
+          }).filter(Boolean);
+          renderCleanupList(fixes, "KI-Prüfung: keine weiteren Optimierungen gefunden.");
+        } catch (err) {
+          if (status) status.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
+        } finally { aiDeepAuditBtn.disabled = false; }
+      };
+
+      const aiCleanupApplyBtn = document.getElementById("aiCleanupApplyBtn");
+      if (aiCleanupApplyBtn) aiCleanupApplyBtn.onclick = () => {
+        let count = 0;
+        document.querySelectorAll("#aiCleanupList [data-fix-idx]:checked").forEach(cb => {
+          const fix = aiCleanupFixes[Number(cb.dataset.fixIdx)];
+          if (fix && typeof fix.apply === "function") { fix.apply(); count++; }
+        });
+        save(); render();
+        document.getElementById("aiCleanupList").classList.add("is-hidden");
+        aiCleanupApplyBtn.classList.add("is-hidden");
+        document.getElementById("aiCleanupStatus").textContent = count + " Korrektur(en) angewendet.";
+        toast("Sammlung aktualisiert");
+      };
+
+      /* 5. Auswertungen & Einkaufsplanung */
+      const aiAdvisorQuickBtn = document.getElementById("aiAdvisorQuickBtn");
+      if (aiAdvisorQuickBtn) aiAdvisorQuickBtn.onclick = () => {
+        const budget = normalizePrice(document.getElementById("aiAdvisorBudget").value);
+        const out = document.getElementById("aiAdvisorOutput");
+        const openItems = state.items.filter(i => i.status === "wishlist");
+        const filtered = budget != null
+          ? openItems.filter(i => (i.min != null ? i.min : i.max) != null && (i.min != null ? i.min : i.max) <= budget)
+          : openItems;
+        if (!filtered.length) {
+          out.textContent = "Keine offenen Einträge gefunden" + (budget != null ? " unter " + budget + " €." : ".");
+        } else {
+          out.textContent = (budget != null ? `Offene Einträge bis ${budget} € (${filtered.length}):
+
+` : `Alle offenen Einträge (${filtered.length}):
+
+`)
+            + filtered.map(i => `• ${i.name} (${i.sub}) – ${fmtPriceRange(i)}`).join("
+");
+        }
+        out.classList.remove("is-hidden");
+      };
+
+      const aiAdvisorRunBtn = document.getElementById("aiAdvisorRunBtn");
+      if (aiAdvisorRunBtn) aiAdvisorRunBtn.onclick = async () => {
+        const q = (document.getElementById("aiAdvisorQuestion").value || "Was sollte ich als Nächstes kaufen?").trim();
+        const budget = normalizePrice(document.getElementById("aiAdvisorBudget").value);
+        const out = document.getElementById("aiAdvisorOutput");
+        aiAdvisorRunBtn.disabled = true;
+        out.textContent = "Erstelle Auswertung …";
+        out.classList.remove("is-hidden");
+        const openItems = state.items.filter(i => i.status !== "owned").map(i => ({ name: i.name, main: i.main, sub: i.sub, status: i.status, min: i.min, max: i.max }));
+        const prompt = `Du bist ein sachlicher Sammlungs-Berater. Beantworte die Frage kurz und strukturiert auf Deutsch (nur Klartext mit • Punkten, ohne Markdown-Überschriften). `
+          + (budget != null ? `Budget: max. ${budget} EUR. ` : "")
+          + `Frage: ${q}\nOffene Einträge: ${JSON.stringify(openItems)}`;
+        try {
+          const text = await callGeminiText(prompt);
+          out.textContent = text.trim() || "Keine Antwort erhalten.";
+        } catch (err) {
+          out.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
+        } finally { aiAdvisorRunBtn.disabled = false; }
+      };
+
+      /* 6. Karten- & Editions-Normalisierung */
+      const aiNormRunBtn = document.getElementById("aiNormRunBtn");
+      if (aiNormRunBtn) aiNormRunBtn.onclick = async () => {
+        const raw = (document.getElementById("aiNormInput").value || "").trim();
+        const out = document.getElementById("aiNormOutput");
+        const links = document.getElementById("aiNormLinks");
+        if (!raw) return;
+        aiNormRunBtn.disabled = true;
+        out.textContent = "Normalisiere …"; out.classList.remove("is-hidden");
+        links.classList.add("is-hidden");
+        const prompt = `Normalisiere diesen Sammlerartikel (z.B. Pokémon-Karte, Videospiel, Edition): "${raw}". `
+          + 'Antworte ausschließlich als JSON ohne Markdown: {"cleanName":"","setCode":"","language":"","region":"","searchQuery":"","notes":""}.';
+        try {
+          const r = await callGeminiJson(prompt);
+          out.textContent = [
+            "Bereinigter Name: " + (r.cleanName || "-"),
+            "Set / Edition: " + (r.setCode || "-"),
+            "Sprache: " + (r.language || "-"),
+            "Region: " + (r.region || "-"),
+            "Suchbegriff: " + (r.searchQuery || raw),
+            r.notes ? "Hinweis: " + r.notes : ""
+          ].filter(Boolean).join("
+");
+          const enc = encodeURIComponent(r.searchQuery || r.cleanName || raw);
+          links.innerHTML = `<a class="btn" href="https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=${enc}" target="_blank" rel="noopener noreferrer">Idealo suchen</a>`
+            + `<a class="btn" href="https://www.ebay.de/sch/i.html?_nkw=${enc}" target="_blank" rel="noopener noreferrer">eBay suchen</a>`;
+          links.classList.remove("is-hidden");
+        } catch (err) {
+          out.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
+        } finally { aiNormRunBtn.disabled = false; }
+      };
+
       render();
     })();
   </script>
