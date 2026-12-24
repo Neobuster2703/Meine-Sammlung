@@ -796,9 +796,15 @@
         </label>
         <label class="field">Modell
           <select id="aiModelSelect">
-            <option value="gemini-2.5-flash">gemini-2.5-flash (schnell &amp; günstig)</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro (sehr genau)</option>
+            <option value="gemini-3-flash-preview">gemini-3-flash-preview (aktuell, schnell)</option>
+            <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview (aktuell, sehr genau)</option>
+            <option value="gemini-2.5-flash">gemini-2.5-flash (Legacy)</option>
+            <option value="gemini-2.5-pro">gemini-2.5-pro (Legacy)</option>
+            <option value="custom">Benutzerdefiniert…</option>
           </select>
+        </label>
+        <label class="field is-hidden" id="aiCustomModelField">Eigenes Modell (z. B. gemini-3-flash-preview)
+          <input id="aiCustomModelInput" placeholder="models/... oder Modell-ID" autocomplete="off" />
         </label>
         <div class="scan-hint">Hinweis: Der API-Key wird primär im Arbeitsspeicher und in <code>sessionStorage</code> gehalten (nicht in JSON-Backups oder CSV-Exporten) und per <code>x-goog-api-key</code>-Header an die Gemini-API gesendet. Ein evtl. vorhandener Legacy-Eintrag in <code>localStorage</code> wird beim Speichern oder Löschen entfernt.</div>
         <div class="modal-actions">
@@ -998,7 +1004,7 @@
       const ALLOWED_THEMES = new Set([
         "console","retro","pokemon","cards","synthwave","oled","forest","sunset","ocean","amber","paper","royal","default"
       ]);
-      const ALLOWED_AI_MODELS = new Set(["gemini-2.5-flash", "gemini-2.5-pro"]);
+      const ALLOWED_AI_MODELS = new Set(["gemini-2.5-flash", "gemini-2.5-pro", "gemini-3-flash-preview", "gemini-3.1-pro-preview"]);
       function sanitizeEmojiStrict(raw) {
         const em = sanitizeEmoji(raw);
         if (!em) return undefined;
@@ -2447,20 +2453,63 @@
       /* Optional KI-Fotoerkennung (nur lokal mit eigenem Gemini API-Key) */
       const AI_KEY_STORAGE = "meine_sammlung_ai_key";
       const AI_MODEL_STORAGE = "meine_sammlung_ai_model";
+      const AI_CUSTOM_MODEL_STORAGE = "meine_sammlung_ai_custom_model";
       let scanImageBase64 = null;
       let scanImageMime = "image/jpeg";
       let scanBatchItems = [];
 
       let sessionAiKey = ""; function getAiKey() { try { if (sessionAiKey) return sessionAiKey; const k = (sessionStorage.getItem(AI_KEY_STORAGE) || "").replace(/[\s\u200B-\u200D\uFEFF]/g, ""); sessionAiKey = k; return k; } catch (e) { return sessionAiKey || ""; } }
-      function getAiModel() { try { const m = (localStorage.getItem(AI_MODEL_STORAGE) || "gemini-2.5-flash").trim(); return ALLOWED_AI_MODELS.has(m) ? m : "gemini-2.5-flash"; } catch (e) { return "gemini-2.5-flash"; } }
+      function normalizeModelId(raw) {
+        let m = String(raw || "").trim().replace(/^models\//i, "");
+        m = m.replace(/[^A-Za-z0-9._-]/g, "");
+        return m.slice(0, 80);
+      }
+      function getAiModel() {
+        try {
+          const saved = (localStorage.getItem(AI_MODEL_STORAGE) || "gemini-3-flash-preview").trim();
+          if (saved === "custom") {
+            const c = normalizeModelId(localStorage.getItem(AI_CUSTOM_MODEL_STORAGE) || "");
+            return c || "gemini-3-flash-preview";
+          }
+          if (ALLOWED_AI_MODELS.has(saved)) return saved;
+          const norm = normalizeModelId(saved);
+          return norm || "gemini-3-flash-preview";
+        } catch (e) { return "gemini-3-flash-preview"; }
+      }
+      function syncCustomModelVisibility() {
+        const sel = document.getElementById("aiModelSelect");
+        const field = document.getElementById("aiCustomModelField");
+        if (!sel || !field) return;
+        field.classList.toggle("is-hidden", sel.value !== "custom");
+      }
 
       function openAiSettings(triggerEl) {
         setMoreMenuOpen(false);
         setAddMenuOpen(false);
         const keyEl = document.getElementById("aiApiKeyInput");
         const modelEl = document.getElementById("aiModelSelect");
+        const customEl = document.getElementById("aiCustomModelInput");
         if (keyEl) keyEl.value = getAiKey();
-        if (modelEl) modelEl.value = getAiModel();
+        let savedMode = "gemini-3-flash-preview";
+        let savedCustom = "";
+        try {
+          savedMode = (localStorage.getItem(AI_MODEL_STORAGE) || "gemini-3-flash-preview").trim();
+          savedCustom = normalizeModelId(localStorage.getItem(AI_CUSTOM_MODEL_STORAGE) || "");
+        } catch (e) {}
+        if (modelEl) {
+          if (savedMode === "custom" || (!ALLOWED_AI_MODELS.has(savedMode) && savedCustom)) {
+            modelEl.value = "custom";
+            if (customEl) customEl.value = savedCustom || normalizeModelId(savedMode);
+          } else if (ALLOWED_AI_MODELS.has(savedMode)) {
+            modelEl.value = savedMode;
+            if (customEl) customEl.value = savedCustom;
+          } else {
+            modelEl.value = "custom";
+            if (customEl) customEl.value = normalizeModelId(savedMode);
+          }
+          modelEl.onchange = syncCustomModelVisibility;
+          syncCustomModelVisibility();
+        }
         openModal("aiSettingsModal", triggerEl);
       }
 
@@ -2473,14 +2522,22 @@
       if (saveAiSettingsBtn) saveAiSettingsBtn.onclick = () => {
         try {
           const k = (document.getElementById("aiApiKeyInput").value || "").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
-          const m = document.getElementById("aiModelSelect").value || "gemini-2.5-flash";
+          const selVal = document.getElementById("aiModelSelect").value || "gemini-3-flash-preview";
+          const customInput = document.getElementById("aiCustomModelInput");
+          const customVal = normalizeModelId(customInput ? customInput.value : "");
+          if (selVal === "custom" && !customVal) {
+            toast("Bitte eine eigene Modell-ID eingeben");
+            return;
+          }
           sessionAiKey = k;
           try {
             if (k) sessionStorage.setItem(AI_KEY_STORAGE, k);
             else sessionStorage.removeItem(AI_KEY_STORAGE);
           } catch (e2) {}
           try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e3) {}
-          localStorage.setItem(AI_MODEL_STORAGE, m);
+          localStorage.setItem(AI_MODEL_STORAGE, selVal);
+          if (customVal) localStorage.setItem(AI_CUSTOM_MODEL_STORAGE, customVal);
+          else localStorage.removeItem(AI_CUSTOM_MODEL_STORAGE);
           closeModal("aiSettingsModal");
           if (k && !/^AIza[0-9A-Za-z_-]{20,}$/.test(k)) {
             toast("Warnung: Key-Format ungewöhnlich – gespeichert");
@@ -2734,11 +2791,23 @@
         if (imageObj && imageObj.base64) {
           parts.push({ inline_data: { mime_type: imageObj.mime || "image/jpeg", data: imageObj.base64 } });
         }
-        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
-        const data = await fetchGeminiWithTimeout(url, {
+        const payload = {
           contents: [{ parts }],
           generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
-        }, 35000, apiKey);
+        };
+        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+        let data;
+        try {
+          data = await fetchGeminiWithTimeout(url, payload, 35000, apiKey);
+        } catch (err) {
+          if (model === "gemini-2.5-flash" && err && /HTTP 404/.test(err.message || "")) {
+            const fbUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent";
+            data = await fetchGeminiWithTimeout(fbUrl, payload, 35000, apiKey);
+            toast("Modell gemini-2.5-flash nicht verfügbar → gemini-3-flash-preview genutzt");
+          } else {
+            throw err;
+          }
+        }
         const extracted = extractGeminiText(data);
         const rawText = extracted.text;
         if (extracted.truncated) {
@@ -2760,11 +2829,23 @@
         const apiKey = getAiKey();
         if (!apiKey) throw new Error("Bitte zuerst unter „KI-Einstellungen“ deinen Gemini API-Key speichern.");
         const model = getAiModel();
-        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
-        const data = await fetchGeminiWithTimeout(url, {
+        const payload = {
           contents: [{ parts: [{ text: promptText }] }],
           generationConfig: { temperature: 0.35 }
-        }, 30000, apiKey);
+        };
+        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
+        let data;
+        try {
+          data = await fetchGeminiWithTimeout(url, payload, 30000, apiKey);
+        } catch (err) {
+          if (model === "gemini-2.5-flash" && err && /HTTP 404/.test(err.message || "")) {
+            const fbUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent";
+            data = await fetchGeminiWithTimeout(fbUrl, payload, 30000, apiKey);
+            toast("Modell gemini-2.5-flash nicht verfügbar → gemini-3-flash-preview genutzt");
+          } else {
+            throw err;
+          }
+        }
         const extracted = extractGeminiText(data);
         if (extracted.truncated) {
           toast("Hinweis: KI-Antwort wurde bei Token-Limit gekürzt");
