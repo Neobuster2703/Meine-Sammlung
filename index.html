@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Meine Sammlung (v18.8)</title>
+  <title>Meine Sammlung (v19.8)</title>
   <meta name="theme-color" content="#2563eb" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src https://generativelanguage.googleapis.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self';" />
@@ -963,6 +963,16 @@
       function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
       function isPlainObj(v) { return Boolean(v && typeof v === "object" && !Array.isArray(v)); }
       function isSafeKey(k) { return k !== "__proto__" && k !== "constructor" && k !== "prototype"; }
+      function safeMapSet(map, key, val) {
+        if (!isPlainObj(map) || !isSafeKey(key)) return false;
+        map[key] = val;
+        return true;
+      }
+      function safeMapDelete(map, key) {
+        if (!isPlainObj(map) || !isSafeKey(key)) return false;
+        if (Object.prototype.hasOwnProperty.call(map, key)) { delete map[key]; return true; }
+        return false;
+      }
       function safeMergeObj(base, ...sources) {
         const out = Object.create(null);
         if (isPlainObj(base)) {
@@ -983,6 +993,18 @@
         const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
         return Number.isFinite(n) && n >= 0 ? n : null;
       }
+
+      const ALLOWED_THEMES = new Set([
+        "console","retro","pokemon","cards","synthwave","oled","forest","sunset","ocean","amber","paper","royal","default"
+      ]);
+      const ALLOWED_AI_MODELS = new Set(["gemini-2.5-flash", "gemini-2.5-pro"]);
+      function sanitizeEmojiStrict(raw) {
+        const em = sanitizeEmoji(raw);
+        if (!em) return undefined;
+        const stripped = em.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "").trim();
+        return stripped || undefined;
+      }
+
       function sanitizeEmoji(raw) {
         if (typeof raw === "string") raw = raw.replace(/[\u0000-\u001F\u007F-\u009F]/g, "");
         if (raw == null) return undefined;
@@ -1031,7 +1053,7 @@
           if (!isPlainObj(parsed)) return cloneDefault();
           const def = cloneDefault();
           return safeMergeObj(def, {
-            theme: (typeof parsed.theme === "string" && parsed.theme) ? parsed.theme : def.theme,
+            theme: (typeof parsed.theme === "string" && ALLOWED_THEMES.has(parsed.theme)) ? parsed.theme : def.theme,
             activeMain: (typeof parsed.activeMain === "string" && parsed.activeMain) ? parsed.activeMain : def.activeMain,
             activeUpper: (typeof parsed.activeUpper === "string" && parsed.activeUpper) ? parsed.activeUpper : "Alle",
             activeSub: (typeof parsed.activeSub === "string" && parsed.activeSub) ? parsed.activeSub : def.activeSub,
@@ -1042,7 +1064,7 @@
             mainIcons: isPlainObj(parsed.mainIcons) ? safeMergeObj(def.mainIcons, parsed.mainIcons) : def.mainIcons,
             subStyles: isPlainObj(parsed.subStyles) ? safeMergeObj(def.subStyles, parsed.subStyles) : def.subStyles,
             subTypes: isPlainObj(parsed.subTypes) ? safeMergeObj(def.subTypes, parsed.subTypes) : def.subTypes,
-            types: Array.isArray(parsed.types) && parsed.types.length ? parsed.types : def.types,
+            types: (function(){ const arr = Array.isArray(parsed.types) ? parsed.types.filter(t => typeof t === "string" && t.trim() && isSafeKey(t.trim())).map(t => t.trim().slice(0, 60)).slice(0, 120) : []; return arr.length ? arr : def.types; })(),
             items: Array.isArray(parsed.items)
               ? parsed.items.filter(x => isPlainObj(x) && String(x.name || "").trim()).map(x => normalizeItem(x, def.activeMain))
               : def.items
@@ -1142,6 +1164,9 @@
         const opener = (triggerEl instanceof HTMLElement)
           ? triggerEl
           : (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+        for (let i = modalTriggerStack.length - 1; i >= 0; i--) {
+          if (modalTriggerStack[i].id === id) modalTriggerStack.splice(i, 1);
+        }
         modalTriggerStack.push({ id, opener });
         const backdrop = document.getElementById(id);
         backdrop.classList.add("open");
@@ -1224,13 +1249,23 @@
       }
       function subTypeKey(main, sub) { return String(main || "") + "::" + String(sub || ""); }
       function getTypesForScope(main, sub, scopeItems) {
-        const itemTypes = (scopeItems || []).map(i => i.type).filter(Boolean);
+        const items = Array.isArray(scopeItems) ? scopeItems : [];
+        const itemTypes = items.map(i => i.type).filter(Boolean);
         if (sub && sub !== "Alle") {
           const key = subTypeKey(main, sub);
-          const custom = (state.subTypes && Array.isArray(state.subTypes[key])) ? state.subTypes[key] : [];
+          const hasCustomKey = Boolean(state.subTypes && Object.prototype.hasOwnProperty.call(state.subTypes, key) && Array.isArray(state.subTypes[key]));
+          const custom = hasCustomKey ? state.subTypes[key] : [];
           return Array.from(new Set(custom.concat(itemTypes)));
         }
-        return Array.from(new Set((state.types || []).concat(state.items.filter(i => i.main === main).map(i => i.type))));
+        const scopedCustom = [];
+        if (state.subTypes && typeof state.subTypes === "object") {
+          Object.keys(state.subTypes).forEach(k => {
+            if (k.indexOf(String(main || "") + "::") === 0 && Array.isArray(state.subTypes[k])) {
+              state.subTypes[k].forEach(t => { if (t) scopedCustom.push(t); });
+            }
+          });
+        }
+        return Array.from(new Set(scopedCustom.concat(itemTypes)));
       }
 
       const THEME_COLORS = {
@@ -1374,34 +1409,42 @@
           ? mainItems.filter(i => (i.upper || "").trim() === state.activeUpper)
           : mainItems;
 
-        const subs = ["Alle"].concat(Array.from(new Set(upperFilteredItems.map(i => i.sub))));
-        if (subs.indexOf(state.activeSub) === -1) state.activeSub = "Alle";
+        const subKeysFromMeta = Object.keys(state.subTypes || {})
+          .filter(k => k.indexOf(state.activeMain + "::") === 0)
+          .map(k => k.slice(state.activeMain.length + 2))
+          .filter(s => s && s !== "Alle");
+        const subsFromItems = Array.from(new Set(upperFilteredItems.map(i => i.sub).filter(Boolean)));
+        const subs = subsFromItems.length ? subsFromItems : Array.from(new Set(subKeysFromMeta));
+        if (subs.length && subs.indexOf(state.activeSub) === -1) {
+          state.activeSub = subs[0];
+        } else if (!subs.length) {
+          state.activeSub = "";
+        }
 
         const activeSubStyle = getSubStyle(state.activeSub, state.activeMain);
         document.body.dataset.substyle = activeSubStyle;
 
         const subRow = document.getElementById("subCatRow");
         subRow.classList.toggle("is-hidden", !showSubAndType);
-        subRow.innerHTML = `<span class="row-label">Unter:</span>` + subs.map(s =>
+        subRow.innerHTML = `<span class="row-label">Unter:</span>` + (subs.length ? subs.map(s =>
           `<button type="button" class="chip ${s === state.activeSub ? "active" : ""}" data-sub="${escapeAttr(s)}">${escapeAttr(s)}</button>`
-        ).join("");
+        ).join("") : `<span class="scan-hint">Keine Unterkategorie</span>`);
         subRow.querySelectorAll("[data-sub]").forEach(btn => {
           btn.onclick = () => {
             state.activeSub = btn.dataset.sub;
-            if (state.activeSub === "Alle") state.statusFilter = "all";
-            const nextScope = state.activeSub !== "Alle" ? upperFilteredItems.filter(i => i.sub === state.activeSub) : upperFilteredItems;
-            const nextTypes = ["Alle"].concat(getTypesForScope(state.activeMain, state.activeSub, nextScope));
-            if (nextTypes.indexOf(state.activeType) === -1) state.activeType = "Alle";
+            const nextScope = upperFilteredItems.filter(i => i.sub === state.activeSub);
+            const nextTypes = getTypesForScope(state.activeMain, state.activeSub, nextScope);
+            state.activeType = nextTypes.length ? nextTypes[0] : "";
             save(); render();
           };
         });
 
         const inUpper = hasUppers && state.activeUpper !== "Alle";
-        const inSubEarly = state.activeSub !== "Alle";
+        const inSubEarly = Boolean(state.activeSub && state.activeSub !== "Alle");
         const scopeItemsEarly = inSubEarly ? upperFilteredItems.filter(i => i.sub === state.activeSub) : upperFilteredItems;
-        const scopedTypes = getTypesForScope(state.activeMain, state.activeSub, scopeItemsEarly);
-        const types = ["Alle"].concat(scopedTypes);
-        if (types.indexOf(state.activeType) === -1) state.activeType = "Alle";
+        const types = getTypesForScope(state.activeMain, state.activeSub, scopeItemsEarly);
+        if (types.length && types.indexOf(state.activeType) === -1) state.activeType = types[0];
+        if (!types.length) state.activeType = "";
         const typeRow = document.getElementById("typeRow");
         typeRow.classList.toggle("is-hidden", !showSubAndType);
         typeRow.innerHTML = `<span class="row-label">Typ:</span>` + types.map(t =>
@@ -1419,7 +1462,7 @@
           openModal("catModal", ev.currentTarget);
         };
 
-        const inSub = state.activeSub !== "Alle";
+        const inSub = Boolean(state.activeSub && state.activeSub !== "Alle");
         const scopeItems = !showSubAndType
           ? state.items
           : (inSub ? upperFilteredItems.filter(i => i.sub === state.activeSub) : upperFilteredItems);
@@ -1565,7 +1608,7 @@
 
         const filtered = scopeItems.filter(it => {
           if (inSub && state.statusFilter !== "all" && it.status !== state.statusFilter) return false;
-          if (state.activeType !== "Alle" && it.type !== state.activeType) return false;
+          if (state.activeType && types.indexOf(state.activeType) !== -1 && it.type !== state.activeType) return false;
           return true;
         });
 
@@ -1580,10 +1623,10 @@
         const typeSel = document.getElementById("fType");
         const subClean = (targetSub || "").trim();
         const subItems = state.items.filter(x => x.main === targetMain && (!subClean || subClean === "Alle" || x.sub === subClean));
+        const scoped = getTypesForScope(targetMain, subClean || "Alle", subItems);
+        const fallback = scoped.length ? scoped : (targetMain === "Karten" ? ["Karte"] : targetMain === "Kosmetik" ? ["Parfum", "Pflege"] : targetMain === "Zubehör" ? ["Zubehör"] : ["Spiel"]);
         const editorTypes = Array.from(new Set(
-          getTypesForScope(targetMain, subClean || "Alle", subItems)
-            .concat(preferredType ? [preferredType] : [])
-            .concat(state.types || [])
+          fallback.concat(preferredType ? [preferredType] : [])
         ));
         typeSel.innerHTML = editorTypes.map(t => `<option value="${escapeAttr(t)}">${escapeAttr(t)}</option>`).join("");
         if (preferredType && editorTypes.indexOf(preferredType) !== -1) {
@@ -1628,7 +1671,7 @@
           if (aiHint) aiHint.textContent = "Füllt Kategorie, Typ, Emoji & Preisspanne vor.";
           mainSel.value = state.activeMain;
           document.getElementById("fUpper").value = state.activeUpper !== "Alle" ? state.activeUpper : "";
-          const initSub = state.activeSub !== "Alle" ? state.activeSub : "";
+          const initSub = (state.activeSub && state.activeSub !== "Alle") ? state.activeSub : "";
           document.getElementById("fSub").value = initSub;
           populateEditorTypes(state.activeMain, initSub, null);
           delBtn.classList.add("is-hidden");
@@ -1673,16 +1716,17 @@
           if (!isSafeKey(name)) { toast("Ungültiger Kategoriename"); return; }
           if (!isPlainObj(state.mainIcons)) state.mainIcons = {};
           const rawIcon = (document.getElementById("catIconInput").value || "📦").trim();
-          state.mainIcons[name] = sanitizeEmoji(rawIcon) || "📦";
+          safeMapSet(state.mainIcons, name, sanitizeEmoji(rawIcon) || "📦");
           state.activeMain = name; state.activeUpper = "Alle"; state.activeSub = "Alle"; state.activeType = "Alle"; expandedMain = name;
         } else {
-          if (state.types.indexOf(name) === -1) state.types.push(name);
           if (state.activeSub && state.activeSub !== "Alle") {
             const key = subTypeKey(state.activeMain, state.activeSub);
             if (!isPlainObj(state.subTypes)) state.subTypes = {};
             const list = Array.isArray(state.subTypes[key]) ? state.subTypes[key] : [];
             if (list.indexOf(name) === -1) list.push(name);
-            state.subTypes[key] = list;
+            safeMapSet(state.subTypes, key, list);
+          } else {
+            if (state.types.indexOf(name) === -1) state.types.push(name);
           }
           state.activeType = name;
         }
@@ -1726,7 +1770,7 @@
         if (payload.sub && payload.sub !== "Alle" && payload.type) {
           const sk = subTypeKey(payload.main, payload.sub);
           if (!isPlainObj(state.subTypes)) state.subTypes = {};
-          if (!state.subTypes[sk]) state.subTypes[sk] = [payload.type];
+          if (!state.subTypes[sk]) safeMapSet(state.subTypes, sk, [payload.type]);
           else if (state.subTypes[sk].indexOf(payload.type) === -1) state.subTypes[sk].push(payload.type);
         }
         state.activeMain = payload.main;
@@ -1750,20 +1794,30 @@
       });
 
       document.querySelectorAll("[data-set-theme]").forEach(btn => {
-        btn.onclick = () => { state.theme = btn.dataset.setTheme; save(); closeModal("themeModal"); render(); toast("Basis-Design geändert"); };
+        btn.onclick = () => { const t = String(btn.dataset.setTheme || ""); if (!ALLOWED_THEMES.has(t)) return; state.theme = t; save(); closeModal("themeModal"); render(); toast("Basis-Design geändert"); };
       });
       document.getElementById("toggleStatusAccentsBtn").onclick = () => {
         state.statusAccents = !state.statusAccents;
         save(); render();
         toast(state.statusAccents ? "Status-Rahmen aktiviert" : "Status-Rahmen deaktiviert");
       };
+      const ALLOWED_SUBSTYLES = new Set([
+        "playstation","xbox","nintendo","retro-crt","platin","hgss","dp",
+        "ps-case","xbox-case","ds-case","wii-case","watch","beauty"
+      ]);
       document.querySelectorAll("[data-set-substyle]").forEach(btn => {
         btn.onclick = () => {
-          if (state.activeSub === "Alle") return;
-          const styleKey = btn.dataset.setSubstyle;
+          if (!state.activeSub || state.activeSub === "Alle") return;
+          if (!isSafeKey(state.activeMain) || !isSafeKey(state.activeSub)) return;
+          const styleKey = String(btn.dataset.setSubstyle || "");
+          if (!isPlainObj(state.subStyles)) state.subStyles = {};
           const scopedKey = subStyleKey(state.activeMain, state.activeSub);
-          if (styleKey) state.subStyles[scopedKey] = styleKey;
-          else { delete state.subStyles[scopedKey]; delete state.subStyles[state.activeSub]; }
+          if (styleKey && ALLOWED_SUBSTYLES.has(styleKey)) {
+            safeMapSet(state.subStyles, scopedKey, styleKey);
+          } else {
+            safeMapDelete(state.subStyles, scopedKey);
+            safeMapDelete(state.subStyles, state.activeSub);
+          }
           save(); closeModal("themeModal"); render(); toast("Unterkategorie-Stil gespeichert");
         };
       });
@@ -1778,7 +1832,7 @@
 
       document.getElementById("openThemeBtn").onclick = ev => {
         setMoreMenuOpen(false);
-        const inSub = state.activeSub !== "Alle";
+        const inSub = Boolean(state.activeSub && state.activeSub !== "Alle");
         document.getElementById("subStyleTarget").textContent = inSub ? state.activeSub : "Keine Unterkategorie gewählt";
         document.getElementById("subStyleBox").classList.toggle("disabled", !inSub);
         openModal("themeModal", ev.currentTarget);
@@ -1911,16 +1965,21 @@
           toast("Hauptkategorie existiert bereits"); return;
         }
         state.items.forEach(i => { if (i.main === oldName) i.main = newName; });
-        if (state.mainIcons && Object.prototype.hasOwnProperty.call(state.mainIcons, oldName)) {
-          state.mainIcons[newName] = state.mainIcons[oldName]; delete state.mainIcons[oldName];
+        if (state.mainIcons && isSafeKey(oldName) && isSafeKey(newName) && Object.prototype.hasOwnProperty.call(state.mainIcons, oldName)) {
+          safeMapSet(state.mainIcons, newName, state.mainIcons[oldName]); safeMapDelete(state.mainIcons, oldName);
         }
         const remapPrefix = obj => {
-          const out = {};
+          const out = Object.create(null);
           Object.keys(obj || {}).forEach(k => {
-            if (k.indexOf(oldName + "::") === 0) out[newName + "::" + k.slice(oldName.length + 2)] = obj[k];
-            else out[k] = obj[k];
+            if (!isSafeKey(k)) return;
+            if (k.indexOf(oldName + "::") === 0) {
+              const nk = newName + "::" + k.slice(oldName.length + 2);
+              if (isSafeKey(nk)) out[nk] = obj[k];
+            } else {
+              out[k] = obj[k];
+            }
           });
-          return out;
+          return Object.assign({}, out);
         };
         state.subTypes = remapPrefix(state.subTypes);
         state.subStyles = remapPrefix(state.subStyles);
@@ -1935,17 +1994,17 @@
         const count = state.items.filter(i => i.main === target).length;
         askDeleteConfirm(`Hauptkategorie „${target}“ inklusive ${count} Einträgen endgültig löschen?`, () => {
           state.items = state.items.filter(i => i.main !== target);
-          if (state.mainIcons) delete state.mainIcons[target];
+          if (state.mainIcons && isSafeKey(target)) delete state.mainIcons[target];
           const removedSubs = new Set(
             Object.keys(state.subStyles || {}).filter(k => k.indexOf(target + "::") === 0).map(k => k.slice(target.length + 2))
           );
-          Object.keys(state.subTypes || {}).forEach(k => { if (k.indexOf(target + "::") === 0) delete state.subTypes[k]; });
-          Object.keys(state.subStyles || {}).forEach(k => { if (k.indexOf(target + "::") === 0) delete state.subStyles[k]; });
+          Object.keys(state.subTypes || {}).forEach(k => { if (k.indexOf(target + "::") === 0) safeMapDelete(state.subTypes, k); });
+          Object.keys(state.subStyles || {}).forEach(k => { if (k.indexOf(target + "::") === 0) safeMapDelete(state.subStyles, k); });
           const stillUsedSubs = new Set(state.items.map(i => i.sub));
-          removedSubs.forEach(s => { if (!stillUsedSubs.has(s) && Object.prototype.hasOwnProperty.call(state.subStyles, s)) delete state.subStyles[s]; });
+          removedSubs.forEach(s => { if (!stillUsedSubs.has(s)) safeMapDelete(state.subStyles, s); });
           const left = getMainCategories();
-          if (state.activeMain === target) { state.activeMain = left[0] || "Konsolen"; state.activeUpper = "Alle"; state.activeSub = "Alle"; if (expandedMain === target) expandedMain = null; }
-          if (manageDraftMain === target) { manageDraftMain = left[0] || "Konsolen"; manageDraftSub = "Alle"; }
+          if (state.activeMain === target) { state.activeMain = left[0] || "Konsolen"; state.activeUpper = "Alle"; state.activeSub = "Alle"; state.activeType = "Alle"; state.statusFilter = "all"; if (expandedMain === target) expandedMain = null; }
+          if (manageDraftMain === target) { manageDraftMain = left[0] || "Konsolen"; manageDraftSub = ""; }
           save(); render(); populateManageModal(false); toast("Hauptkategorie gelöscht");
         }, ev.currentTarget);
       };
@@ -1954,7 +2013,7 @@
         const curMain = document.getElementById("mgMainSel").value;
         const oldUpper = document.getElementById("mgUpperSel").value;
         const newUpper = document.getElementById("mgUpperName").value.trim();
-        if (!curMain || !oldUpper || !newUpper || oldUpper === newUpper) return;
+        if (!curMain || !oldUpper || !newUpper || oldUpper === newUpper || !isSafeKey(newUpper)) return;
         state.items.forEach(i => {
           if (i.main === curMain && (i.upper || "").trim() === oldUpper) i.upper = newUpper;
         });
@@ -1985,7 +2044,7 @@
         }
         state.items.forEach(i => { if (i.main === curMain && i.sub === oldSub) i.sub = newSub; });
         const moveKey = (map, oldK, newK) => {
-          if (map && Object.prototype.hasOwnProperty.call(map, oldK)) { map[newK] = map[oldK]; delete map[oldK]; }
+          if (map && isSafeKey(oldK) && isSafeKey(newK) && Object.prototype.hasOwnProperty.call(map, oldK)) { map[newK] = map[oldK]; delete map[oldK]; }
         };
         moveKey(state.subTypes, subTypeKey(curMain, oldSub), subTypeKey(curMain, newSub));
         moveKey(state.subStyles, subStyleKey(curMain, oldSub), subStyleKey(curMain, newSub));
@@ -2000,10 +2059,10 @@
         const count = state.items.filter(i => i.main === curMain && i.sub === oldSub).length;
         askDeleteConfirm(`Unterkategorie „${oldSub}“ (${curMain}) inklusive ${count} Einträgen endgültig löschen?`, () => {
           state.items = state.items.filter(i => !(i.main === curMain && i.sub === oldSub));
-          if (state.subTypes) delete state.subTypes[subTypeKey(curMain, oldSub)];
-          if (state.subStyles) { delete state.subStyles[subStyleKey(curMain, oldSub)]; if (!state.items.some(i => i.sub === oldSub)) delete state.subStyles[oldSub]; }
-          if (state.activeMain === curMain && state.activeSub === oldSub) state.activeSub = "Alle";
-          if (manageDraftMain === curMain && manageDraftSub === oldSub) manageDraftSub = "Alle";
+          if (state.subTypes) safeMapDelete(state.subTypes, subTypeKey(curMain, oldSub));
+          if (state.subStyles) { safeMapDelete(state.subStyles, subStyleKey(curMain, oldSub)); if (!state.items.some(i => i.sub === oldSub)) safeMapDelete(state.subStyles, oldSub); }
+          if (state.activeMain === curMain && state.activeSub === oldSub) { state.activeSub = "Alle"; state.activeType = "Alle"; state.statusFilter = "all"; }
+          if (manageDraftMain === curMain && manageDraftSub === oldSub) manageDraftSub = "";
           save(); render(); populateManageModal(false); toast("Unterkategorie gelöscht");
         }, ev.currentTarget);
       };
@@ -2017,13 +2076,13 @@
         if (curSub && curSub !== "Alle") {
           const sk = subTypeKey(curMain, curSub);
           const list = (state.subTypes && state.subTypes[sk]) || [];
-          state.subTypes[sk] = Array.from(new Set(list.map(t => t === oldType ? newType : t)));
+          safeMapSet(state.subTypes, sk, Array.from(new Set(list.map(t => t === oldType ? newType : t))));
           state.items.forEach(i => { if (i.main === curMain && i.sub === curSub && i.type === oldType) i.type = newType; });
         } else {
           state.types = Array.from(new Set((state.types || []).map(t => t === oldType ? newType : t)));
           if (isPlainObj(state.subTypes)) {
             Object.keys(state.subTypes).forEach(k => {
-              if (Array.isArray(state.subTypes[k])) state.subTypes[k] = Array.from(new Set(state.subTypes[k].map(t => t === oldType ? newType : t)));
+              if (Array.isArray(state.subTypes[k])) safeMapSet(state.subTypes, k, Array.from(new Set(state.subTypes[k].map(t => t === oldType ? newType : t))));
             });
           }
           state.items.forEach(i => { if (i.main === curMain && i.type === oldType) i.type = newType; });
@@ -2042,14 +2101,14 @@
           if (scoped) {
             const sk = subTypeKey(curMain, curSub);
             if (!isPlainObj(state.subTypes)) state.subTypes = {};
-            state.subTypes[sk] = (Array.isArray(state.subTypes[sk]) ? state.subTypes[sk] : []).filter(t => t !== targetType);
+            safeMapSet(state.subTypes, sk, (Array.isArray(state.subTypes[sk]) ? state.subTypes[sk] : []).filter(t => t !== targetType));
             state.items.forEach(i => { if (i.main === curMain && i.sub === curSub && i.type === targetType) { i.type = "Allgemein"; migrated++; } });
           } else {
             state.types = (state.types || []).filter(t => t !== targetType);
             if (isPlainObj(state.subTypes)) {
               Object.keys(state.subTypes).forEach(k => {
                 if (k.indexOf(curMain + "::") === 0 && Array.isArray(state.subTypes[k])) {
-                  state.subTypes[k] = state.subTypes[k].filter(t => t !== targetType);
+                  safeMapSet(state.subTypes, k, state.subTypes[k].filter(t => t !== targetType));
                 }
               });
             }
@@ -2060,7 +2119,7 @@
             if (scoped) {
               const sk = subTypeKey(curMain, curSub);
               if (!Array.isArray(state.subTypes[sk])) state.subTypes[sk] = [];
-              if (state.subTypes[sk].indexOf("Allgemein") === -1) state.subTypes[sk].push("Allgemein");
+              if (state.subTypes[sk].indexOf("Allgemein") === -1) safeMapSet(state.subTypes, sk, state.subTypes[sk].concat("Allgemein"));
             }
           }
           save(); render(); populateManageModal(false);
@@ -2101,14 +2160,14 @@
           if (cleanSub && cleanSub !== "Alle" && cleanType) {
             const sk = subTypeKey(cleanMain, cleanSub);
             if (!state.subTypes[sk] && subTypeCount < 400) {
-              state.subTypes[sk] = [cleanType];
+              safeMapSet(state.subTypes, sk, [cleanType]);
               subTypeCount++;
             } else if (Array.isArray(state.subTypes[sk]) && state.subTypes[sk].length < 40 && state.subTypes[sk].indexOf(cleanType) === -1) {
-              state.subTypes[sk].push(cleanType);
+              safeMapSet(state.subTypes, sk, state.subTypes[sk].concat(cleanType));
             }
           }
-          if (cleanMain && !Object.prototype.hasOwnProperty.call(state.mainIcons, cleanMain) && mainCount < 80) {
-            state.mainIcons[cleanMain] = "📁";
+          if (cleanMain && isSafeKey(cleanMain) && !Object.prototype.hasOwnProperty.call(state.mainIcons, cleanMain) && mainCount < 80) {
+            safeMapSet(state.mainIcons, cleanMain, "📁");
             mainCount++;
           }
           if (cleanType && state.types.length < 120 && state.types.indexOf(cleanType) === -1) {
@@ -2174,9 +2233,14 @@
 
             const safeMergedTypes = mergedTypes.length ? mergedTypes : def.types.slice();
             const nextFullState = safeMergeObj(def, {
-              theme: (typeof parsed.theme === "string" && parsed.theme) ? parsed.theme : state.theme,
+              theme: (typeof parsed.theme === "string" && ALLOWED_THEMES.has(parsed.theme)) ? parsed.theme : state.theme,
               statusAccents: typeof parsed.statusAccents === "boolean" ? parsed.statusAccents : state.statusAccents,
-              activeMain: prevMain, activeUpper: prevUpper, activeSub: prevSub, activeType: prevType, statusFilter: prevStatus, lastBackup: prevBackup,
+              activeMain: isSafeKey(prevMain) ? prevMain : def.activeMain,
+              activeUpper: isSafeKey(prevUpper) ? prevUpper : "Alle",
+              activeSub: isSafeKey(prevSub) ? prevSub : "Alle",
+              activeType: isSafeKey(prevType) ? prevType : "Alle",
+              statusFilter: ["all","owned","shipping","wishlist"].indexOf(prevStatus) !== -1 ? prevStatus : "all",
+              lastBackup: prevBackup,
               mainIcons: safeMergeObj(def.mainIcons, state.mainIcons, parsed.mainIcons),
               subStyles: safeMergeObj(def.subStyles, state.subStyles, parsed.subStyles),
               subTypes: mergedSubTypes,
@@ -2193,7 +2257,10 @@
               state = nextFullState;
               save({ warnLarge: true, strict: true, silent: true }); render();
             } catch (fullErr) {
-              restoreStateSnapshot(snapFull); render();
+              restoreStateSnapshot(snapFull);
+              editingId = null; pendingDelete = null; manageDraftMain = null; manageDraftSub = null;
+              aiImportCandidates = []; scanBatchItems = []; aiCleanupFixes = [];
+              render();
               toast("JSON-Import fehlgeschlagen – Zustand wiederhergestellt"); return false;
             }
             toast(fullSkipped ? `JSON importiert (${fullSkipped} Duplikate entfernt)` : "JSON importiert");
@@ -2232,7 +2299,7 @@
           const { delim, cells: parts } = records[i];
           const h0 = (parts[0] || "").toLowerCase();
           if (i === 0 && (h0.indexOf("haupt") === 0 || h0 === "titel")) continue;
-          if (delim === "," && parts.length >= 4 && /Fehlt|Habe|Bestellt|✅|❌|🚚/.test(parts[3])) {
+          if (delim === "," && parts.length >= 4 && /^(fehlt|habe|hab ich|bestellt|wishlist|owned|shipping|✅|❌|🚚)$/i.test(parts[3].trim())) {
             const [title, cat, typ, stRaw, minP, maxP] = parts;
             if (!title) continue;
             const main = mapNotionMain(cat, typ);
@@ -2362,7 +2429,7 @@
       let scanBatchItems = [];
 
       let sessionAiKey = ""; function getAiKey() { try { if (sessionAiKey) return sessionAiKey; const k = (sessionStorage.getItem(AI_KEY_STORAGE) || "").replace(/[\s\u200B-\u200D\uFEFF]/g, ""); sessionAiKey = k; return k; } catch (e) { return sessionAiKey || ""; } }
-      function getAiModel() { try { return (localStorage.getItem(AI_MODEL_STORAGE) || "gemini-2.5-flash").trim() || "gemini-2.5-flash"; } catch (e) { return "gemini-2.5-flash"; } }
+      function getAiModel() { try { const m = (localStorage.getItem(AI_MODEL_STORAGE) || "gemini-2.5-flash").trim(); return ALLOWED_AI_MODELS.has(m) ? m : "gemini-2.5-flash"; } catch (e) { return "gemini-2.5-flash"; } }
 
       function openAiSettings(triggerEl) {
         setMoreMenuOpen(false);
@@ -2392,7 +2459,11 @@
           try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e3) {}
           localStorage.setItem(AI_MODEL_STORAGE, m);
           closeModal("aiSettingsModal");
-          toast(k ? "KI-Einstellungen gespeichert" : "API-Key entfernt");
+          if (k && !/^AIza[0-9A-Za-z_-]{20,}$/.test(k)) {
+            toast("Warnung: Key-Format ungewöhnlich – gespeichert");
+          } else {
+            toast(k ? "KI-Einstellungen gespeichert" : "API-Key entfernt");
+          }
         } catch (e) { toast("Konnte Einstellungen nicht speichern"); }
       };
 
@@ -2432,7 +2503,7 @@
       if (scanFileInput) scanFileInput.onchange = e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "")) { toast("SVG-Dateien sind aus Sicherheitsgründen nicht erlaubt"); e.target.value = ""; return; }
+        if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "") || (file.type && !/^image\/(jpeg|png|webp|gif)$/i.test(file.type))) { toast("Nur Raster-Bildformate (JPG, PNG, WEBP) sind erlaubt"); e.target.value = ""; return; }
         if (file.size > 15 * 1024 * 1024) {
           toast("Bild zu groß (> 15 MB) – bitte kleineres Foto wählen");
           e.target.value = "";
@@ -2563,6 +2634,8 @@
       }
 
       let activeAiController = null;
+      let aiRequestSeq = 0;
+      let activeAiSeq = 0;
       function abortAiRequest(notifyUser) {
         if (activeAiController) {
           try { activeAiController.abort(); } catch (e) {}
@@ -2578,6 +2651,7 @@
         }
       }
       function cancelActiveAiRequest() {
+        activeAiSeq = ++aiRequestSeq;
         resetActiveAiBusy();
         abortAiRequest(true);
       }
@@ -2653,7 +2727,9 @@
         } catch (e) {
           const balanced = extractBalancedJson(cleaned);
           const noTrailingCommas = balanced.replace(/,\s*([\]}])/g, "$1");
-          return JSON.parse(noTrailingCommas);
+          const parsedFallback = JSON.parse(noTrailingCommas);
+          if (!parsedFallback || typeof parsedFallback !== "object") throw new Error("Ungültige KI-JSON-Struktur");
+          return parsedFallback;
         }
       }
 
@@ -2713,7 +2789,7 @@
         const nameVal = (document.getElementById("fName").value || "").trim();
         const hint = document.getElementById("aiFormHint");
         if (!nameVal) { if (hint) hint.textContent = "Bitte zuerst einen Namen eingeben."; return; }
-        setAiBusy("aiFillFromNameBtn", "cancelFormAiBtn", true);
+        const aiSeq = beginAiBusy("aiFillFromNameBtn", "cancelFormAiBtn");
         if (hint) hint.textContent = "Ergänze Felder per KI …";
         const mains = getMainCategories();
         const prompt = `Analysiere dieses Sammlerobjekt: "${nameVal}". `
@@ -2723,13 +2799,14 @@
           + `emoji ist genau ein passendes Emoji. min/max sind geschätzte EUR-Preise (Zahl oder null).`;
         try {
           const res = await callGeminiJson(prompt);
-          if (res.name) document.getElementById("fName").value = String(res.name).trim();
-          if (res.main && mains.indexOf(res.main) !== -1) document.getElementById("fMain").value = res.main;
-          if (res.upper != null) document.getElementById("fUpper").value = String(res.upper).trim();
-          if (res.sub) document.getElementById("fSub").value = String(res.sub).trim();
-          populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, res.type ? String(res.type).trim() : null);
-          const pMin = (res.min != null && Number.isFinite(Number(res.min)) && Number(res.min) >= 0) ? Number(res.min) : null;
-          const pMax = (res.max != null && Number.isFinite(Number(res.max)) && Number(res.max) >= 0) ? Number(res.max) : null;
+          if (res && typeof res.name === "string" && res.name.trim()) document.getElementById("fName").value = res.name.trim().slice(0, 160);
+          if (res && typeof res.main === "string" && mains.indexOf(res.main) !== -1) document.getElementById("fMain").value = res.main;
+          if (res && res.upper != null) document.getElementById("fUpper").value = String(res.upper).trim().slice(0, 80);
+          if (res && typeof res.sub === "string" && res.sub.trim()) document.getElementById("fSub").value = res.sub.trim().slice(0, 80);
+          const safeRes = isPlainObj(res) ? res : {};
+          populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, typeof safeRes.type === "string" ? safeRes.type.trim().slice(0, 60) : null);
+          const pMin = (safeRes.min != null && Number.isFinite(Number(safeRes.min)) && Number(safeRes.min) >= 0) ? Number(safeRes.min) : null;
+          const pMax = (safeRes.max != null && Number.isFinite(Number(safeRes.max)) && Number(safeRes.max) >= 0) ? Number(safeRes.max) : null;
           if (pMin != null && pMax != null && pMax < pMin) {
             document.getElementById("fMin").value = pMax;
             document.getElementById("fMax").value = pMin;
@@ -2738,15 +2815,15 @@
             if (pMin != null) document.getElementById("fMin").value = pMin;
             if (pMax != null) document.getElementById("fMax").value = pMax;
           }
-          if (res.emoji) {
-            const em = sanitizeEmoji(res.emoji);
+          if (safeRes.emoji) {
+            const em = sanitizeEmoji(safeRes.emoji);
             if (em) { document.getElementById("fEmoji").value = ""; document.getElementById("fEmojiCustom").value = em; }
           }
           if (hint) hint.textContent = "Vorgeschlagen – bitte prüfen & speichern.";
         } catch (err) {
           if (hint) hint.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
         } finally {
-          setAiBusy("aiFillFromNameBtn", "cancelFormAiBtn", false);
+          endAiBusy("aiFillFromNameBtn", "cancelFormAiBtn", aiSeq);
         }
       };
 
@@ -2768,6 +2845,16 @@
       bindStopBtn("cancelCleanupAiBtn");
       bindStopBtn("cancelAdvisorAiBtn");
       bindStopBtn("cancelNormAiBtn");
+      function beginAiBusy(btnId, cancelId) {
+        const seq = ++aiRequestSeq;
+        activeAiSeq = seq;
+        setAiBusy(btnId, cancelId, true);
+        return seq;
+      }
+      function endAiBusy(btnId, cancelId, seq) {
+        if (seq !== aiRequestSeq || seq !== activeAiSeq) return;
+        setAiBusy(btnId, cancelId, false);
+      }
       function setAiBusy(btnId, cancelId, busy) {
         const b = document.getElementById(btnId);
         const c = document.getElementById(cancelId);
@@ -2794,7 +2881,7 @@
           const batchToggle = document.getElementById("scanBatchToggle");
           const isBatch = Boolean(batchToggle && batchToggle.checked);
           const mains = getMainCategories();
-          setAiBusy("runScanBtn", "cancelScanAiBtn", true);
+          const scanSeq = beginAiBusy("runScanBtn", "cancelScanAiBtn");
           if (!isBatch) {
             if (status) status.textContent = "Analysiere Foto …";
             const prompt = "Erkenne das abgebildete Sammlerobjekt (z.B. Videospiel, Konsole, Pokémon-Karte inkl. Set/Nummer, Amiibo, Parfum/Kosmetik). "
@@ -2804,7 +2891,8 @@
               + "upper ist die optionale Oberkategorie/Marke (z.B. PlayStation, Nintendo, Xbox). "
               + "min und max sind geschätzte Marktpreise in EUR (Zahl oder null).";
             try {
-              const parsed = await callGeminiJson(prompt, { base64: scanImageBase64, mime: scanImageMime });
+              const rawParsed = await callGeminiJson(prompt, { base64: scanImageBase64, mime: scanImageMime });
+              const parsed = isPlainObj(rawParsed) ? rawParsed : {};
               closeModal("scanModal");
               openEditor(null, openAddBtn || document.getElementById("openAddBtn"));
               if (parsed && parsed.name) document.getElementById("fName").value = String(parsed.name).trim();
@@ -2831,7 +2919,7 @@
             } catch (err) {
               if (status) status.textContent = "Erkennung fehlgeschlagen: " + (err && err.message ? err.message : "Unbekannter Fehler");
             } finally {
-              setAiBusy("runScanBtn", "cancelScanAiBtn", false);
+              endAiBusy("runScanBtn", "cancelScanAiBtn", scanSeq);
             }
             return;
           }
@@ -2841,8 +2929,9 @@
             + 'Antworte ausschließlich als JSON-Array ohne Markdown: [{"name":"","main":"","upper":"","sub":"","type":"","status":"wishlist","emoji":"","min":null,"max":null}]. '
             + "main bevorzugt aus: " + mains.join(", ") + ". upper ist die optionale Oberkategorie/Marke (z.B. PlayStation, Nintendo, Xbox). min/max in EUR oder null.";
           try {
-            const arr = await callGeminiJson(prompt, { base64: scanImageBase64, mime: scanImageMime });
-            scanBatchItems = (Array.isArray(arr) ? arr : [])
+            const rawArr = await callGeminiJson(prompt, { base64: scanImageBase64, mime: scanImageMime });
+            const arr = Array.isArray(rawArr) ? rawArr : (isPlainObj(rawArr) && Array.isArray(rawArr.items) ? rawArr.items : []);
+            scanBatchItems = arr
               .filter(x => x && String(x.name || "").trim())
               .map(x => {
                 const it = normalizeItem(x, state.activeMain);
@@ -2859,7 +2948,7 @@
           } catch (err) {
             if (status) status.textContent = "Stapel-Erkennung fehlgeschlagen: " + (err && err.message ? err.message : "Unbekannter Fehler");
           } finally {
-            setAiBusy("runScanBtn", "cancelScanAiBtn", false);
+            endAiBusy("runScanBtn", "cancelScanAiBtn", scanSeq);
           }
         };
       }
@@ -2913,7 +3002,7 @@
         const listEl = document.getElementById("aiImportList");
         const applyBtn = document.getElementById("aiImportApplyBtn");
         if (!raw) { if (status) status.textContent = "Bitte Text einfügen."; return; }
-        setAiBusy("aiParseImportBtn", "cancelImportAiBtn", true);
+        const impSeq = beginAiBusy("aiParseImportBtn", "cancelImportAiBtn");
         listEl.classList.add("is-hidden"); applyBtn.classList.add("is-hidden");
         if (status) status.textContent = "Strukturiere Notizen …";
         const mains = getMainCategories();
@@ -2922,8 +3011,9 @@
           + "main bevorzugt aus: " + mains.join(", ") + ". upper ist die optionale Oberkategorie/Marke (z.B. PlayStation, Nintendo, Xbox). "
           + "Notizen:\n" + raw;
         try {
-          const arr = await callGeminiJson(prompt);
-          aiImportCandidates = (Array.isArray(arr) ? arr : []).filter(x => x && String(x.name || "").trim()).map(x => normalizeItem(x, state.activeMain));
+          const rawImp = await callGeminiJson(prompt);
+          const arr = Array.isArray(rawImp) ? rawImp : (isPlainObj(rawImp) && Array.isArray(rawImp.items) ? rawImp.items : []);
+          aiImportCandidates = arr.filter(x => x && String(x.name || "").trim()).map(x => normalizeItem(x, state.activeMain));
           if (!aiImportCandidates.length) { if (status) status.textContent = "Keine Einträge erkannt."; }
           else {
             const impExistingExact = new Set(state.items.map(itemDedupKey));
@@ -2950,7 +3040,7 @@
           }
         } catch (err) {
           if (status) status.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
-        } finally { setAiBusy("aiParseImportBtn", "cancelImportAiBtn", false); }
+        } finally { endAiBusy("aiParseImportBtn", "cancelImportAiBtn", impSeq); }
       };
       const aiImportApplyBtn = document.getElementById("aiImportApplyBtn");
       if (aiImportApplyBtn) aiImportApplyBtn.onclick = () => applyPickedCandidates("#aiImportList [data-imp-idx]:checked", aiImportCandidates, "aiHubModal", "importiert", true);
@@ -3028,21 +3118,36 @@
             });
           } else seen.set(k, it.id);
         });
-        renderCleanupList(fixes, "Sofort-Check: keine Preis-Fehler oder exakten Duplikate gefunden.", hints);
+        const fuzzyMap = new Map();
+        state.items.forEach(it => {
+          const fk = itemFuzzyNameKey(it);
+          if (!fk) return;
+          const prev = fuzzyMap.get(fk);
+          if (prev && prev.id !== it.id) {
+            hints.push({
+              title: "Ähnlicher Eintrag / Schreibvariante: " + it.name,
+              detail: `Ähnlich zu „${prev.name}“ (${prev.main} · ${prev.sub}) – bitte prüfen.`
+            });
+          } else if (!prev) {
+            fuzzyMap.set(fk, it);
+          }
+        });
+        renderCleanupList(fixes, "Sofort-Check: keine Preis-Fehler oder Duplikate gefunden.", hints);
       };
 
       const aiDeepAuditBtn = document.getElementById("aiDeepAuditBtn");
       if (aiDeepAuditBtn) aiDeepAuditBtn.onclick = async () => {
         const status = document.getElementById("aiCleanupStatus");
-        setAiBusy("aiDeepAuditBtn", "cancelCleanupAiBtn", true);
+        const clnSeq = beginAiBusy("aiDeepAuditBtn", "cancelCleanupAiBtn");
         if (status) status.textContent = "KI prüft Sammlung auf Schreibvarianten & fehlende Emojis …";
         const compact = state.items.map(i => ({ id: i.id, name: i.name, main: i.main, upper: i.upper || "", sub: i.sub, type: i.type, emoji: i.emoji || "" }));
         const prompt = "Prüfe diese Sammlungsliste auf (1) fehlende passende Emojis, (2) offensichtliche Schreibvarianten/Abkürzungen die man vereinheitlichen sollte, oder (3) unpassende Typen/Kategorien. "
           + 'Antworte ausschließlich als JSON-Array ohne Markdown (max 12 Vorschläge): [{"id":"","title":"","detail":"","patch":{"emoji":"","name":"","type":"","upper":""}}]. '
           + "Lasse im patch Felder weg, die nicht geändert werden sollen. Liste: " + JSON.stringify(compact);
         try {
-          const arr = await callGeminiJson(prompt);
-          const fixes = (Array.isArray(arr) ? arr : []).map(x => {
+          const rawFix = await callGeminiJson(prompt);
+          const arr = Array.isArray(rawFix) ? rawFix : (isPlainObj(rawFix) && Array.isArray(rawFix.fixes) ? rawFix.fixes : []);
+          const fixes = arr.map(x => {
             const target = state.items.find(it => String(it.id) === String(x.id));
             if (!target || !x.patch) return null;
             const targetId = String(target.id);
@@ -3063,7 +3168,7 @@
           renderCleanupList(fixes, "KI-Prüfung: keine weiteren Optimierungen gefunden.");
         } catch (err) {
           if (status) status.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
-        } finally { setAiBusy("aiDeepAuditBtn", "cancelCleanupAiBtn", false); }
+        } finally { endAiBusy("aiDeepAuditBtn", "cancelCleanupAiBtn", clnSeq); }
       };
 
       const aiCleanupApplyBtn = document.getElementById("aiCleanupApplyBtn");
@@ -3098,6 +3203,7 @@
       if (aiAdvisorQuickBtn) aiAdvisorQuickBtn.onclick = () => {
         const budget = normalizePrice(document.getElementById("aiAdvisorBudget").value);
         const out = document.getElementById("aiAdvisorOutput");
+        if (!out) return;
         const openItems = state.items.filter(i => i.status === "wishlist");
         const filtered = budget != null
           ? openItems.filter(i => (i.min != null ? i.min : i.max) != null && (i.min != null ? i.min : i.max) <= budget)
@@ -3116,7 +3222,8 @@
         const q = (document.getElementById("aiAdvisorQuestion").value || "Was sollte ich als Nächstes kaufen?").trim();
         const budget = normalizePrice(document.getElementById("aiAdvisorBudget").value);
         const out = document.getElementById("aiAdvisorOutput");
-        setAiBusy("aiAdvisorRunBtn", "cancelAdvisorAiBtn", true);
+        if (!out) return;
+        const advSeq = beginAiBusy("aiAdvisorRunBtn", "cancelAdvisorAiBtn");
         out.textContent = "Erstelle Auswertung …";
         out.classList.remove("is-hidden");
         const openItems = state.items.filter(i => i.status !== "owned").map(i => ({ name: i.name, main: i.main, upper: i.upper || "", sub: i.sub, status: i.status, min: i.min, max: i.max }));
@@ -3128,7 +3235,7 @@
           out.textContent = text.trim() || "Keine Antwort erhalten.";
         } catch (err) {
           out.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
-        } finally { setAiBusy("aiAdvisorRunBtn", "cancelAdvisorAiBtn", false); }
+        } finally { endAiBusy("aiAdvisorRunBtn", "cancelAdvisorAiBtn", advSeq); }
       };
 
       /* 6. Karten- & Editions-Normalisierung */
@@ -3137,14 +3244,15 @@
         const raw = (document.getElementById("aiNormInput").value || "").trim();
         const out = document.getElementById("aiNormOutput");
         const links = document.getElementById("aiNormLinks");
-        if (!raw) return;
-        setAiBusy("aiNormRunBtn", "cancelNormAiBtn", true);
+        if (!raw || !out || !links) return;
+        const normSeq = beginAiBusy("aiNormRunBtn", "cancelNormAiBtn");
         out.textContent = "Normalisiere …"; out.classList.remove("is-hidden");
         links.classList.add("is-hidden");
         const prompt = `Normalisiere diesen Sammlerartikel (z.B. Pokémon-Karte, Videospiel, Edition): "${raw}". `
           + 'Antworte ausschließlich als JSON ohne Markdown: {"cleanName":"","setCode":"","language":"","region":"","searchQuery":"","notes":""}.';
         try {
-          const r = await callGeminiJson(prompt);
+          const rawNorm = await callGeminiJson(prompt);
+          const r = isPlainObj(rawNorm) ? rawNorm : {};
           out.textContent = [
             "Bereinigter Name: " + (r.cleanName || "-"),
             "Set / Edition: " + (r.setCode || "-"),
@@ -3153,18 +3261,21 @@
             "Suchbegriff: " + (r.searchQuery || raw),
             r.notes ? "Hinweis: " + r.notes : ""
           ].filter(Boolean).join("\n");
-          const rawQuery = String(r.searchQuery || r.cleanName || raw).slice(0, 200);
-          const enc = escapeAttr(encodeURIComponent(rawQuery));
-          links.innerHTML = `<a class="btn" href="https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=${enc}" target="_blank" rel="noopener noreferrer">Idealo suchen</a>`
-            + `<a class="btn" href="https://www.ebay.de/sch/i.html?_nkw=${enc}" target="_blank" rel="noopener noreferrer">eBay suchen</a>`;
+          const rawQuery = String(r.searchQuery || r.cleanName || raw).replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, 200);
+          const enc = encodeURIComponent(rawQuery);
+          const idealoHref = "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc;
+          const ebayHref = "https://www.ebay.de/sch/i.html?_nkw=" + enc;
+          const safeHref = u => /^https:\/\/(www\.)?(idealo\.de|ebay\.de)\//.test(u) ? escapeAttr(u) : "#";
+          links.innerHTML = `<a class="btn" href="${safeHref(idealoHref)}" target="_blank" rel="noopener noreferrer">Idealo suchen</a>`
+            + `<a class="btn" href="${safeHref(ebayHref)}" target="_blank" rel="noopener noreferrer">eBay suchen</a>`;
           links.classList.remove("is-hidden");
         } catch (err) {
           out.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
-        } finally { setAiBusy("aiNormRunBtn", "cancelNormAiBtn", false); }
+        } finally { endAiBusy("aiNormRunBtn", "cancelNormAiBtn", normSeq); }
       };
 
       window.addEventListener("storage", ev => {
-        if (ev.key === STORAGE_KEY && ev.newValue) {
+        if (ev.key === STORAGE_KEY && typeof ev.newValue === "string" && ev.newValue.length > 0 && ev.newValue.length <= 5 * 1024 * 1024) {
           const itemModalOpen = document.getElementById("itemModal").classList.contains("open");
           state = loadState();
           manageDraftMain = null;
