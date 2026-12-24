@@ -422,7 +422,6 @@
             </select>
           </label>
           <label class="field">Eigenes Emoji<input id="fEmojiCustom" placeholder="z. B. 🎁 oder 🏆" maxlength="4" /></label>
-          <label class="field full">Shop-Link (optional)<input id="fUrl" placeholder="https://..." /></label>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn" id="deleteItemBtn" style="color:var(--wish); display:none;">Löschen</button>
@@ -712,7 +711,6 @@
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           <div class="summary-foot">
             <span>Letztes Backup: ${state.lastBackup || "noch keines"}</span>
-            <button type="button" class="link-btn" id="resetDemoBtn">Demo-Liste zurücksetzen</button>
           </div>
         `;
 
@@ -721,7 +719,6 @@
           document.getElementById("subStyleBox").style.opacity = inSub ? "1" : "0.5";
           openModal("themeModal");
         };
-        document.getElementById("resetDemoBtn").onclick = () => { state = cloneDefault(); save(); render(); toast("Demo-Liste zurückgesetzt"); };
 
         const filtered = scopeItems.filter(it => {
           if (inSub && state.statusFilter !== "all" && it.status !== state.statusFilter) return false;
@@ -737,8 +734,7 @@
 
         grid.innerHTML = filtered.map(it => {
           const enc = encodeURIComponent(it.name);
-          const safeCustomUrl = safeHttpUrl(it.url);
-          const idealoUrl = safeCustomUrl || ("https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc);
+          const idealoUrl = "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc;
           const ebayUrl = "https://www.ebay.de/sch/i.html?_nkw=" + enc;
           const cardStyle = getSubStyle(it.sub);
           return `<article class="item-card" ${cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""}>
@@ -753,7 +749,7 @@
               <div class="card-footer">
                 <span class="price-label">${fmtPriceRange(it)}</span>
                 <div class="compare-group">
-                  <a class="compare-link idealo" href="${escapeAttr(idealoUrl)}" target="_blank" rel="noopener">${safeCustomUrl ? "Link" : "Idealo"}</a>
+                  <a class="compare-link idealo" href="${escapeAttr(idealoUrl)}" target="_blank" rel="noopener">Idealo</a>
                   <a class="compare-link" href="${escapeAttr(ebayUrl)}" target="_blank" rel="noopener">eBay</a>
                 </div>
               </div>
@@ -818,7 +814,6 @@
             document.getElementById("fEmoji").value = "";
             document.getElementById("fEmojiCustom").value = it.emoji || "";
           }
-          document.getElementById("fUrl").value = it.url || "";
           delBtn.style.display = "inline-flex";
         } else {
           document.getElementById("itemModalTitle").textContent = "Neuer Eintrag";
@@ -878,7 +873,6 @@
           min: minV === "" ? null : Number(minV),
           max: maxV === "" ? null : Number(maxV),
           emoji: (document.getElementById("fEmojiCustom").value.trim() || document.getElementById("fEmoji").value || undefined),
-          url: document.getElementById("fUrl").value.trim() || undefined
         };
         if (editingId != null) {
           const idx = state.items.findIndex(x => x.id === editingId);
