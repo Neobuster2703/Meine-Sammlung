@@ -293,6 +293,7 @@
         <button type="button" class="btn primary" id="openAddBtn">+ Neu</button>
         <button type="button" class="btn" id="moreMenuBtn" aria-label="Mehr Aktionen">⋮</button>
         <div id="moreMenu" style="display:none; position:absolute; right:0; top:44px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:6px; min-width:165px; z-index:500; box-shadow:0 12px 30px rgba(0,0,0,0.45);">
+          <button type="button" class="btn" id="manageBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">✎ Verwalten</button>
           <button type="button" class="btn" id="backupBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↓ Backup</button>
           <button type="button" class="btn" id="importBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↑ Import</button>
         </div>
@@ -434,11 +435,59 @@
     </div>
   </div>
 
+  <!-- Manage Categories & Types Modal -->
+  <div class="modal-backdrop" id="manageModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head"><strong>Kategorien &amp; Typen verwalten</strong><button type="button" class="btn" data-close="manageModal">✕</button></div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Hauptkategorie umbenennen / löschen</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="mgMainSel" style="flex:1; min-width:160px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;"></select>
+            <input id="mgMainName" placeholder="Neuer Name" style="flex:1; min-width:140px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;" />
+            <button type="button" class="btn primary" id="mgMainRenameBtn">Umbenennen</button>
+            <button type="button" class="btn" id="mgMainDeleteBtn" style="color:var(--wish);">Löschen</button>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Unterkategorie (in <strong id="mgSubMainLabel"></strong>) umbenennen / löschen</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="mgSubSel" style="flex:1; min-width:160px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;"></select>
+            <input id="mgSubName" placeholder="Neuer Name" style="flex:1; min-width:140px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;" />
+            <button type="button" class="btn primary" id="mgSubRenameBtn">Umbenennen</button>
+            <button type="button" class="btn" id="mgSubDeleteBtn" style="color:var(--wish);">Löschen</button>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Typ (<strong id="mgTypeScopeLabel"></strong>) umbenennen / löschen</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="mgTypeSel" style="flex:1; min-width:160px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;"></select>
+            <input id="mgTypeName" placeholder="Neuer Name" style="flex:1; min-width:140px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;" />
+            <button type="button" class="btn primary" id="mgTypeRenameBtn">Umbenennen</button>
+            <button type="button" class="btn" id="mgTypeDeleteBtn" style="color:var(--wish);">Löschen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head"><strong>Löschen bestätigen</strong><button type="button" class="btn" data-close="confirmModal">✕</button></div>
+      <p id="confirmText" style="margin:0 0 14px; font-size:0.9rem; color:var(--muted); line-height:1.45;"></p>
+      <div class="modal-actions" style="justify-content:flex-end;">
+        <button type="button" class="btn" data-close="confirmModal">Abbrechen</button>
+        <button type="button" class="btn" id="confirmDeleteBtn" style="background:var(--wish); color:#fff; border-color:transparent;">Endgültig löschen</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     (function () {
-      const STORAGE_KEY = "sammlungs_vault_v5";
+      const STORAGE_KEY = "Meine Sammlung";
 
       const AUTO_SUB_STYLES = {
         "PS1": "ps-case", "PS2": "ps-case", "PS3": "ps-case", "PS4": "ps-case", "PS5": "ps-case",
@@ -504,7 +553,7 @@
           { id: 202, main: "Zubehör", sub: "Amiibo", type: "Zubehör", status: "owned", min: null, max: null, name: "Mineru Konstrukt" },
           { id: 203, main: "Zubehör", sub: "Amiibo", type: "Zubehör", status: "wishlist", min: null, max: null, name: "Metroid" },
           { id: 204, main: "Zubehör", sub: "Power-Up Bänder", type: "Zubehör", status: "owned", min: 100, max: 100, name: "5th Anniversary Band" },
-          { id: 301, main: "Kosmetik", sub: "Beauty", type: "Pflege", status: "wishlist", min: null, max: null, name: "Spanische Aloe Vera", url: "https://amzn.eu/d/aLH6j0v" },
+          { id: 301, main: "Kosmetik", sub: "Beauty", type: "Pflege", status: "wishlist", min: null, max: null, name: "Spanische Aloe Vera" },
           { id: 302, main: "Kosmetik", sub: "Parfum", type: "Parfum", status: "wishlist", min: null, max: null, name: "Lacoste Blau" },
           { id: 303, main: "Kosmetik", sub: "Parfum", type: "Parfum", status: "wishlist", min: null, max: null, name: "Hugo Boss Bottled" },
           { id: 304, main: "Kosmetik", sub: "Parfum", type: "Parfum", status: "wishlist", min: null, max: null, name: "Dior Sauvage" }
@@ -517,18 +566,26 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return cloneDefault();
           const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return cloneDefault();
           const def = cloneDefault();
           return Object.assign(def, parsed, {
-            subStyles: Object.assign({}, def.subStyles, parsed.subStyles || {}),
-            subTypes: Object.assign({}, def.subTypes, parsed.subTypes || {})
+            mainIcons: (parsed.mainIcons && typeof parsed.mainIcons === "object" && !Array.isArray(parsed.mainIcons))
+              ? Object.assign({}, def.mainIcons, parsed.mainIcons) : def.mainIcons,
+            subStyles: (parsed.subStyles && typeof parsed.subStyles === "object" && !Array.isArray(parsed.subStyles))
+              ? Object.assign({}, def.subStyles, parsed.subStyles) : def.subStyles,
+            subTypes: (parsed.subTypes && typeof parsed.subTypes === "object" && !Array.isArray(parsed.subTypes))
+              ? Object.assign({}, def.subTypes, parsed.subTypes) : def.subTypes,
+            types: Array.isArray(parsed.types) && parsed.types.length ? parsed.types : def.types,
+            items: Array.isArray(parsed.items) ? parsed.items : def.items
           });
         } catch (e) { return cloneDefault(); }
       }
-      function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+      function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { toast("Speicher voll – Änderungen evtl. nicht dauerhaft"); } }
 
       let state = loadState();
       let editingId = null;
       let catMode = "main";
+      let pendingDelete = null;
 
       function escapeAttr(val) {
         return String(val == null ? "" : val)
@@ -563,7 +620,10 @@
       }
 
       function openModal(id) { document.getElementById(id).classList.add("open"); }
-      function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+      function closeModal(id) {
+        if (id === "confirmModal") pendingDelete = null;
+        document.getElementById(id).classList.remove("open");
+      }
       function getMainCategories() {
         return Array.from(new Set(Object.keys(state.mainIcons || {}).concat(state.items.map(i => i.main))));
       }
@@ -588,9 +648,18 @@
         return "🎮";
       }
 
-      function getSubStyle(sub) {
+      function subStyleKey(main, sub) {
+        return String(main || "") + "::" + String(sub || "");
+      }
+      function getSubStyle(sub, main) {
         if (!sub || sub === "Alle") return "";
-        if (Object.prototype.hasOwnProperty.call(state.subStyles, sub)) return state.subStyles[sub];
+        const scopedKey = subStyleKey(main || state.activeMain, sub);
+        if (state.subStyles && Object.prototype.hasOwnProperty.call(state.subStyles, scopedKey)) {
+          return state.subStyles[scopedKey];
+        }
+        if (state.subStyles && Object.prototype.hasOwnProperty.call(state.subStyles, sub)) {
+          return state.subStyles[sub];
+        }
         return AUTO_SUB_STYLES[sub] || "";
       }
       function subTypeKey(main, sub) {
@@ -640,7 +709,7 @@
         const subs = ["Alle"].concat(Array.from(new Set(mainItems.map(i => i.sub))));
         if (subs.indexOf(state.activeSub) === -1) state.activeSub = "Alle";
 
-        const activeSubStyle = getSubStyle(state.activeSub);
+        const activeSubStyle = getSubStyle(state.activeSub, state.activeMain);
         document.body.dataset.substyle = activeSubStyle;
 
         const subRow = document.getElementById("subCatRow");
@@ -736,7 +805,7 @@
           const enc = encodeURIComponent(it.name);
           const idealoUrl = "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc;
           const ebayUrl = "https://www.ebay.de/sch/i.html?_nkw=" + enc;
-          const cardStyle = getSubStyle(it.sub);
+          const cardStyle = getSubStyle(it.sub, it.main);
           return `<article class="item-card" ${cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""}>
             <div class="thumb">
               ${safeImgSrc(it.img) ? `<img src="${escapeAttr(safeImgSrc(it.img))}" alt="${escapeAttr(it.name)}" loading="lazy" />` : `<span class="thumb-emoji">${defaultThumbEmoji(it)}</span>`}
@@ -892,12 +961,20 @@
 
       document.getElementById("deleteItemBtn").onclick = () => {
         if (editingId == null) return;
-        state.items = state.items.filter(x => x.id !== editingId);
-        save(); closeModal("itemModal"); render(); toast("Gelöscht");
+        const targetId = editingId;
+        const it = state.items.find(x => x.id === targetId);
+        const label = it ? `„${it.name}“` : "diesen Eintrag";
+        askDeleteConfirm(
+          `${label} endgültig löschen?`,
+          () => {
+            state.items = state.items.filter(x => x.id !== targetId);
+            save(); closeModal("itemModal"); render(); toast("Gelöscht");
+          }
+        );
       };
 
       document.querySelectorAll("[data-close]").forEach(btn => { btn.onclick = () => closeModal(btn.dataset.close); });
-      document.querySelectorAll(".modal-backdrop").forEach(bd => { bd.onclick = e => { if (e.target === bd) bd.classList.remove("open"); }; });
+      document.querySelectorAll(".modal-backdrop").forEach(bd => { bd.onclick = e => { if (e.target === bd) { if (bd.id === "confirmModal") pendingDelete = null; bd.classList.remove("open"); } }; });
 
       document.querySelectorAll("[data-set-theme]").forEach(btn => {
         btn.onclick = () => { state.theme = btn.dataset.setTheme; save(); closeModal("themeModal"); render(); toast("Basis-Design geändert"); };
@@ -906,8 +983,12 @@
         btn.onclick = () => {
           if (state.activeSub === "Alle") return;
           const styleKey = btn.dataset.setSubstyle;
-          if (styleKey) state.subStyles[state.activeSub] = styleKey;
-          else delete state.subStyles[state.activeSub];
+          const scopedKey = subStyleKey(state.activeMain, state.activeSub);
+          if (styleKey) state.subStyles[scopedKey] = styleKey;
+          else {
+            delete state.subStyles[scopedKey];
+            delete state.subStyles[state.activeSub];
+          }
           save(); closeModal("themeModal"); render(); toast("Unterkategorie-Stil gespeichert");
         };
       });
@@ -944,6 +1025,214 @@
       };
       document.addEventListener("click", () => { if (moreMenu) moreMenu.style.display = "none"; });
       document.getElementById("importBtn").onclick = () => { moreMenu.style.display = "none"; document.getElementById("importText").value = ""; openModal("importModal"); };
+      function populateManageModal() {
+        const mains = getMainCategories();
+        const mgMainSel = document.getElementById("mgMainSel");
+        mgMainSel.innerHTML = mains.map(m => `<option value="${escapeAttr(m)}">${escapeAttr(m)}</option>`).join("");
+        mgMainSel.value = mains.indexOf(state.activeMain) !== -1 ? state.activeMain : (mains[0] || "");
+        document.getElementById("mgMainName").value = "";
+
+        const curMain = mgMainSel.value;
+        document.getElementById("mgSubMainLabel").textContent = curMain;
+        const subs = Array.from(new Set(state.items.filter(i => i.main === curMain).map(i => i.sub).concat(
+          Object.keys(state.subTypes || {}).filter(k => k.indexOf(curMain + "::") === 0).map(k => k.slice(curMain.length + 2))
+        )));
+        const mgSubSel = document.getElementById("mgSubSel");
+        mgSubSel.innerHTML = subs.length ? subs.map(s => `<option value="${escapeAttr(s)}">${escapeAttr(s)}</option>`).join("") : `<option value="">(keine)</option>`;
+        if (subs.indexOf(state.activeSub) !== -1) mgSubSel.value = state.activeSub;
+        document.getElementById("mgSubName").value = "";
+
+        const curSub = mgSubSel.value;
+        const inSub = curSub && curSub !== "Alle";
+        document.getElementById("mgTypeScopeLabel").textContent = inSub ? (curMain + " · " + curSub) : "Global";
+        const typeList = inSub
+          ? Array.from(new Set((state.subTypes && state.subTypes[subTypeKey(curMain, curSub)]) || []))
+          : Array.from(new Set(state.types || []));
+        const mgTypeSel = document.getElementById("mgTypeSel");
+        mgTypeSel.innerHTML = typeList.length ? typeList.map(t => `<option value="${escapeAttr(t)}">${escapeAttr(t)}</option>`).join("") : `<option value="">(keine)</option>`;
+        document.getElementById("mgTypeName").value = "";
+      }
+
+      document.getElementById("manageBtn").onclick = () => {
+        moreMenu.style.display = "none";
+        populateManageModal();
+        openModal("manageModal");
+      };
+      document.getElementById("mgMainSel").onchange = () => {
+        state.activeMain = document.getElementById("mgMainSel").value;
+        state.activeSub = "Alle";
+        populateManageModal();
+      };
+      document.getElementById("mgSubSel").onchange = () => {
+        state.activeSub = document.getElementById("mgSubSel").value || "Alle";
+        populateManageModal();
+      };
+
+      function askDeleteConfirm(message, action) {
+        pendingDelete = action;
+        document.getElementById("confirmText").textContent = message;
+        openModal("confirmModal");
+      }
+      document.getElementById("confirmDeleteBtn").onclick = () => {
+        if (typeof pendingDelete === "function") pendingDelete();
+        pendingDelete = null;
+        closeModal("confirmModal");
+      };
+
+      document.getElementById("mgMainRenameBtn").onclick = () => {
+        const oldName = document.getElementById("mgMainSel").value;
+        const newName = document.getElementById("mgMainName").value.trim();
+        if (!oldName || !newName || oldName === newName) return;
+        const existing = getMainCategories();
+        if (existing.some(m => m.toLowerCase() === newName.toLowerCase() && m !== oldName)) {
+          toast("Hauptkategorie existiert bereits");
+          return;
+        }
+        state.items.forEach(i => { if (i.main === oldName) i.main = newName; });
+        if (state.mainIcons && Object.prototype.hasOwnProperty.call(state.mainIcons, oldName)) {
+          state.mainIcons[newName] = state.mainIcons[oldName];
+          delete state.mainIcons[oldName];
+        }
+        const nextSubTypes = {};
+        Object.keys(state.subTypes || {}).forEach(k => {
+          if (k.indexOf(oldName + "::") === 0) nextSubTypes[newName + "::" + k.slice(oldName.length + 2)] = state.subTypes[k];
+          else nextSubTypes[k] = state.subTypes[k];
+        });
+        state.subTypes = nextSubTypes;
+        const nextSubStyles = {};
+        Object.keys(state.subStyles || {}).forEach(k => {
+          if (k.indexOf(oldName + "::") === 0) nextSubStyles[newName + "::" + k.slice(oldName.length + 2)] = state.subStyles[k];
+          else nextSubStyles[k] = state.subStyles[k];
+        });
+        state.subStyles = nextSubStyles;
+        if (state.activeMain === oldName) state.activeMain = newName;
+        save(); render(); populateManageModal(); toast("Hauptkategorie umbenannt");
+      };
+      document.getElementById("mgMainDeleteBtn").onclick = () => {
+        const target = document.getElementById("mgMainSel").value;
+        if (!target) return;
+        const count = state.items.filter(i => i.main === target).length;
+        askDeleteConfirm(
+          `Hauptkategorie „${target}“ inklusive ${count} Einträgen endgültig löschen?`,
+          () => {
+            state.items = state.items.filter(i => i.main !== target);
+            if (state.mainIcons) delete state.mainIcons[target];
+            Object.keys(state.subTypes || {}).forEach(k => { if (k.indexOf(target + "::") === 0) delete state.subTypes[k]; });
+            const removedSubs = new Set(
+              Object.keys(state.subStyles || {})
+                .filter(k => k.indexOf(target + "::") === 0)
+                .map(k => k.slice(target.length + 2))
+            );
+            Object.keys(state.subStyles || {}).forEach(k => {
+              if (k.indexOf(target + "::") === 0) delete state.subStyles[k];
+            });
+            const stillUsedSubs = new Set(state.items.map(i => i.sub));
+            removedSubs.forEach(s => {
+              if (!stillUsedSubs.has(s) && Object.prototype.hasOwnProperty.call(state.subStyles, s)) {
+                delete state.subStyles[s];
+              }
+            });
+            if (state.activeMain === target) {
+              const left = getMainCategories();
+              state.activeMain = left[0] || "Konsolen";
+              state.activeSub = "Alle";
+            }
+            save(); render(); populateManageModal(); toast("Hauptkategorie gelöscht");
+          }
+        );
+      };
+
+      document.getElementById("mgSubRenameBtn").onclick = () => {
+        const curMain = document.getElementById("mgMainSel").value;
+        const oldSub = document.getElementById("mgSubSel").value;
+        const newSub = document.getElementById("mgSubName").value.trim();
+        if (!curMain || !oldSub || !newSub || oldSub === newSub) return;
+        const existingSubs = state.items.filter(i => i.main === curMain).map(i => i.sub);
+        if (existingSubs.some(s => s.toLowerCase() === newSub.toLowerCase() && s !== oldSub)) {
+          toast("Unterkategorie existiert bereits");
+          return;
+        }
+        state.items.forEach(i => { if (i.main === curMain && i.sub === oldSub) i.sub = newSub; });
+        const oldKey = subTypeKey(curMain, oldSub);
+        const newKey = subTypeKey(curMain, newSub);
+        if (state.subTypes && Object.prototype.hasOwnProperty.call(state.subTypes, oldKey)) {
+          state.subTypes[newKey] = state.subTypes[oldKey];
+          delete state.subTypes[oldKey];
+        }
+        const oldStyleKey = subStyleKey(curMain, oldSub);
+        const newStyleKey = subStyleKey(curMain, newSub);
+        if (state.subStyles && Object.prototype.hasOwnProperty.call(state.subStyles, oldStyleKey)) {
+          state.subStyles[newStyleKey] = state.subStyles[oldStyleKey];
+          delete state.subStyles[oldStyleKey];
+        }
+        if (state.activeMain === curMain && state.activeSub === oldSub) state.activeSub = newSub;
+        save(); render(); populateManageModal(); toast("Unterkategorie umbenannt");
+      };
+      document.getElementById("mgSubDeleteBtn").onclick = () => {
+        const curMain = document.getElementById("mgMainSel").value;
+        const oldSub = document.getElementById("mgSubSel").value;
+        if (!curMain || !oldSub) return;
+        const count = state.items.filter(i => i.main === curMain && i.sub === oldSub).length;
+        askDeleteConfirm(
+          `Unterkategorie „${oldSub}“ (${curMain}) inklusive ${count} Einträgen endgültig löschen?`,
+          () => {
+            state.items = state.items.filter(i => !(i.main === curMain && i.sub === oldSub));
+            if (state.subTypes) delete state.subTypes[subTypeKey(curMain, oldSub)];
+            if (state.subStyles) delete state.subStyles[subStyleKey(curMain, oldSub)];
+            if (state.activeMain === curMain && state.activeSub === oldSub) state.activeSub = "Alle";
+            save(); render(); populateManageModal(); toast("Unterkategorie gelöscht");
+          }
+        );
+      };
+
+      document.getElementById("mgTypeRenameBtn").onclick = () => {
+        const curMain = document.getElementById("mgMainSel").value;
+        const curSub = document.getElementById("mgSubSel").value;
+        const oldType = document.getElementById("mgTypeSel").value;
+        const newType = document.getElementById("mgTypeName").value.trim();
+        if (!oldType || !newType || oldType === newType) return;
+        if (curSub && curSub !== "Alle") {
+          const sk = subTypeKey(curMain, curSub);
+          const list = (state.subTypes && state.subTypes[sk]) || [];
+          state.subTypes[sk] = Array.from(new Set(list.map(t => t === oldType ? newType : t)));
+          state.items.forEach(i => { if (i.main === curMain && i.sub === curSub && i.type === oldType) i.type = newType; });
+        } else {
+          state.types = Array.from(new Set((state.types || []).map(t => t === oldType ? newType : t)));
+          state.items.forEach(i => { if (i.main === curMain && i.type === oldType) i.type = newType; });
+        }
+        if (state.activeType === oldType) state.activeType = newType;
+        save(); render(); populateManageModal(); toast("Typ umbenannt");
+      };
+      document.getElementById("mgTypeDeleteBtn").onclick = () => {
+        const curMain = document.getElementById("mgMainSel").value;
+        const curSub = document.getElementById("mgSubSel").value;
+        const targetType = document.getElementById("mgTypeSel").value;
+        if (!targetType) return;
+        askDeleteConfirm(
+          `Typ „${targetType}“ löschen und betroffene Einträge auf „Allgemein“ setzen?`,
+          () => {
+            if (curSub && curSub !== "Alle") {
+              const sk = subTypeKey(curMain, curSub);
+              if (!state.subTypes || typeof state.subTypes !== "object" || Array.isArray(state.subTypes)) state.subTypes = {};
+              state.subTypes[sk] = (Array.isArray(state.subTypes[sk]) ? state.subTypes[sk] : []).filter(t => t !== targetType);
+              let migrated = 0;
+              state.items.forEach(i => { if (i.main === curMain && i.sub === curSub && i.type === targetType) { i.type = "Allgemein"; migrated++; } });
+              if (migrated && state.types.indexOf("Allgemein") === -1) state.types.push("Allgemein");
+              save(); render(); populateManageModal();
+              toast(migrated ? `Typ gelöscht (${migrated} auf Allgemein)` : "Typ gelöscht");
+              return;
+            } else {
+              state.types = (state.types || []).filter(t => t !== targetType);
+              let migrated = 0;
+              state.items.forEach(i => { if (i.main === curMain && i.type === targetType) { i.type = "Allgemein"; migrated++; } });
+              if (migrated && state.types.indexOf("Allgemein") === -1) state.types.push("Allgemein");
+              save(); render(); populateManageModal();
+              toast(migrated ? `Typ gelöscht (${migrated} auf Allgemein)` : "Typ gelöscht");
+              return;
+            }
+          }
+        );
+      };
 
       function mapNotionStatus(raw) {
         const s = String(raw || "").toLowerCase();
@@ -1005,16 +1294,29 @@
                   else if (state.subTypes[sk].indexOf(it.type) === -1) state.subTypes[sk].push(it.type);
                 }
               });
-              state.items = imported.concat(state.items);
-              save(); render(); toast(imported.length + " Einträge importiert");
+              const seen = new Set(state.items.map(i => `${(i.main||"").toLowerCase()}::${(i.sub||"").toLowerCase()}::${(i.name||"").toLowerCase()}`));
+              const uniqueImported = imported.filter(it => {
+                const k = `${it.main.toLowerCase()}::${it.sub.toLowerCase()}::${it.name.toLowerCase()}`;
+                if (seen.has(k)) return false;
+                seen.add(k);
+                return true;
+              });
+              const skipped = imported.length - uniqueImported.length;
+              state.items = uniqueImported.concat(state.items);
+              save(); render();
+              toast(skipped ? `${uniqueImported.length} importiert (${skipped} Duplikate übersprungen)` : (uniqueImported.length + " Einträge importiert"));
               return true;
             }
-            if (!Array.isArray(parsed.items)) { toast("JSON enthält keine items-Liste"); return false; }
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !Array.isArray(parsed.items)) {
+              toast("JSON enthält keine gültige items-Liste");
+              return false;
+            }
             const def = cloneDefault();
+            const isPlainObj = v => v && typeof v === "object" && !Array.isArray(v);
             state = Object.assign(def, parsed, {
-              mainIcons: Object.assign({}, def.mainIcons, parsed.mainIcons || {}),
-              subStyles: Object.assign({}, def.subStyles, parsed.subStyles || {}),
-              subTypes: Object.assign({}, def.subTypes, parsed.subTypes || {}),
+              mainIcons: isPlainObj(parsed.mainIcons) ? Object.assign({}, def.mainIcons, parsed.mainIcons) : def.mainIcons,
+              subStyles: isPlainObj(parsed.subStyles) ? Object.assign({}, def.subStyles, parsed.subStyles) : def.subStyles,
+              subTypes: isPlainObj(parsed.subTypes) ? Object.assign({}, def.subTypes, parsed.subTypes) : def.subTypes,
               types: Array.isArray(parsed.types) && parsed.types.length ? parsed.types : def.types
             });
             save(); render(); toast("JSON importiert");
@@ -1086,7 +1388,27 @@
           }
         }
         if (!count) { toast("Keine gültigen CSV-Zeilen gefunden"); return false; }
-        save(); render(); toast(count + " Einträge importiert");
+        const existingCount = state.items.length - count;
+        const existingItems = state.items.slice(0, existingCount);
+        const newItems = state.items.slice(existingCount);
+        const seenCsv = new Set(existingItems.map(i => `${(i.main||"").toLowerCase()}::${(i.sub||"").toLowerCase()}::${(i.name||"").toLowerCase()}`));
+        const accepted = [];
+        let skippedCsv = 0;
+        newItems.forEach(it => {
+          const k = `${(it.main||"").toLowerCase()}::${(it.sub||"").toLowerCase()}::${(it.name||"").toLowerCase()}`;
+          if (seenCsv.has(k)) { skippedCsv++; return; }
+          seenCsv.add(k);
+          accepted.push(it);
+        });
+        state.items = existingItems.concat(accepted);
+        if (!state.mainIcons || typeof state.mainIcons !== "object" || Array.isArray(state.mainIcons)) state.mainIcons = {};
+        state.items.forEach(it => {
+          if (it.main && !Object.prototype.hasOwnProperty.call(state.mainIcons, it.main)) {
+            state.mainIcons[it.main] = "📁";
+          }
+        });
+        save(); render();
+        toast(skippedCsv ? `${accepted.length} importiert (${skippedCsv} Duplikate übersprungen)` : (accepted.length + " Einträge importiert"));
         return true;
       }
 
@@ -1106,7 +1428,9 @@
         if (ev.key !== "Escape") return;
         const openModals = Array.from(document.querySelectorAll(".modal-backdrop.open"));
         if (openModals.length) {
-          openModals[openModals.length - 1].classList.remove("open");
+          const top = openModals[openModals.length - 1];
+          if (top.id === "confirmModal") pendingDelete = null;
+          top.classList.remove("open");
         } else if (moreMenu && moreMenu.style.display === "block") {
           moreMenu.style.display = "none";
         }
