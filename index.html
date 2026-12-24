@@ -194,6 +194,39 @@
     .chip.dashed { border-style: dashed; color: var(--muted); }
 
 
+    .search-wrap {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 8px 12px;
+    }
+    .search-wrap input {
+      flex: 1; min-width: 0; background: transparent; border: none; color: var(--text);
+      font-size: 0.92rem; font-family: inherit; outline: none;
+    }
+    .search-wrap input::placeholder { color: var(--muted); }
+    .search-clear {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 9px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .search-clear:hover { color: var(--text); }
+
+    .cat-tiles {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px;
+    }
+    @media (min-width: 720px) { .cat-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+    .cat-tile {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 7px; cursor: pointer;
+      text-align: left; color: var(--text); transition: border-color 0.18s ease, transform 0.12s ease;
+    }
+    .cat-tile:hover { border-color: var(--accent); }
+    .cat-tile:active { transform: scale(0.98); }
+    .cat-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cat-tile-name { font-weight: 800; font-size: 0.96rem; display: flex; align-items: center; gap: 7px; }
+    .cat-tile-pct { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .cat-tile-counts { font-size: 0.76rem; color: var(--muted); display: flex; gap: 7px; flex-wrap: wrap; }
+    .cat-tile-price { font-size: 0.84rem; font-weight: 700; color: var(--text); }
+
     .summary-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 11px 14px; display: flex; flex-direction: column; gap: 7px;
@@ -348,6 +381,12 @@
     <div class="chips-row" id="typeRow"></div>
 
     <section class="summary-card" id="summaryCard"></section>
+    <div class="search-wrap" id="searchWrap" style="display:none;">
+      <span aria-hidden="true">🔍</span>
+      <input type="search" id="homeSearchInput" placeholder="Sammlung durchsuchen (Name, Unterkategorie, Typ)..." autocomplete="off" />
+      <button type="button" class="search-clear" id="homeSearchClear" style="display:none;">✕</button>
+    </div>
+    <section class="cat-tiles" id="catTiles"></section>
     <section class="grid" id="cardsGrid"></section>
   </div>
 
@@ -656,6 +695,7 @@
       let state = loadState();
       let editingId = null;
       let expandedMain = null;
+      let homeSearchQuery = "";
       let catMode = "main";
       let pendingDelete = null;
       let manageDraftMain = null;
@@ -820,7 +860,9 @@
         };
 
         const inSub = state.activeSub !== "Alle";
-        const scopeItems = inSub ? mainItems.filter(i => i.sub === state.activeSub) : mainItems;
+        const scopeItems = !showSubAndType
+          ? state.items
+          : (inSub ? mainItems.filter(i => i.sub === state.activeSub) : mainItems);
         const owned = scopeItems.filter(i => i.status === "owned").length;
         const shipping = scopeItems.filter(i => i.status === "shipping").length;
         const missing = scopeItems.filter(i => i.status === "wishlist").length;
@@ -829,11 +871,14 @@
         const openMax = openItems.reduce((s, i) => s + (i.max || 0), 0);
         const pct = scopeItems.length ? Math.round((owned / scopeItems.length) * 100) : 0;
         const activeFilter = inSub ? state.statusFilter : "all";
+        const summaryHeading = !showSubAndType
+          ? "Gesamte Sammlung"
+          : ((state.mainIcons && state.mainIcons[state.activeMain]) || "📁") + " " + state.activeMain + (inSub ? " · " + state.activeSub : "");
 
         document.getElementById("summaryCard").innerHTML = `
           <div class="summary-top">
             <div class="summary-title">
-              <span>${escapeAttr((state.mainIcons && state.mainIcons[state.activeMain]) || "📁")} ${escapeAttr(state.activeMain)}${inSub ? " · " + escapeAttr(state.activeSub) : ""}</span>
+              <span>${escapeAttr(summaryHeading)}</span>
               <span class="counts">
                 <button type="button" class="status-filter-btn ${activeFilter === "all" ? "active" : ""}" data-status="all">Alle ${scopeItems.length}</button>
                 <button type="button" class="status-filter-btn ${activeFilter === "wishlist" ? "active" : ""}" data-status="wishlist">❌ ${missing}</button>
@@ -844,8 +889,8 @@
 
           </div>
           <div class="summary-mid">
-            <div>Offen: <span class="price-pill">${fmtEur(openMin)}–${fmtEur(openMax)}</span> <span style="color:var(--muted); margin-left:6px;">${pct}%</span></div>
-            <div style="font-size:0.78rem; color:var(--muted);">${activeSubStyle ? "Stil: " + escapeAttr(activeSubStyle) : "Nur diese Kategorie"}</div>
+            <div>${!showSubAndType ? "Gesamtpreis offen" : "Offen"}: <span class="price-pill">${fmtEur(openMin)}–${fmtEur(openMax)}</span> <span style="color:var(--muted); margin-left:6px;">${pct}%</span></div>
+            <div style="font-size:0.78rem; color:var(--muted);">${!showSubAndType ? "Hauptkategorie antippen zum Öffnen" : (activeSubStyle ? "Stil: " + escapeAttr(activeSubStyle) : "Nur diese Kategorie")}</div>
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           <div class="summary-foot">
@@ -872,12 +917,133 @@
           openModal("themeModal");
         };
 
+        const searchWrap = document.getElementById("searchWrap");
+        const searchInput = document.getElementById("homeSearchInput");
+        const searchClear = document.getElementById("homeSearchClear");
+        const catTiles = document.getElementById("catTiles");
         const grid = document.getElementById("cardsGrid");
+
         if (!showSubAndType) {
-          grid.style.display = "none";
-          grid.innerHTML = "";
+          searchWrap.style.display = "flex";
+          if (searchInput.value !== homeSearchQuery) searchInput.value = homeSearchQuery;
+          searchClear.style.display = homeSearchQuery ? "inline-flex" : "none";
+          searchInput.oninput = () => {
+            homeSearchQuery = searchInput.value;
+            render();
+          };
+          searchClear.onclick = () => {
+            homeSearchQuery = "";
+            searchInput.value = "";
+            render();
+          };
+
+          catTiles.style.display = "grid";
+          catTiles.innerHTML = mains.map(m => {
+            const mItems = state.items.filter(i => i.main === m);
+            const mOwned = mItems.filter(i => i.status === "owned").length;
+            const mShip = mItems.filter(i => i.status === "shipping").length;
+            const mWish = mItems.filter(i => i.status === "wishlist").length;
+            const mOpen = mItems.filter(i => i.status !== "owned");
+            const mMin = mOpen.reduce((s, i) => s + (i.min || 0), 0);
+            const mMax = mOpen.reduce((s, i) => s + (i.max || 0), 0);
+            const mPct = mItems.length ? Math.round((mOwned / mItems.length) * 100) : 0;
+            const icon = (state.mainIcons && state.mainIcons[m]) || "📁";
+            return `<button type="button" class="cat-tile" data-open-main="${escapeAttr(m)}">
+              <div class="cat-tile-top">
+                <span class="cat-tile-name"><span>${escapeAttr(icon)}</span><span>${escapeAttr(m)}</span></span>
+                <span class="cat-tile-pct">${mPct}%</span>
+              </div>
+              <div class="cat-tile-counts">
+                <span>❌ ${mWish}</span>
+                <span>🚚 ${mShip}</span>
+                <span>✅ ${mOwned}</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${mPct}%"></div></div>
+              <div class="cat-tile-price">${fmtEur(mMin)}–${fmtEur(mMax)}</div>
+            </button>`;
+          }).join("");
+          catTiles.querySelectorAll("[data-open-main]").forEach(btn => {
+            btn.onclick = () => {
+              state.activeMain = btn.dataset.openMain;
+              state.activeSub = "Alle";
+              state.activeType = "Alle";
+              state.statusFilter = "all";
+              expandedMain = state.activeMain;
+              save(); render();
+            };
+          });
+
+          const q = homeSearchQuery.trim().toLowerCase();
+          if (!q) {
+            grid.style.display = "none";
+            grid.innerHTML = "";
+            return;
+          }
+          grid.style.display = "";
+          const filtered = state.items.filter(it =>
+            String(it.name || "").toLowerCase().includes(q) ||
+            String(it.sub || "").toLowerCase().includes(q) ||
+            String(it.type || "").toLowerCase().includes(q) ||
+            String(it.main || "").toLowerCase().includes(q)
+          );
+          if (!filtered.length) {
+            grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">Keine Treffer für „${escapeAttr(homeSearchQuery.trim())}“.</div>`;
+            return;
+          }
+          grid.innerHTML = filtered.map(it => {
+            const enc = encodeURIComponent(it.name);
+            const idealoUrl = "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc;
+            const ebayUrl = "https://www.ebay.de/sch/i.html?_nkw=" + enc;
+            const cardStyle = getSubStyle(it.sub, it.main);
+            const stLabel = it.status === "owned" ? "✅ Hab ich" : it.status === "shipping" ? "🚚 Bestellt" : "❌ Fehlt";
+            const attrs = [
+              `data-status="${escapeAttr(it.status)}"`,
+              cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""
+            ].filter(Boolean).join(" ");
+            return `<article class="item-card" ${attrs}>
+              <div class="thumb" data-cycle="${escapeAttr(it.id)}" title="Status wechseln">
+                <span class="thumb-emoji">${escapeAttr(defaultThumbEmoji(it))}</span>
+                <span class="sub-tag">${escapeAttr(it.sub)}</span>
+              </div>
+              <div class="card-body">
+                <div class="item-title" data-edit="${escapeAttr(it.id)}">${escapeAttr(it.name)}</div>
+                <div class="item-type">${escapeAttr(it.type)}</div>
+                <div class="card-footer">
+                  <div class="card-footer-top">
+                    <span class="price-label">${fmtPriceRange(it)}</span>
+                    <span class="status-pill">${stLabel}</span>
+                  </div>
+                  <div class="compare-group">
+                    <a class="compare-link idealo" href="${escapeAttr(idealoUrl)}" target="_blank" rel="noopener noreferrer">Idealo</a>
+                    <a class="compare-link" href="${escapeAttr(ebayUrl)}" target="_blank" rel="noopener noreferrer">eBay</a>
+                  </div>
+                </div>
+              </div>
+            </article>`;
+          }).join("");
+          const findItemByAttrIdS = rawId => state.items.find(x => String(x.id) === String(rawId));
+          grid.querySelectorAll("[data-cycle]").forEach(btn => {
+            btn.onclick = () => {
+              const it = findItemByAttrIdS(btn.dataset.cycle);
+              if (!it) return;
+              const order = ["wishlist", "shipping", "owned"];
+              it.status = order[(order.indexOf(it.status) + 1) % order.length];
+              save(); render();
+            };
+          });
+          grid.querySelectorAll("[data-edit]").forEach(el => {
+            el.onclick = () => {
+              const it = findItemByAttrIdS(el.dataset.edit);
+              if (!it) return;
+              openEditor(it.id);
+            };
+          });
           return;
         }
+
+        searchWrap.style.display = "none";
+        catTiles.style.display = "none";
+        catTiles.innerHTML = "";
         grid.style.display = "";
 
         const filtered = scopeItems.filter(it => {
