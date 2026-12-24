@@ -41,7 +41,7 @@
       --card-bg: #191129; --font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --thumb-grad: repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 2px, transparent 2px, transparent 5px), linear-gradient(145deg, #2e1065, #9d174d 62%, #0f172a);
     }
-    body[data-theme="retro"] .item-card {
+    body[data-theme="retro"]:not([data-status-accents="on"]) .item-card {
       box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.16), 0 8px 24px rgba(0, 0, 0, 0.35);
     }
     body[data-theme="retro"] .summary-card {
@@ -225,13 +225,38 @@
 
     .item-card {
       background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
-      overflow: hidden; display: flex; flex-direction: column;
+      overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    body[data-status-accents="on"] .item-card[data-status="owned"] {
+      border-color: rgba(34, 197, 94, 0.58);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.22), 0 8px 22px rgba(34, 197, 94, 0.12);
+    }
+    body[data-status-accents="on"] .item-card[data-status="shipping"] {
+      border-color: rgba(245, 158, 11, 0.65);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.26), 0 8px 22px rgba(245, 158, 11, 0.14);
+    }
+    body[data-status-accents="on"] .item-card[data-status="wishlist"] {
+      border-color: rgba(239, 68, 68, 0.55);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.2), 0 8px 22px rgba(239, 68, 68, 0.11);
+    }
+    .status-pill {
+      display: none; align-items: center; gap: 4px; font-size: 0.7rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px; border: 1px solid transparent;
+    }
+    body[data-status-accents="on"] .status-pill { display: inline-flex; }
+    body[data-status-accents="on"] .item-card[data-status="owned"] .status-pill {
+      color: #86efac; background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.38);
+    }
+    body[data-status-accents="on"] .item-card[data-status="shipping"] .status-pill {
+      color: #fcd34d; background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.42);
+    }
+    body[data-status-accents="on"] .item-card[data-status="wishlist"] .status-pill {
+      color: #fca5a5; background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.38);
     }
     .thumb {
       position: relative; aspect-ratio: 1 / 0.88; background: var(--thumb-grad);
       display: grid; place-items: center; overflow: hidden;
     }
-    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .thumb-emoji { font-size: 2.3rem; opacity: 0.95; user-select: none; }
     .sub-tag {
       position: absolute; top: 9px; left: 9px; background: rgba(10, 13, 20, 0.78); color: #f8fafc;
@@ -248,7 +273,7 @@
     .item-type { font-size: 0.78rem; color: var(--muted); }
     .card-footer { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
     .price-label { font-size: 0.82rem; font-weight: 700; color: var(--text); white-space: nowrap; }
-    .compare-group { display: inline-flex; gap: 5px; }
+    .compare-group { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .compare-link {
       font-size: 0.72rem; font-weight: 700; text-decoration: none; padding: 4px 7px;
       border-radius: 7px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
@@ -346,6 +371,13 @@
         <button type="button" class="btn" data-set-theme="cards">Karten</button>
         <button type="button" class="btn" data-set-theme="default">Clean Dark</button>
       </div>
+      <div style="border-top:1px solid var(--border); padding-top:12px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <div style="font-size:0.85rem; font-weight:700;">Status-Rahmen &amp; Glow</div>
+          <div style="font-size:0.75rem; color:var(--muted);">✅ Grün · 🚚 Amber · ❌ Rot auf Karten</div>
+        </div>
+        <button type="button" class="btn" id="toggleStatusAccentsBtn">Aus</button>
+      </div>
       <div id="subStyleBox" style="border-top:1px solid var(--border); padding-top:12px;">
         <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Stil für Unterkategorie: <strong id="subStyleTarget">Alle</strong></div>
         <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
@@ -441,9 +473,6 @@
             </select>
           </label>
           <label class="field">Eigenes Emoji<input id="fEmojiCustom" placeholder="z. B. 🎁 oder 🏆" maxlength="16" /></label>
-          <label class="field full">Bild-URL (optional, http/https/data:image)<input id="fImg" placeholder="https://..." /></label>
-          <label class="field full">Link / URL (optional, http/https)<input id="fUrl" placeholder="https://..." /></label>
-          <label class="field full">Notiz (optional)<input id="fNote" placeholder="z. B. Zustand, OVP, Hinweis..." /></label>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn" id="deleteItemBtn" style="color:var(--wish); display:none;">Löschen</button>
@@ -528,6 +557,7 @@
         activeType: "Alle",
         statusFilter: "all",
         lastBackup: null,
+        statusAccents: false,
         types: ["Spiel", "Zubehör", "Karte", "Parfum", "Pflege"],
         mainIcons: { "Konsolen": "🎮", "Karten": "🃏", "Zubehör": "🧩", "Kosmetik": "🧴" },
         subStyles: Object.assign({}, AUTO_SUB_STYLES),
@@ -590,6 +620,7 @@
           if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return cloneDefault();
           const def = cloneDefault();
           return Object.assign(def, parsed, {
+            statusAccents: typeof parsed.statusAccents === "boolean" ? parsed.statusAccents : false,
             mainIcons: (parsed.mainIcons && typeof parsed.mainIcons === "object" && !Array.isArray(parsed.mainIcons))
               ? Object.assign({}, def.mainIcons, parsed.mainIcons) : def.mainIcons,
             subStyles: (parsed.subStyles && typeof parsed.subStyles === "object" && !Array.isArray(parsed.subStyles))
@@ -612,9 +643,9 @@
                 min: normP(x.min),
                 max: normP(x.max),
                 name: String(x.name).trim(),
-                img: x.img ? (safeImgSrc(x.img) || undefined) : undefined,
-                url: x.url ? (safeHttpUrl(x.url) || undefined) : undefined,
-                note: x.note ? String(x.note).trim() || undefined : undefined
+                img: undefined,
+                url: undefined,
+                note: undefined
               });
             }) : def.items
           });
@@ -645,23 +676,6 @@
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;");
       }
-      function safeHttpUrl(val) {
-        const s = String(val == null ? "" : val).trim();
-        if (!s) return "";
-        try {
-          const u = new URL(s, window.location.href);
-          return (u.protocol === "http:" || u.protocol === "https:") ? u.href : "";
-        } catch (e) {
-          return "";
-        }
-      }
-      function safeImgSrc(val) {
-        const s = String(val == null ? "" : val).trim();
-        if (!s) return "";
-        if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/i.test(s)) return s;
-        return safeHttpUrl(s);
-      }
-
       function toast(msg) {
         const el = document.getElementById("toast");
         el.textContent = msg; el.classList.add("show");
@@ -727,6 +741,12 @@
 
       function render() {
         document.body.dataset.theme = state.theme === "default" ? "" : state.theme;
+        document.body.dataset.statusAccents = state.statusAccents ? "on" : "off";
+        const accentBtn = document.getElementById("toggleStatusAccentsBtn");
+        if (accentBtn) {
+          accentBtn.textContent = state.statusAccents ? "An" : "Aus";
+          accentBtn.classList.toggle("primary", Boolean(state.statusAccents));
+        }
         const mains = getMainCategories();
         if (mains.indexOf(state.activeMain) === -1) state.activeMain = mains[0] || "Konsolen";
 
@@ -859,20 +879,24 @@
           const idealoUrl = "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc;
           const ebayUrl = "https://www.ebay.de/sch/i.html?_nkw=" + enc;
           const cardStyle = getSubStyle(it.sub, it.main);
-          return `<article class="item-card" ${cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""}>
+          const stLabel = it.status === "owned" ? "✅ Hab ich" : it.status === "shipping" ? "🚚 Bestellt" : "❌ Fehlt";
+          const attrs = [
+            `data-status="${escapeAttr(it.status)}"`,
+            cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""
+          ].filter(Boolean).join(" ");
+          return `<article class="item-card" ${attrs}>
             <div class="thumb">
-              ${safeImgSrc(it.img) ? `<img src="${escapeAttr(safeImgSrc(it.img))}" alt="${escapeAttr(it.name)}" loading="lazy" />` : `<span class="thumb-emoji">${escapeAttr(defaultThumbEmoji(it))}</span>`}
+              <span class="thumb-emoji">${escapeAttr(defaultThumbEmoji(it))}</span>
               <span class="sub-tag">${escapeAttr(it.sub)}</span>
               <button type="button" class="status-dot-btn" data-cycle="${escapeAttr(it.id)}" title="Status wechseln">${statusIcon(it.status)}</button>
             </div>
             <div class="card-body">
               <div class="item-title" data-edit="${escapeAttr(it.id)}">${escapeAttr(it.name)}</div>
               <div class="item-type">${escapeAttr(it.type)}</div>
-              ${it.note ? `<div class="item-type" style="color:var(--muted); font-size:0.74rem;">${escapeAttr(it.note)}</div>` : ""}
               <div class="card-footer">
                 <span class="price-label">${fmtPriceRange(it)}</span>
                 <div class="compare-group">
-                  ${safeHttpUrl(it.url) ? `<a class="compare-link" href="${escapeAttr(safeHttpUrl(it.url))}" target="_blank" rel="noopener noreferrer">Link</a>` : ""}
+                  <span class="status-pill">${stLabel}</span>
                   <a class="compare-link idealo" href="${escapeAttr(idealoUrl)}" target="_blank" rel="noopener noreferrer">Idealo</a>
                   <a class="compare-link" href="${escapeAttr(ebayUrl)}" target="_blank" rel="noopener noreferrer">eBay</a>
                 </div>
@@ -938,9 +962,6 @@
           document.getElementById("fStatus").value = it.status;
           document.getElementById("fMin").value = it.min != null ? it.min : "";
           document.getElementById("fMax").value = it.max != null ? it.max : "";
-          document.getElementById("fImg").value = it.img || "";
-          document.getElementById("fUrl").value = it.url || "";
-          document.getElementById("fNote").value = it.note || "";
           const presetEmojis = ["🎮","💿","🟢","📕","📀","🕹️","⌚","🃏","🗿","🧴","✨"];
           if (it.emoji && presetEmojis.indexOf(it.emoji) !== -1) {
             document.getElementById("fEmoji").value = it.emoji;
@@ -1008,9 +1029,6 @@
           min: (minV === "" || !Number.isFinite(Number(minV))) ? null : Number(minV),
           max: (maxV === "" || !Number.isFinite(Number(maxV))) ? null : Number(maxV),
           emoji: (document.getElementById("fEmojiCustom").value.trim() || document.getElementById("fEmoji").value || undefined),
-          img: safeImgSrc(document.getElementById("fImg").value) || undefined,
-          url: safeHttpUrl(document.getElementById("fUrl").value) || undefined,
-          note: document.getElementById("fNote").value.trim() || undefined,
         };
         if (payload.min != null && payload.max != null && payload.max < payload.min) {
           toast("Max-Preis darf nicht kleiner als Min-Preis sein");
@@ -1052,6 +1070,12 @@
       document.querySelectorAll("[data-set-theme]").forEach(btn => {
         btn.onclick = () => { state.theme = btn.dataset.setTheme; save(); closeModal("themeModal"); render(); toast("Basis-Design geändert"); };
       });
+      document.getElementById("toggleStatusAccentsBtn").onclick = () => {
+        state.statusAccents = !state.statusAccents;
+        save();
+        render();
+        toast(state.statusAccents ? "Status-Rahmen aktiviert" : "Status-Rahmen deaktiviert");
+      };
       document.querySelectorAll("[data-set-substyle]").forEach(btn => {
         btn.onclick = () => {
           if (state.activeSub === "Alle") return;
@@ -1114,11 +1138,11 @@
           const s = String(v == null ? "" : v);
           return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
         };
-        const header = ["Hauptkategorie","Unterkategorie","Typ","Name","Status","Min","Max","URL","Notiz","Emoji","Bild"].join(";");
+        const header = ["Hauptkategorie","Unterkategorie","Typ","Name","Status","Min","Max","Emoji"].join(";");
         const rows = state.items.map(it => [
           it.main, it.sub, it.type, it.name, it.status,
           it.min != null ? it.min : "", it.max != null ? it.max : "",
-          it.url || "", it.note || "", it.emoji || "", it.img || ""
+          it.emoji || ""
         ].map(escCsv).join(";"));
         const csv = "\uFEFF" + [header].concat(rows).join("\r\n");
         let downloaded = false;
@@ -1398,10 +1422,7 @@
                 min: normPriceArr(x.min),
                 max: normPriceArr(x.max),
                 name: String(x.name).trim(),
-                emoji: x.emoji ? (String(x.emoji).trim().slice(0, 16) || undefined) : undefined,
-                img: safeImgSrc(x.img) || undefined,
-                url: safeHttpUrl(x.url) || undefined,
-                note: x.note ? String(x.note).trim() || undefined : undefined
+                emoji: x.emoji ? (String(x.emoji).trim().slice(0, 16) || undefined) : undefined
               }));
               if (!imported.length) { toast("JSON-Array leer"); return false; }
               const seen = new Set(state.items.map(i => `${(i.main||"").toLowerCase()}::${(i.sub||"").toLowerCase()}::${(i.type||"").toLowerCase()}::${(i.name||"").toLowerCase()}`));
@@ -1455,10 +1476,7 @@
                 min: normPrice(x.min),
                 max: normPrice(x.max),
                 name: String(x.name).trim(),
-                emoji: x.emoji ? (String(x.emoji).trim().slice(0, 16) || undefined) : undefined,
-                img: safeImgSrc(x.img) || undefined,
-                url: safeHttpUrl(x.url) || undefined,
-                note: x.note ? String(x.note) : undefined
+                emoji: x.emoji ? (String(x.emoji).trim().slice(0, 16) || undefined) : undefined
               }));
             const seenFull = new Set();
             const dedupFullItems = normItems.filter(it => {
@@ -1572,11 +1590,12 @@
           const h0 = (parts[0] || "").toLowerCase();
           if (i === 0 && (h0.indexOf("haupt") === 0 || h0 === "titel")) continue;
           if (delim === "," && parts.length >= 4 && (parts[3].indexOf("Fehlt") !== -1 || parts[3].indexOf("Habe") !== -1 || parts[3].indexOf("Bestellt") !== -1 || parts[3].indexOf("✅") !== -1 || parts[3].indexOf("❌") !== -1 || parts[3].indexOf("🚚") !== -1)) {
-            const [title, cat, typ, stRaw, minP, maxP, link, note, emoji, img] = parts;
+            const [title, cat, typ, stRaw, minP, maxP, emojiLegacy] = parts;
             if (!title) continue;
             const main = mapNotionMain(cat, typ);
             const finalSub = cat || "Allgemein";
             const finalType = (typ && typ.toLowerCase() !== "sonstiges") ? typ : (main === "Karten" ? "Karte" : main === "Kosmetik" ? "Parfum" : main === "Zubehör" ? "Zubehör" : "Spiel");
+            const emojiVal = parts.length >= 10 ? parts[8] : emojiLegacy;
             parsedRows.push({
               id: nextId(),
               main,
@@ -1586,25 +1605,20 @@
               min: parseNum(minP),
               max: parseNum(maxP),
               name: title,
-              url: safeHttpUrl(link) || undefined,
-              note: note || undefined,
-              emoji: emoji ? (String(emoji).trim().slice(0, 16) || undefined) : undefined,
-              img: safeImgSrc(img) || undefined
+              emoji: emojiVal ? (String(emojiVal).trim().slice(0, 16) || undefined) : undefined
             });
           } else {
-            const [main, sub, type, name, status, min, max, url, note, emoji, img] = parts;
+            const [main, sub, type, name, status, min, max, emojiLegacy] = parts;
             if (!name) continue;
             const finalMain = main || state.activeMain;
             const finalSub = sub || "Allgemein";
             const finalType = type || "Spiel";
+            const emojiVal = parts.length >= 11 ? parts[9] : emojiLegacy;
             parsedRows.push({
               id: nextId(), main: finalMain, sub: finalSub, type: finalType,
               status: ["owned", "shipping", "wishlist"].indexOf(status) !== -1 ? status : "wishlist",
               min: parseNum(min), max: parseNum(max), name,
-              url: safeHttpUrl(url) || undefined,
-              note: note ? String(note).trim() || undefined : undefined,
-              emoji: emoji ? (String(emoji).trim().slice(0, 16) || undefined) : undefined,
-              img: safeImgSrc(img) || undefined
+              emoji: emojiVal ? (String(emojiVal).trim().slice(0, 16) || undefined) : undefined
             });
           }
         }
