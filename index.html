@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Meine Sammlung (v17)</title>
+  <title>Meine Sammlung (v18)</title>
   <meta name="theme-color" content="#2563eb" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src https://generativelanguage.googleapis.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self';" />
@@ -447,7 +447,7 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .empty { background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); padding: 28px; text-align: center; color: var(--muted); }
-        .ai-tabs {
+    .ai-tabs {
       display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
       margin-bottom: 12px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
     }
@@ -481,7 +481,7 @@
       margin-bottom: 10px; padding: 8px 10px; border-radius: 10px;
       background: var(--accent-soft); border: 1px solid var(--border);
     }
-.scan-preview {
+    .scan-preview {
       width: 100%; max-height: 240px; object-fit: contain; border-radius: 12px;
       border: 1px solid var(--border); background: var(--surface-2); display: none;
     }
@@ -542,13 +542,14 @@
     </div>
 
     <div class="chips-row" id="mainCatRow"></div>
+    <div class="chips-row" id="upperCatRow"></div>
     <div class="chips-row" id="subCatRow"></div>
     <div class="chips-row" id="typeRow"></div>
 
     <section class="summary-card" id="summaryCard"></section>
     <div class="search-wrap is-hidden" id="searchWrap">
       <span aria-hidden="true">🔍</span>
-      <input type="search" id="homeSearchInput" placeholder="Sammlung durchsuchen (Name, Unterkategorie, Typ)..." autocomplete="off" />
+      <input type="search" id="homeSearchInput" placeholder="Sammlung durchsuchen (Name, Ober-/Unterkategorie, Typ)..." autocomplete="off" />
       <button type="button" class="search-clear is-hidden" id="homeSearchClear">✕</button>
     </div>
     <section class="cat-tiles" id="catTiles"></section>
@@ -631,7 +632,7 @@
           <input type="file" id="fileInput" accept=".json,.csv,text/csv,application/json" class="is-hidden" />
         </label>
         <label class="field">Oder JSON / CSV-Text einfügen (Hauptkategorie;Oberkategorie;Unterkategorie;Typ;Name;Status;Min;Max;Emoji)
-          <textarea class="import-area" id="importText" placeholder="Konsolen;PS1;Spiel;Silent Hill;wishlist;90;160"></textarea>
+          <textarea class="import-area" id="importText" placeholder="Konsolen;PlayStation;PS1;Spiel;Silent Hill;wishlist;90;160"></textarea>
         </label>
       </div>
       <div class="modal-actions">
@@ -711,6 +712,15 @@
           </div>
         </div>
         <div class="manage-card">
+          <div class="manage-label">Oberkategorie (in <strong id="mgUpperMainLabel"></strong>) umbenennen / entfernen</div>
+          <div class="manage-row">
+            <select id="mgUpperSel" class="manage-select"></select>
+            <input id="mgUpperName" class="manage-input" placeholder="Neuer Name" />
+            <button type="button" class="btn primary" id="mgUpperRenameBtn">Umbenennen</button>
+            <button type="button" class="btn danger-text" id="mgUpperDeleteBtn">Entfernen</button>
+          </div>
+        </div>
+        <div class="manage-card">
           <div class="manage-label">Unterkategorie (in <strong id="mgSubMainLabel"></strong>) umbenennen / löschen</div>
           <div class="manage-row">
             <select id="mgSubSel" class="manage-select"></select>
@@ -744,7 +754,7 @@
     </div>
   </div>
 
-    <!-- KI-Fotoerkennung Modal -->
+  <!-- KI-Fotoerkennung Modal -->
   <div class="modal-backdrop" id="scanModal" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
     <div class="modal-box">
       <div class="modal-head"><strong id="scanModalTitle">📷 Foto-Erkennung (optional)</strong><button type="button" class="btn" data-close="scanModal" aria-label="Schließen">✕</button></div>
@@ -802,7 +812,7 @@
     </div>
   </div>
 
-    <!-- KI-Assistent Hub Modal -->
+  <!-- KI-Assistent Hub Modal -->
   <div class="modal-backdrop" id="aiHubModal" role="dialog" aria-modal="true" aria-labelledby="aiHubTitle">
     <div class="modal-box">
       <div class="modal-head">
@@ -891,6 +901,7 @@
       const DEFAULT_STATE = {
         theme: "console",
         activeMain: "Konsolen",
+        activeUpper: "Alle",
         activeSub: "Alle",
         activeType: "Alle",
         statusFilter: "all",
@@ -918,21 +929,21 @@
           "Kosmetik::Parfum": ["Parfum"]
         },
         items: [
-          { id: "1", main: "Konsolen", sub: "PS1", type: "Spiel", status: "wishlist", min: 90, max: 160, name: "Silent Hill" },
-          { id: "2", main: "Konsolen", sub: "PS1", type: "Spiel", status: "wishlist", min: 10, max: 20, name: "Croc 2" },
-          { id: "3", main: "Konsolen", sub: "PS1", type: "Spiel", status: "owned", min: null, max: null, name: "Rayman" },
-          { id: "4", main: "Konsolen", sub: "PS2", type: "Spiel", status: "wishlist", min: 16, max: 30, name: "Akte-X" },
-          { id: "5", main: "Konsolen", sub: "PS2", type: "Spiel", status: "wishlist", min: 10, max: 20, name: "Family Guy" },
-          { id: "6", main: "Konsolen", sub: "PS2", type: "Spiel", status: "owned", min: null, max: null, name: "Resident Evil 4" },
-          { id: "7", main: "Konsolen", sub: "PS3", type: "Spiel", status: "wishlist", min: 8, max: 18, name: "Fear" },
-          { id: "8", main: "Konsolen", sub: "PS3", type: "Spiel", status: "wishlist", min: 25, max: 45, name: "Silent Hill HD Coll." },
-          { id: "9", main: "Konsolen", sub: "PS4", type: "Spiel", status: "shipping", min: null, max: null, name: "Kin.Hear.All in One" },
-          { id: "10", main: "Konsolen", sub: "PS4", type: "Spiel", status: "wishlist", min: 60, max: 99, name: "Final Fantasy 1-6" },
-          { id: "11", main: "Konsolen", sub: "PS5", type: "Spiel", status: "shipping", min: null, max: null, name: "Forza Horizon 6" },
-          { id: "12", main: "Konsolen", sub: "GameCube", type: "Spiel", status: "wishlist", min: 80, max: 150, name: "Four Swords Adv." },
-          { id: "13", main: "Konsolen", sub: "Game Boy", type: "Spiel", status: "wishlist", min: 110, max: 180, name: "Pok. Smaragd" },
-          { id: "14", main: "Konsolen", sub: "DS", type: "Spiel", status: "wishlist", min: 70, max: 115, name: "Pok. Team Him" },
-          { id: "15", main: "Konsolen", sub: "Switch 2", type: "Spiel", status: "wishlist", min: 50, max: 70, name: "Hyr. Warr. 2" },
+          { id: "1", main: "Konsolen", upper: "PlayStation", sub: "PS1", type: "Spiel", status: "wishlist", min: 90, max: 160, name: "Silent Hill" },
+          { id: "2", main: "Konsolen", upper: "PlayStation", sub: "PS1", type: "Spiel", status: "wishlist", min: 10, max: 20, name: "Croc 2" },
+          { id: "3", main: "Konsolen", upper: "PlayStation", sub: "PS1", type: "Spiel", status: "owned", min: null, max: null, name: "Rayman" },
+          { id: "4", main: "Konsolen", upper: "PlayStation", sub: "PS2", type: "Spiel", status: "wishlist", min: 16, max: 30, name: "Akte-X" },
+          { id: "5", main: "Konsolen", upper: "PlayStation", sub: "PS2", type: "Spiel", status: "wishlist", min: 10, max: 20, name: "Family Guy" },
+          { id: "6", main: "Konsolen", upper: "PlayStation", sub: "PS2", type: "Spiel", status: "owned", min: null, max: null, name: "Resident Evil 4" },
+          { id: "7", main: "Konsolen", upper: "PlayStation", sub: "PS3", type: "Spiel", status: "wishlist", min: 8, max: 18, name: "Fear" },
+          { id: "8", main: "Konsolen", upper: "PlayStation", sub: "PS3", type: "Spiel", status: "wishlist", min: 25, max: 45, name: "Silent Hill HD Coll." },
+          { id: "9", main: "Konsolen", upper: "PlayStation", sub: "PS4", type: "Spiel", status: "shipping", min: null, max: null, name: "Kin.Hear.All in One" },
+          { id: "10", main: "Konsolen", upper: "PlayStation", sub: "PS4", type: "Spiel", status: "wishlist", min: 60, max: 99, name: "Final Fantasy 1-6" },
+          { id: "11", main: "Konsolen", upper: "PlayStation", sub: "PS5", type: "Spiel", status: "shipping", min: null, max: null, name: "Forza Horizon 6" },
+          { id: "12", main: "Konsolen", upper: "Nintendo", sub: "GameCube", type: "Spiel", status: "wishlist", min: 80, max: 150, name: "Four Swords Adv." },
+          { id: "13", main: "Konsolen", upper: "Nintendo", sub: "Game Boy", type: "Spiel", status: "wishlist", min: 110, max: 180, name: "Pok. Smaragd" },
+          { id: "14", main: "Konsolen", upper: "Nintendo", sub: "DS", type: "Spiel", status: "wishlist", min: 70, max: 115, name: "Pok. Team Him" },
+          { id: "15", main: "Konsolen", upper: "Nintendo", sub: "Switch 2", type: "Spiel", status: "wishlist", min: 50, max: 70, name: "Hyr. Warr. 2" },
           { id: "101", main: "Karten", sub: "HGSS", type: "Karte", status: "wishlist", min: 50, max: 379, name: "Garados (HS 123)" },
           { id: "102", main: "Karten", sub: "HGSS", type: "Karte", status: "wishlist", min: 25, max: 175, name: "Lugia (HGSS 02)" },
           { id: "103", main: "Karten", sub: "DP & Platin", type: "Karte", status: "shipping", min: 77, max: 200, name: "Libelldra LV.X (RR 105)" },
@@ -972,7 +983,7 @@
         const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
         return Number.isFinite(n) && n >= 0 ? n : null;
       }
-            function sanitizeEmoji(raw) {
+      function sanitizeEmoji(raw) {
         if (raw == null) return undefined;
         const s = String(raw).trim();
         if (!s || s.length > 32) return undefined;
@@ -980,7 +991,7 @@
         return s;
       }
       function itemDedupKey(it) {
-        return `${String(it.main || "").toLowerCase()}::${String(it.upper || "").toLowerCase()}::${String(it.sub || "").toLowerCase()}::${String(it.type || "").toLowerCase()}::${String(it.name || "").toLowerCase()}`;
+        return `${String(it.main || "").toLowerCase()}::${String(it.sub || "").toLowerCase()}::${String(it.type || "").toLowerCase()}::${String(it.name || "").toLowerCase()}`;
       }
       function itemFuzzyNameKey(it) {
         return String(it.name || "")
@@ -992,7 +1003,7 @@
       }
       function normalizeItem(x, fallbackMain) {
         const emoji = sanitizeEmoji(x.emoji);
-        const upper = String(x.upper || x.group || "").trim();
+        const upper = String(x.upper || x.group || x.parent || "").trim();
         let pMin = normalizePrice(x.min);
         let pMax = normalizePrice(x.max);
         if (pMin != null && pMax != null && pMax < pMin) { const t = pMin; pMin = pMax; pMax = t; }
@@ -1021,6 +1032,7 @@
           return safeMergeObj(def, {
             theme: (typeof parsed.theme === "string" && parsed.theme) ? parsed.theme : def.theme,
             activeMain: (typeof parsed.activeMain === "string" && parsed.activeMain) ? parsed.activeMain : def.activeMain,
+            activeUpper: (typeof parsed.activeUpper === "string" && parsed.activeUpper) ? parsed.activeUpper : "Alle",
             activeSub: (typeof parsed.activeSub === "string" && parsed.activeSub) ? parsed.activeSub : def.activeSub,
             activeType: (typeof parsed.activeType === "string" && parsed.activeType) ? parsed.activeType : def.activeType,
             statusFilter: (typeof parsed.statusFilter === "string" && parsed.statusFilter) ? parsed.statusFilter : def.statusFilter,
@@ -1316,6 +1328,7 @@
               expandedMain = expandedMain === clickedMain ? null : clickedMain;
             } else {
               state.activeMain = clickedMain;
+              state.activeUpper = "Alle";
               state.activeSub = "Alle";
               state.activeType = "Alle";
               state.statusFilter = "all";
@@ -1335,13 +1348,37 @@
         };
 
         const mainItems = state.items.filter(i => i.main === state.activeMain);
-        const subs = ["Alle"].concat(Array.from(new Set(mainItems.map(i => i.sub))));
+        const upperValues = Array.from(new Set(mainItems.map(i => (i.upper || "").trim()).filter(Boolean)));
+        const hasUppers = upperValues.length > 0;
+        const uppers = ["Alle"].concat(upperValues);
+        if (!hasUppers || uppers.indexOf(state.activeUpper) === -1) state.activeUpper = "Alle";
+
+        const showSubAndType = expandedMain === state.activeMain;
+        const upperRow = document.getElementById("upperCatRow");
+        upperRow.classList.toggle("is-hidden", !(showSubAndType && hasUppers));
+        upperRow.innerHTML = `<span class="row-label">Ober:</span>` + uppers.map(u =>
+          `<button type="button" class="chip ${u === state.activeUpper ? "active" : ""}" data-upper="${escapeAttr(u)}">${escapeAttr(u)}</button>`
+        ).join("");
+        upperRow.querySelectorAll("[data-upper]").forEach(btn => {
+          btn.onclick = () => {
+            state.activeUpper = btn.dataset.upper;
+            state.activeSub = "Alle";
+            state.activeType = "Alle";
+            state.statusFilter = "all";
+            save(); render();
+          };
+        });
+
+        const upperFilteredItems = (hasUppers && state.activeUpper !== "Alle")
+          ? mainItems.filter(i => (i.upper || "").trim() === state.activeUpper)
+          : mainItems;
+
+        const subs = ["Alle"].concat(Array.from(new Set(upperFilteredItems.map(i => i.sub))));
         if (subs.indexOf(state.activeSub) === -1) state.activeSub = "Alle";
 
         const activeSubStyle = getSubStyle(state.activeSub, state.activeMain);
         document.body.dataset.substyle = activeSubStyle;
 
-        const showSubAndType = expandedMain === state.activeMain;
         const subRow = document.getElementById("subCatRow");
         subRow.classList.toggle("is-hidden", !showSubAndType);
         subRow.innerHTML = `<span class="row-label">Unter:</span>` + subs.map(s =>
@@ -1351,15 +1388,16 @@
           btn.onclick = () => {
             state.activeSub = btn.dataset.sub;
             if (state.activeSub === "Alle") state.statusFilter = "all";
-            const nextScope = state.activeSub !== "Alle" ? mainItems.filter(i => i.sub === state.activeSub) : mainItems;
+            const nextScope = state.activeSub !== "Alle" ? upperFilteredItems.filter(i => i.sub === state.activeSub) : upperFilteredItems;
             const nextTypes = ["Alle"].concat(getTypesForScope(state.activeMain, state.activeSub, nextScope));
             if (nextTypes.indexOf(state.activeType) === -1) state.activeType = "Alle";
             save(); render();
           };
         });
 
+        const inUpper = hasUppers && state.activeUpper !== "Alle";
         const inSubEarly = state.activeSub !== "Alle";
-        const scopeItemsEarly = inSubEarly ? mainItems.filter(i => i.sub === state.activeSub) : mainItems;
+        const scopeItemsEarly = inSubEarly ? upperFilteredItems.filter(i => i.sub === state.activeSub) : upperFilteredItems;
         const scopedTypes = getTypesForScope(state.activeMain, state.activeSub, scopeItemsEarly);
         const types = ["Alle"].concat(scopedTypes);
         if (types.indexOf(state.activeType) === -1) state.activeType = "Alle";
@@ -1383,7 +1421,7 @@
         const inSub = state.activeSub !== "Alle";
         const scopeItems = !showSubAndType
           ? state.items
-          : (inSub ? mainItems.filter(i => i.sub === state.activeSub) : mainItems);
+          : (inSub ? upperFilteredItems.filter(i => i.sub === state.activeSub) : upperFilteredItems);
         const owned = scopeItems.filter(i => i.status === "owned").length;
         const shipping = scopeItems.filter(i => i.status === "shipping").length;
         const missing = scopeItems.filter(i => i.status === "wishlist").length;
@@ -1392,7 +1430,7 @@
         const activeFilter = inSub ? state.statusFilter : "all";
         const summaryHeading = !showSubAndType
           ? "Gesamte Sammlung"
-          : ((state.mainIcons && state.mainIcons[state.activeMain]) || "📁") + " " + state.activeMain + (inSub ? " · " + state.activeSub : "");
+          : ((state.mainIcons && state.mainIcons[state.activeMain]) || "📁") + " " + state.activeMain + (inUpper ? " · " + state.activeUpper : "") + (inSub ? " · " + state.activeSub : "");
 
         const filterCls = st => `status-filter-btn ${activeFilter === st ? "active" : ""} ${!inSub && st !== "all" ? "disabled-hint" : ""}`;
         const priceNoteHtml = priceSummary.missingCount ? ` <span class="price-note">(${priceSummary.missingCount} ohne Preis)</span>` : "";
@@ -1426,6 +1464,7 @@
         if (backBtn) {
           backBtn.onclick = () => {
             expandedMain = null;
+            state.activeUpper = "Alle";
             state.activeSub = "Alle";
             state.activeType = "Alle";
             state.statusFilter = "all";
@@ -1487,6 +1526,7 @@
           catTiles.querySelectorAll("[data-open-main]").forEach(btn => {
             btn.onclick = () => {
               state.activeMain = btn.dataset.openMain;
+              state.activeUpper = "Alle";
               state.activeSub = "Alle";
               state.activeType = "Alle";
               state.statusFilter = "all";
@@ -1586,8 +1626,8 @@
           const aiHint = document.getElementById("aiFormHint");
           if (aiHint) aiHint.textContent = "Füllt Kategorie, Typ, Emoji & Preisspanne vor.";
           mainSel.value = state.activeMain;
+          document.getElementById("fUpper").value = state.activeUpper !== "Alle" ? state.activeUpper : "";
           const initSub = state.activeSub !== "Alle" ? state.activeSub : "";
-          document.getElementById("fUpper").value = "";
           document.getElementById("fSub").value = initSub;
           populateEditorTypes(state.activeMain, initSub, null);
           delBtn.classList.add("is-hidden");
@@ -1633,7 +1673,7 @@
           if (!isPlainObj(state.mainIcons)) state.mainIcons = {};
           const rawIcon = (document.getElementById("catIconInput").value || "📦").trim();
           state.mainIcons[name] = sanitizeEmoji(rawIcon) || "📦";
-          state.activeMain = name; state.activeSub = "Alle"; state.activeType = "Alle"; expandedMain = name;
+          state.activeMain = name; state.activeUpper = "Alle"; state.activeSub = "Alle"; state.activeType = "Alle"; expandedMain = name;
         } else {
           if (state.types.indexOf(name) === -1) state.types.push(name);
           if (state.activeSub && state.activeSub !== "Alle") {
@@ -1816,6 +1856,12 @@
         document.getElementById("mgMainName").value = "";
 
         const curMain = mgMainSel.value;
+        document.getElementById("mgUpperMainLabel").textContent = curMain;
+        const uppers = Array.from(new Set(state.items.filter(i => i.main === curMain).map(i => (i.upper || "").trim()).filter(Boolean)));
+        const mgUpperSel = document.getElementById("mgUpperSel");
+        mgUpperSel.innerHTML = uppers.length ? uppers.map(u => `<option value="${escapeAttr(u)}">${escapeAttr(u)}</option>`).join("") : `<option value="">(keine)</option>`;
+        document.getElementById("mgUpperName").value = "";
+
         document.getElementById("mgSubMainLabel").textContent = curMain;
         const subs = Array.from(new Set(state.items.filter(i => i.main === curMain).map(i => i.sub).concat(
           Object.keys(state.subTypes || {}).filter(k => k.indexOf(curMain + "::") === 0).map(k => k.slice(curMain.length + 2))
@@ -1903,9 +1949,34 @@
           const stillUsedSubs = new Set(state.items.map(i => i.sub));
           removedSubs.forEach(s => { if (!stillUsedSubs.has(s) && Object.prototype.hasOwnProperty.call(state.subStyles, s)) delete state.subStyles[s]; });
           const left = getMainCategories();
-          if (state.activeMain === target) { state.activeMain = left[0] || "Konsolen"; state.activeSub = "Alle"; if (expandedMain === target) expandedMain = null; }
+          if (state.activeMain === target) { state.activeMain = left[0] || "Konsolen"; state.activeUpper = "Alle"; state.activeSub = "Alle"; if (expandedMain === target) expandedMain = null; }
           if (manageDraftMain === target) { manageDraftMain = left[0] || "Konsolen"; manageDraftSub = "Alle"; }
           save(); render(); populateManageModal(false); toast("Hauptkategorie gelöscht");
+        }, ev.currentTarget);
+      };
+
+      document.getElementById("mgUpperRenameBtn").onclick = () => {
+        const curMain = document.getElementById("mgMainSel").value;
+        const oldUpper = document.getElementById("mgUpperSel").value;
+        const newUpper = document.getElementById("mgUpperName").value.trim();
+        if (!curMain || !oldUpper || !newUpper || oldUpper === newUpper) return;
+        state.items.forEach(i => {
+          if (i.main === curMain && (i.upper || "").trim() === oldUpper) i.upper = newUpper;
+        });
+        if (state.activeMain === curMain && state.activeUpper === oldUpper) state.activeUpper = newUpper;
+        save(); render(); populateManageModal(false); toast("Oberkategorie umbenannt");
+      };
+      document.getElementById("mgUpperDeleteBtn").onclick = ev => {
+        const curMain = document.getElementById("mgMainSel").value;
+        const oldUpper = document.getElementById("mgUpperSel").value;
+        if (!curMain || !oldUpper) return;
+        const count = state.items.filter(i => i.main === curMain && (i.upper || "").trim() === oldUpper).length;
+        askDeleteConfirm(`Oberkategorie „${oldUpper}“ (${curMain}) von ${count} Einträgen entfernen? (Die Einträge bleiben erhalten.)`, () => {
+          state.items.forEach(i => {
+            if (i.main === curMain && (i.upper || "").trim() === oldUpper) delete i.upper;
+          });
+          if (state.activeMain === curMain && state.activeUpper === oldUpper) state.activeUpper = "Alle";
+          save(); render(); populateManageModal(false); toast("Oberkategorie entfernt");
         }, ev.currentTarget);
       };
 
@@ -2090,7 +2161,7 @@
             const seenFull = new Set();
             const dedupFullItems = normItems.filter(it => { const k = itemDedupKey(it); if (seenFull.has(k)) return false; seenFull.add(k); return true; });
             const fullSkipped = normItems.length - dedupFullItems.length;
-            const prevMain = state.activeMain, prevSub = state.activeSub, prevType = state.activeType, prevStatus = state.statusFilter, prevBackup = state.lastBackup;
+            const prevMain = state.activeMain, prevUpper = state.activeUpper, prevSub = state.activeSub, prevType = state.activeType, prevStatus = state.statusFilter, prevBackup = state.lastBackup;
 
             const mergedTypes = Array.from(new Set(
               (state.types || []).concat(Array.isArray(parsed.types) ? parsed.types : []).concat(def.types).concat(dedupFullItems.map(it => it.type).filter(Boolean))
@@ -2110,7 +2181,7 @@
             const nextFullState = safeMergeObj(def, {
               theme: (typeof parsed.theme === "string" && parsed.theme) ? parsed.theme : state.theme,
               statusAccents: typeof parsed.statusAccents === "boolean" ? parsed.statusAccents : state.statusAccents,
-              activeMain: prevMain, activeSub: prevSub, activeType: prevType, statusFilter: prevStatus, lastBackup: prevBackup,
+              activeMain: prevMain, activeUpper: prevUpper, activeSub: prevSub, activeType: prevType, statusFilter: prevStatus, lastBackup: prevBackup,
               mainIcons: safeMergeObj(def.mainIcons, state.mainIcons, parsed.mainIcons),
               subStyles: safeMergeObj(def.subStyles, state.subStyles, parsed.subStyles),
               subTypes: mergedSubTypes,
@@ -2266,7 +2337,7 @@
       if (brandEl) {
         brandEl.setAttribute("title", "Zur Startseite");
         brandEl.onclick = () => {
-          expandedMain = null; state.activeSub = "Alle"; state.activeType = "Alle"; state.statusFilter = "all";
+          expandedMain = null; state.activeUpper = "Alle"; state.activeSub = "Alle"; state.activeType = "Alle"; state.statusFilter = "all";
           homeSearchQuery = "";
           const sInput = document.getElementById("homeSearchInput");
           if (sInput) sInput.value = "";
@@ -2444,7 +2515,7 @@
           return `<label class="ai-item"><input type="checkbox" data-batch-idx="${idx}" ${checkedAttr} />
             <span class="ai-item-body">
               <span class="ai-item-title">${escapeAttr(it.emoji || defaultThumbEmoji(it))} ${escapeAttr(it.name)}</span>
-              <span class="ai-item-meta">${escapeAttr(it.main)} · ${escapeAttr(it.sub)} · ${escapeAttr(it.type)} · ${fmtPriceRange(it)}${escapeAttr(dupTag)}</span>
+              <span class="ai-item-meta">${escapeAttr(it.main)} · ${escapeAttr(it.upper ? it.upper + " · " : "")}${escapeAttr(it.sub)} · ${escapeAttr(it.type)} · ${fmtPriceRange(it)}${escapeAttr(dupTag)}</span>
             </span></label>`;
         }).join("");
         const selAll = document.getElementById("scanSelectAllBtn");
@@ -2542,7 +2613,7 @@
         }
       }
 
-            function extractGeminiText(data) {
+      function extractGeminiText(data) {
         const blockReason = data && data.promptFeedback && data.promptFeedback.blockReason;
         if (blockReason) {
           throw new Error("KI-Anfrage blockiert (" + blockReason + ").");
@@ -2648,6 +2719,7 @@
         const prompt = `Analysiere dieses Sammlerobjekt: "${nameVal}". `
           + `Antworte ausschließlich als JSON ohne Markdown: {"name":"","main":"","upper":"","sub":"","type":"","emoji":"","min":null,"max":null}. `
           + `Hauptkategorie (main) bevorzugt aus: ${mains.join(", ")}. `
+          + `upper ist die optionale Oberkategorie/Marke (z.B. PlayStation, Nintendo, Xbox). `
           + `emoji ist genau ein passendes Emoji. min/max sind geschätzte EUR-Preise (Zahl oder null).`;
         try {
           const res = await callGeminiJson(prompt);
@@ -2729,6 +2801,7 @@
               + "Antworte ausschließlich als gültiges JSON-Objekt ohne Markdown-Block mit genau diesen Feldern: "
               + '{"name":"","main":"","upper":"","sub":"","type":"","min":null,"max":null}. '
               + "Erlaubte Hauptkategorien (main) bevorzugt aus: " + mains.join(", ") + ". "
+              + "upper ist die optionale Oberkategorie/Marke (z.B. PlayStation, Nintendo, Xbox). "
               + "min und max sind geschätzte Marktpreise in EUR (Zahl oder null).";
             try {
               const parsed = await callGeminiJson(prompt, { base64: scanImageBase64, mime: scanImageMime });
@@ -2765,8 +2838,8 @@
           listEl.classList.add("is-hidden"); applyBtn.classList.add("is-hidden");
           if (status) status.textContent = "Erkenne alle Objekte auf dem Foto …";
           const prompt = "Erkenne ALLE sichtbaren Sammlerobjekte auf diesem Bild (Spiele, Konsolen, Pokémon-Karten, Amiibos, Parfums). "
-            + 'Antworte ausschließlich als JSON-Array ohne Markdown: [{"name":"","main":"","sub":"","type":"","status":"wishlist","emoji":"","min":null,"max":null}]. '
-            + "main bevorzugt aus: " + mains.join(", ") + ". min/max in EUR oder null.";
+            + 'Antworte ausschließlich als JSON-Array ohne Markdown: [{"name":"","main":"","upper":"","sub":"","type":"","status":"wishlist","emoji":"","min":null,"max":null}]. '
+            + "main bevorzugt aus: " + mains.join(", ") + ". upper ist die optionale Oberkategorie/Marke (z.B. PlayStation, Nintendo, Xbox). min/max in EUR oder null.";
           try {
             const arr = await callGeminiJson(prompt, { base64: scanImageBase64, mime: scanImageMime });
             scanBatchItems = (Array.isArray(arr) ? arr : [])
@@ -2845,8 +2918,8 @@
         if (status) status.textContent = "Strukturiere Notizen …";
         const mains = getMainCategories();
         const prompt = "Wandle folgende unsortierten Sammlungs-Notizen in ein JSON-Array ohne Markdown um: "
-          + '[{"name":"","main":"","sub":"","type":"","status":"wishlist|shipping|owned","emoji":"","min":null,"max":null}]. '
-          + "main bevorzugt aus: " + mains.join(", ") + ". "
+          + '[{"name":"","main":"","upper":"","sub":"","type":"","status":"wishlist|shipping|owned","emoji":"","min":null,"max":null}]. '
+          + "main bevorzugt aus: " + mains.join(", ") + ". upper ist die optionale Oberkategorie/Marke (z.B. PlayStation, Nintendo, Xbox). "
           + "Notizen:\n" + raw;
         try {
           const arr = await callGeminiJson(prompt);
@@ -2865,7 +2938,7 @@
               return `<label class="ai-item"><input type="checkbox" data-imp-idx="${idx}" ${exDup ? "" : "checked"} />
                 <span class="ai-item-body">
                   <span class="ai-item-title">${escapeAttr(it.emoji || defaultThumbEmoji(it))} ${escapeAttr(it.name)}</span>
-                  <span class="ai-item-meta">${escapeAttr(it.main)} · ${escapeAttr(it.sub)} · ${escapeAttr(it.type)} · ${escapeAttr(it.status)} · ${fmtPriceRange(it)}${escapeAttr(dupNote)}</span>
+                  <span class="ai-item-meta">${escapeAttr(it.main)} · ${escapeAttr(it.upper ? it.upper + " · " : "")}${escapeAttr(it.sub)} · ${escapeAttr(it.type)} · ${escapeAttr(it.status)} · ${fmtPriceRange(it)}${escapeAttr(dupNote)}</span>
                 </span></label>`;
             }).join("");
             const impAll = document.getElementById("impSelectAllBtn");
@@ -2963,9 +3036,9 @@
         const status = document.getElementById("aiCleanupStatus");
         setAiBusy("aiDeepAuditBtn", "cancelCleanupAiBtn", true);
         if (status) status.textContent = "KI prüft Sammlung auf Schreibvarianten & fehlende Emojis …";
-        const compact = state.items.map(i => ({ id: i.id, name: i.name, main: i.main, sub: i.sub, type: i.type, emoji: i.emoji || "" }));
+        const compact = state.items.map(i => ({ id: i.id, name: i.name, main: i.main, upper: i.upper || "", sub: i.sub, type: i.type, emoji: i.emoji || "" }));
         const prompt = "Prüfe diese Sammlungsliste auf (1) fehlende passende Emojis, (2) offensichtliche Schreibvarianten/Abkürzungen die man vereinheitlichen sollte, oder (3) unpassende Typen/Kategorien. "
-          + 'Antworte ausschließlich als JSON-Array ohne Markdown (max 12 Vorschläge): [{"id":"","title":"","detail":"","patch":{"emoji":"","name":"","type":""}}]. '
+          + 'Antworte ausschließlich als JSON-Array ohne Markdown (max 12 Vorschläge): [{"id":"","title":"","detail":"","patch":{"emoji":"","name":"","type":"","upper":""}}]. '
           + "Lasse im patch Felder weg, die nicht geändert werden sollen. Liste: " + JSON.stringify(compact);
         try {
           const arr = await callGeminiJson(prompt);
@@ -2983,6 +3056,7 @@
                 if (safePatch.emoji) { const em = sanitizeEmoji(safePatch.emoji); if (em) curTarget.emoji = em; }
                 if (safePatch.name && String(safePatch.name).trim()) curTarget.name = String(safePatch.name).trim().slice(0, 160);
                 if (safePatch.type && String(safePatch.type).trim()) curTarget.type = String(safePatch.type).trim().slice(0, 60);
+                if (safePatch.upper && String(safePatch.upper).trim()) curTarget.upper = String(safePatch.upper).trim().slice(0, 80);
               }
             };
           }).filter(Boolean);
@@ -3045,7 +3119,7 @@
         setAiBusy("aiAdvisorRunBtn", "cancelAdvisorAiBtn", true);
         out.textContent = "Erstelle Auswertung …";
         out.classList.remove("is-hidden");
-        const openItems = state.items.filter(i => i.status !== "owned").map(i => ({ name: i.name, main: i.main, sub: i.sub, status: i.status, min: i.min, max: i.max }));
+        const openItems = state.items.filter(i => i.status !== "owned").map(i => ({ name: i.name, main: i.main, upper: i.upper || "", sub: i.sub, status: i.status, min: i.min, max: i.max }));
         const prompt = `Du bist ein sachlicher Sammlungs-Berater. Beantworte die Frage kurz und strukturiert auf Deutsch (nur Klartext mit • Punkten, ohne Markdown-Überschriften). `
           + (budget != null ? `Budget: max. ${budget} EUR. ` : "")
           + `Frage: ${q}\nOffene Einträge: ${JSON.stringify(openItems)}`;
