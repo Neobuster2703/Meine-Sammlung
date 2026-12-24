@@ -194,24 +194,21 @@
     .chip.dashed { border-style: dashed; color: var(--muted); }
 
 
-    .segmented {
-      display: grid; grid-template-columns: repeat(4, 1fr); background: var(--surface);
-      border: 1px solid var(--border); border-radius: 13px; padding: 4px; gap: 4px;
-    }
-    .seg-btn {
-      background: transparent; color: var(--muted); border: none; border-radius: 10px;
-      padding: 8px 6px; font-size: 0.84rem; font-weight: 700; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; gap: 5px;
-    }
-    .seg-btn.active { background: var(--surface-3); color: var(--text); }
-
     .summary-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
     }
     .summary-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .summary-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.98rem; flex-wrap: wrap; }
-    .counts { display: inline-flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--muted); }
+    .counts { display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
+    .status-filter-btn {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 8px; font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; line-height: 1.2;
+    }
+    .status-filter-btn.active {
+      background: var(--accent); color: var(--accent-text); border-color: transparent;
+    }
     .summary-mid { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; }
     .price-pill { font-weight: 700; color: var(--text); }
     .progress-track { height: 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
@@ -220,30 +217,34 @@
     .link-btn { background: none; border: none; color: var(--muted); font-size: 0.78rem; cursor: pointer; padding: 0; }
     .link-btn:hover { color: var(--text); }
 
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    @media (min-width: 740px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    @media (min-width: 640px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; } }
+    @media (min-width: 920px) { .grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; } }
 
     .item-card {
       background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
       overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    body[data-status-accents="on"] .item-card[data-status="owned"] {
+    body[data-status-accents="on"] .item-card[data-status="owned"],
+    body[data-status-accents="on"] .item-card[data-substyle][data-status="owned"] {
       border-color: rgba(34, 197, 94, 0.58);
       box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.22), 0 8px 22px rgba(34, 197, 94, 0.12);
     }
-    body[data-status-accents="on"] .item-card[data-status="shipping"] {
+    body[data-status-accents="on"] .item-card[data-status="shipping"],
+    body[data-status-accents="on"] .item-card[data-substyle][data-status="shipping"] {
       border-color: rgba(245, 158, 11, 0.65);
       box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.26), 0 8px 22px rgba(245, 158, 11, 0.14);
     }
-    body[data-status-accents="on"] .item-card[data-status="wishlist"] {
+    body[data-status-accents="on"] .item-card[data-status="wishlist"],
+    body[data-status-accents="on"] .item-card[data-substyle][data-status="wishlist"] {
       border-color: rgba(239, 68, 68, 0.55);
       box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.2), 0 8px 22px rgba(239, 68, 68, 0.11);
     }
     .status-pill {
-      display: none; align-items: center; gap: 4px; font-size: 0.7rem; font-weight: 700;
-      padding: 2px 7px; border-radius: 999px; border: 1px solid transparent;
+      display: none; align-items: center; gap: 3px; font-size: 0.64rem; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px; border: 1px solid transparent;
     }
-    body[data-status-accents="on"] .status-pill { display: inline-flex; }
+    body[data-status-accents="on"] .status-pill { display: inline-flex; flex-shrink: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     body[data-status-accents="on"] .item-card[data-status="owned"] .status-pill {
       color: #86efac; background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.38);
     }
@@ -254,29 +255,27 @@
       color: #fca5a5; background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.38);
     }
     .thumb {
-      position: relative; aspect-ratio: 1 / 0.88; background: var(--thumb-grad);
-      display: grid; place-items: center; overflow: hidden;
+      position: relative; height: 64px; background: var(--thumb-grad);
+      display: grid; place-items: center; overflow: hidden; cursor: pointer;
     }
-    .thumb-emoji { font-size: 2.3rem; opacity: 0.95; user-select: none; }
+    .thumb-emoji { font-size: 1.55rem; opacity: 0.95; user-select: none; }
     .sub-tag {
-      position: absolute; top: 9px; left: 9px; background: rgba(10, 13, 20, 0.78); color: #f8fafc;
-      border: 1px solid rgba(255,255,255,0.14); border-radius: 8px; padding: 3px 8px;
-      font-size: 0.72rem; font-weight: 700;
+      position: absolute; top: 5px; left: 5px; background: rgba(10, 13, 20, 0.8); color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; padding: 1px 5px;
+      font-size: 0.6rem; font-weight: 700; max-width: calc(100% - 10px); overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap; line-height: 1.3;
     }
-    .status-dot-btn {
-      position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.18); background: rgba(10, 13, 20, 0.82);
-      display: grid; place-items: center; font-size: 0.9rem; cursor: pointer;
-    }
-    .card-body { padding: 11px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-    .item-title { font-weight: 700; font-size: 0.94rem; line-height: 1.25; cursor: pointer; }
-    .item-type { font-size: 0.78rem; color: var(--muted); }
-    .card-footer { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-    .price-label { font-size: 0.82rem; font-weight: 700; color: var(--text); white-space: nowrap; }
-    .compare-group { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .card-body { padding: 8px 8px 9px; display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+    .item-title { font-weight: 700; font-size: 0.8rem; line-height: 1.22; cursor: pointer; overflow-wrap: anywhere; }
+    .item-type { font-size: 0.68rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-footer { margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+    .card-footer-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-width: 0; }
+    .price-label { font-size: 0.72rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .compare-group { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
     .compare-link {
-      font-size: 0.72rem; font-weight: 700; text-decoration: none; padding: 4px 7px;
-      border-radius: 7px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      font-size: 0.65rem; font-weight: 700; text-decoration: none; padding: 4px 4px;
+      border-radius: 6px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .compare-link.idealo { background: var(--accent-soft); border-color: transparent; }
 
@@ -346,14 +345,6 @@
     <div class="chips-row" id="mainCatRow"></div>
 <div class="chips-row" id="subCatRow"></div>
     <div class="chips-row" id="typeRow"></div>
-
-    <!-- Status-Balken: nur sichtbar, sobald eine konkrete Unterkategorie gewählt ist -->
-    <div class="segmented" id="statusSeg" style="display:none;">
-      <button type="button" class="seg-btn active" data-status="all">Alle</button>
-      <button type="button" class="seg-btn" data-status="wishlist">❌ Fehlt</button>
-      <button type="button" class="seg-btn" data-status="shipping">🚚 Bestellt</button>
-      <button type="button" class="seg-btn" data-status="owned">✅ Hab ich</button>
-    </div>
 
     <section class="summary-card" id="summaryCard"></section>
     <section class="grid" id="cardsGrid"></section>
@@ -697,7 +688,6 @@
         if (it.min != null && it.max != null && it.min !== it.max) return it.min + "–" + it.max + " €";
         return (it.min != null ? it.min : it.max) + " €";
       }
-      function statusIcon(s) { return s === "owned" ? "✅" : s === "shipping" ? "🚚" : "❌"; }
       function defaultThumbEmoji(it) {
         if (it && it.emoji) return it.emoji;
         const sub = (it.sub || "").toLowerCase();
@@ -818,17 +808,7 @@
           openModal("catModal");
         };
 
-        // Status-Balken erst in einer Unterkategorie anzeigen
-        const statusSeg = document.getElementById("statusSeg");
         const inSub = state.activeSub !== "Alle";
-        statusSeg.style.display = inSub ? "grid" : "none";
-        if (inSub) {
-          statusSeg.querySelectorAll(".seg-btn").forEach(b => {
-            b.classList.toggle("active", b.dataset.status === state.statusFilter);
-            b.onclick = () => { state.statusFilter = b.dataset.status; save(); render(); };
-          });
-        }
-
         const scopeItems = inSub ? mainItems.filter(i => i.sub === state.activeSub) : mainItems;
         const owned = scopeItems.filter(i => i.status === "owned").length;
         const shipping = scopeItems.filter(i => i.status === "shipping").length;
@@ -837,12 +817,18 @@
         const openMin = openItems.reduce((s, i) => s + (i.min || 0), 0);
         const openMax = openItems.reduce((s, i) => s + (i.max || 0), 0);
         const pct = scopeItems.length ? Math.round((owned / scopeItems.length) * 100) : 0;
+        const activeFilter = inSub ? state.statusFilter : "all";
 
         document.getElementById("summaryCard").innerHTML = `
           <div class="summary-top">
             <div class="summary-title">
               <span>${escapeAttr((state.mainIcons && state.mainIcons[state.activeMain]) || "📁")} ${escapeAttr(state.activeMain)}${inSub ? " · " + escapeAttr(state.activeSub) : ""}</span>
-              <span class="counts">✅ ${owned} &nbsp; 🚚 ${shipping} &nbsp; ❌ ${missing}</span>
+              <span class="counts">
+                <button type="button" class="status-filter-btn ${activeFilter === "all" ? "active" : ""}" data-status="all">Alle ${scopeItems.length}</button>
+                <button type="button" class="status-filter-btn ${activeFilter === "wishlist" ? "active" : ""}" data-status="wishlist">❌ ${missing}</button>
+                <button type="button" class="status-filter-btn ${activeFilter === "shipping" ? "active" : ""}" data-status="shipping">🚚 ${shipping}</button>
+                <button type="button" class="status-filter-btn ${activeFilter === "owned" ? "active" : ""}" data-status="owned">✅ ${owned}</button>
+              </span>
             </div>
             <button type="button" class="btn" id="openThemeBtn">🎨 Stile</button>
           </div>
@@ -855,6 +841,18 @@
             <span>Letztes Backup: ${escapeAttr(state.lastBackup || "noch keines")}</span>
           </div>
         `;
+
+        document.querySelectorAll("#summaryCard .status-filter-btn").forEach(btn => {
+          btn.onclick = () => {
+            const nextStatus = btn.dataset.status || "all";
+            if (!inSub && nextStatus !== "all") {
+              toast("Status-Filter gilt in Unterkategorien – zeige alle");
+            }
+            state.statusFilter = nextStatus;
+            save();
+            render();
+          };
+        });
 
         document.getElementById("openThemeBtn").onclick = () => {
           document.getElementById("subStyleTarget").textContent = inSub ? state.activeSub : "Keine Unterkategorie gewählt";
@@ -885,18 +883,19 @@
             cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""
           ].filter(Boolean).join(" ");
           return `<article class="item-card" ${attrs}>
-            <div class="thumb">
+            <div class="thumb" data-cycle="${escapeAttr(it.id)}" title="Status wechseln">
               <span class="thumb-emoji">${escapeAttr(defaultThumbEmoji(it))}</span>
               <span class="sub-tag">${escapeAttr(it.sub)}</span>
-              <button type="button" class="status-dot-btn" data-cycle="${escapeAttr(it.id)}" title="Status wechseln">${statusIcon(it.status)}</button>
             </div>
             <div class="card-body">
               <div class="item-title" data-edit="${escapeAttr(it.id)}">${escapeAttr(it.name)}</div>
               <div class="item-type">${escapeAttr(it.type)}</div>
               <div class="card-footer">
-                <span class="price-label">${fmtPriceRange(it)}</span>
-                <div class="compare-group">
+                <div class="card-footer-top">
+                  <span class="price-label">${fmtPriceRange(it)}</span>
                   <span class="status-pill">${stLabel}</span>
+                </div>
+                <div class="compare-group">
                   <a class="compare-link idealo" href="${escapeAttr(idealoUrl)}" target="_blank" rel="noopener noreferrer">Idealo</a>
                   <a class="compare-link" href="${escapeAttr(ebayUrl)}" target="_blank" rel="noopener noreferrer">eBay</a>
                 </div>
@@ -1002,14 +1001,13 @@
           state.mainIcons[name] = (document.getElementById("catIconInput").value || "📦").trim();
           state.activeMain = name; state.activeSub = "Alle"; state.activeType = "Alle";
         } else {
+          if (state.types.indexOf(name) === -1) state.types.push(name);
           if (state.activeSub && state.activeSub !== "Alle") {
             const key = subTypeKey(state.activeMain, state.activeSub);
             if (!state.subTypes) state.subTypes = {};
             const list = Array.isArray(state.subTypes[key]) ? state.subTypes[key] : [];
             if (list.indexOf(name) === -1) list.push(name);
             state.subTypes[key] = list;
-          } else {
-            if (state.types.indexOf(name) === -1) state.types.push(name);
           }
           state.activeType = name;
         }
@@ -1595,7 +1593,7 @@
             const main = mapNotionMain(cat, typ);
             const finalSub = cat || "Allgemein";
             const finalType = (typ && typ.toLowerCase() !== "sonstiges") ? typ : (main === "Karten" ? "Karte" : main === "Kosmetik" ? "Parfum" : main === "Zubehör" ? "Zubehör" : "Spiel");
-            const emojiVal = parts.length >= 10 ? parts[8] : emojiLegacy;
+            const emojiVal = parts.length >= 10 ? parts[8] : (parts.length >= 8 ? parts[7] : emojiLegacy);
             parsedRows.push({
               id: nextId(),
               main,
@@ -1613,7 +1611,7 @@
             const finalMain = main || state.activeMain;
             const finalSub = sub || "Allgemein";
             const finalType = type || "Spiel";
-            const emojiVal = parts.length >= 11 ? parts[9] : emojiLegacy;
+            const emojiVal = parts.length >= 11 ? parts[9] : (parts.length >= 8 ? parts[7] : emojiLegacy);
             parsedRows.push({
               id: nextId(), main: finalMain, sub: finalSub, type: finalType,
               status: ["owned", "shipping", "wishlist"].indexOf(status) !== -1 ? status : "wishlist",
