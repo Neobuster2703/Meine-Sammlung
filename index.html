@@ -655,6 +655,7 @@
 
       let state = loadState();
       let editingId = null;
+      let expandedMain = null;
       let catMode = "main";
       let pendingDelete = null;
       let manageDraftMain = null;
@@ -749,10 +750,16 @@
 
         mainRow.querySelectorAll("[data-main]").forEach(btn => {
           btn.onclick = () => {
-            state.activeMain = btn.dataset.main;
-            state.activeSub = "Alle";
-            state.activeType = "Alle";
-            state.statusFilter = "all";
+            const clickedMain = btn.dataset.main;
+            if (state.activeMain === clickedMain) {
+              expandedMain = expandedMain === clickedMain ? null : clickedMain;
+            } else {
+              state.activeMain = clickedMain;
+              state.activeSub = "Alle";
+              state.activeType = "Alle";
+              state.statusFilter = "all";
+              expandedMain = clickedMain;
+            }
             save(); render();
           };
         });
@@ -773,7 +780,9 @@
         const activeSubStyle = getSubStyle(state.activeSub, state.activeMain);
         document.body.dataset.substyle = activeSubStyle;
 
+        const showSubAndType = expandedMain === state.activeMain;
         const subRow = document.getElementById("subCatRow");
+        subRow.style.display = showSubAndType ? "flex" : "none";
         subRow.innerHTML = `<span class="row-label">Unter:</span>` + subs.map(s =>
           `<button type="button" class="chip ${s === state.activeSub ? "active" : ""}" data-sub="${escapeAttr(s)}">${escapeAttr(s)}</button>`
         ).join("");
@@ -794,6 +803,7 @@
         const types = ["Alle"].concat(scopedTypes);
         if (types.indexOf(state.activeType) === -1) state.activeType = "Alle";
         const typeRow = document.getElementById("typeRow");
+        typeRow.style.display = showSubAndType ? "flex" : "none";
         typeRow.innerHTML = `<span class="row-label">Typ:</span>` + types.map(t =>
           `<button type="button" class="chip ${t === state.activeType ? "active" : ""}" data-type="${escapeAttr(t)}">${escapeAttr(t)}</button>`
         ).join("") + `<button type="button" class="chip dashed" id="addTypeChip">+ Typ</button>`;
@@ -1001,7 +1011,7 @@
         if (!name) return;
         if (catMode === "main") {
           state.mainIcons[name] = (document.getElementById("catIconInput").value || "📦").trim();
-          state.activeMain = name; state.activeSub = "Alle"; state.activeType = "Alle";
+          state.activeMain = name; state.activeSub = "Alle"; state.activeType = "Alle"; expandedMain = name;
         } else {
           if (state.types.indexOf(name) === -1) state.types.push(name);
           if (state.activeSub && state.activeSub !== "Alle") {
