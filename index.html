@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Meine Sammlung (v14)</title>
+  <title>Meine Sammlung (v17)</title>
   <meta name="theme-color" content="#2563eb" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src https://generativelanguage.googleapis.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src https://generativelanguage.googleapis.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self';" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Meine Sammlung" />
@@ -630,7 +630,7 @@
           Datei auswählen (.json / .csv)
           <input type="file" id="fileInput" accept=".json,.csv,text/csv,application/json" class="is-hidden" />
         </label>
-        <label class="field">Oder JSON / CSV-Text einfügen (Hauptkategorie;Unterkategorie;Typ;Name;Status;Min;Max)
+        <label class="field">Oder JSON / CSV-Text einfügen (Hauptkategorie;Oberkategorie;Unterkategorie;Typ;Name;Status;Min;Max;Emoji)
           <textarea class="import-area" id="importText" placeholder="Konsolen;PS1;Spiel;Silent Hill;wishlist;90;160"></textarea>
         </label>
       </div>
@@ -655,7 +655,8 @@
         <div class="form-grid">
           <label class="field full">Name<input id="fName" required maxlength="160" placeholder="z. B. Silent Hill" /></label>
           <label class="field">Hauptkategorie<select id="fMain"></select></label>
-          <label class="field">Unterkategorie<input id="fSub" required maxlength="80" placeholder="z. B. PS1" /></label>
+          <label class="field">Oberkategorie (optional)<input id="fUpper" maxlength="80" placeholder="z. B. PlayStation" /></label>
+          <label class="field full">Unterkategorie<input id="fSub" required maxlength="80" placeholder="z. B. PS1" /></label>
           <label class="field">Typ<select id="fType"></select></label>
           <label class="field">Status
             <select id="fStatus">
@@ -952,14 +953,19 @@
       function isPlainObj(v) { return Boolean(v && typeof v === "object" && !Array.isArray(v)); }
       function isSafeKey(k) { return k !== "__proto__" && k !== "constructor" && k !== "prototype"; }
       function safeMergeObj(base, ...sources) {
-        const out = Object.assign({}, base);
+        const out = Object.create(null);
+        if (isPlainObj(base)) {
+          for (const k of Object.keys(base)) {
+            if (isSafeKey(k)) out[k] = base[k];
+          }
+        }
         for (const src of sources) {
           if (!isPlainObj(src)) continue;
           for (const k of Object.keys(src)) {
             if (isSafeKey(k)) out[k] = src[k];
           }
         }
-        return out;
+        return Object.assign({}, out);
       }
       function normalizePrice(v) {
         if (v == null || v === "") return null;
@@ -974,7 +980,7 @@
         return s;
       }
       function itemDedupKey(it) {
-        return `${String(it.main || "").toLowerCase()}::${String(it.sub || "").toLowerCase()}::${String(it.type || "").toLowerCase()}::${String(it.name || "").toLowerCase()}`;
+        return `${String(it.main || "").toLowerCase()}::${String(it.upper || "").toLowerCase()}::${String(it.sub || "").toLowerCase()}::${String(it.type || "").toLowerCase()}::${String(it.name || "").toLowerCase()}`;
       }
       function itemFuzzyNameKey(it) {
         return String(it.name || "")
@@ -986,15 +992,21 @@
       }
       function normalizeItem(x, fallbackMain) {
         const emoji = sanitizeEmoji(x.emoji);
+        const upper = String(x.upper || x.group || "").trim();
+        let pMin = normalizePrice(x.min);
+        let pMax = normalizePrice(x.max);
+        if (pMin != null && pMax != null && pMax < pMin) { const t = pMin; pMin = pMax; pMax = t; }
+        const cleanId = String(x.id || "").trim().slice(0, 80);
         return {
-          id: (String(x.id || "").trim() ? String(x.id).trim() : String(nextItemId())),
-          main: String(x.main || fallbackMain || "Konsolen").trim() || (fallbackMain || "Konsolen"),
-          sub: String(x.sub || "Allgemein").trim() || "Allgemein",
-          type: String(x.type || "Spiel").trim() || "Spiel",
+          id: cleanId || String(nextItemId()),
+          main: (String(x.main || fallbackMain || "Konsolen").trim() || (fallbackMain || "Konsolen")).slice(0, 60),
+          upper: upper ? upper.slice(0, 80) : undefined,
+          sub: (String(x.sub || "Allgemein").trim() || "Allgemein").slice(0, 80),
+          type: (String(x.type || "Spiel").trim() || "Spiel").slice(0, 60),
           status: ["owned", "shipping", "wishlist"].indexOf(x.status) !== -1 ? x.status : "wishlist",
-          min: normalizePrice(x.min),
-          max: normalizePrice(x.max),
-          name: String(x.name).trim(),
+          min: pMin,
+          max: pMax,
+          name: String(x.name).trim().slice(0, 160),
           emoji
         };
       }
@@ -1253,7 +1265,7 @@
           return `<article class="item-card" ${attrs}>
             <div class="thumb" data-cycle="${escapeAttr(it.id)}" title="Status wechseln">
               <span class="thumb-emoji">${escapeAttr(defaultThumbEmoji(it))}</span>
-              <span class="sub-tag">${escapeAttr(it.sub)}</span>
+              <span class="sub-tag">${escapeAttr(it.upper ? (it.upper + " · " + it.sub) : it.sub)}</span>
             </div>
             <div class="card-body">
               <div class="item-title" data-edit="${escapeAttr(it.id)}">${escapeAttr(it.name)}</div>
@@ -1492,6 +1504,7 @@
           grid.classList.remove("is-hidden");
           const filtered = state.items.filter(it =>
             String(it.name || "").toLowerCase().includes(q) ||
+            String(it.upper || "").toLowerCase().includes(q) ||
             String(it.sub || "").toLowerCase().includes(q) ||
             String(it.type || "").toLowerCase().includes(q) ||
             String(it.main || "").toLowerCase().includes(q)
@@ -1550,6 +1563,7 @@
           if (aiHintEdit) aiHintEdit.textContent = "Füllt Kategorie, Typ, Emoji & Preisspanne vor.";
           document.getElementById("fName").value = it.name;
           mainSel.value = it.main;
+          document.getElementById("fUpper").value = it.upper || "";
           document.getElementById("fSub").value = it.sub;
           populateEditorTypes(it.main, it.sub, it.type);
           document.getElementById("fStatus").value = it.status;
@@ -1573,6 +1587,7 @@
           if (aiHint) aiHint.textContent = "Füllt Kategorie, Typ, Emoji & Preisspanne vor.";
           mainSel.value = state.activeMain;
           const initSub = state.activeSub !== "Alle" ? state.activeSub : "";
+          document.getElementById("fUpper").value = "";
           document.getElementById("fSub").value = initSub;
           populateEditorTypes(state.activeMain, initSub, null);
           delBtn.classList.add("is-hidden");
@@ -1614,7 +1629,10 @@
         const name = document.getElementById("catNameInput").value.trim();
         if (!name) return;
         if (catMode === "main") {
-          state.mainIcons[name] = (document.getElementById("catIconInput").value || "📦").trim();
+          if (!isSafeKey(name)) { toast("Ungültiger Kategoriename"); return; }
+          if (!isPlainObj(state.mainIcons)) state.mainIcons = {};
+          const rawIcon = (document.getElementById("catIconInput").value || "📦").trim();
+          state.mainIcons[name] = sanitizeEmoji(rawIcon) || "📦";
           state.activeMain = name; state.activeSub = "Alle"; state.activeType = "Alle"; expandedMain = name;
         } else {
           if (state.types.indexOf(name) === -1) state.types.push(name);
@@ -1637,6 +1655,7 @@
         const payload = {
           name: document.getElementById("fName").value.trim(),
           main: document.getElementById("fMain").value,
+          upper: document.getElementById("fUpper").value.trim() || undefined,
           sub: document.getElementById("fSub").value.trim(),
           type: document.getElementById("fType").value,
           status: document.getElementById("fStatus").value,
@@ -1657,6 +1676,7 @@
           if (idx !== -1) {
             const nextItem = Object.assign({}, state.items[idx], payload);
             if (!payload.emoji) delete nextItem.emoji;
+            if (!payload.upper) delete nextItem.upper;
             state.items[idx] = nextItem;
           }
         } else {
@@ -1754,9 +1774,9 @@
           if (/^[=+\-@\t\r\n]/.test(s)) s = "'" + s;
           return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
         };
-        const header = ["Hauptkategorie","Unterkategorie","Typ","Name","Status","Min","Max","Emoji"].join(";");
+        const header = ["Hauptkategorie","Oberkategorie","Unterkategorie","Typ","Name","Status","Min","Max","Emoji"].join(";");
         const rows = state.items.map(it => [
-          it.main, it.sub, it.type, it.name, it.status,
+          it.main, it.upper || "", it.sub, it.type, it.name, it.status,
           it.min != null ? it.min : "", it.max != null ? it.max : "", it.emoji || ""
         ].map(escCsv).join(";"));
         const csv = "\uFEFF" + [header].concat(rows).join("\r\n");
@@ -1845,7 +1865,7 @@
       document.getElementById("mgMainRenameBtn").onclick = () => {
         const oldName = document.getElementById("mgMainSel").value;
         const newName = document.getElementById("mgMainName").value.trim();
-        if (!oldName || !newName || oldName === newName) return;
+        if (!oldName || !newName || oldName === newName || !isSafeKey(newName)) return;
         if (getMainCategories().some(m => m.toLowerCase() === newName.toLowerCase() && m !== oldName)) {
           toast("Hauptkategorie existiert bereits"); return;
         }
@@ -1893,7 +1913,7 @@
         const curMain = document.getElementById("mgMainSel").value;
         const oldSub = document.getElementById("mgSubSel").value;
         const newSub = document.getElementById("mgSubName").value.trim();
-        if (!curMain || !oldSub || !newSub || oldSub === newSub) return;
+        if (!curMain || !oldSub || !newSub || oldSub === newSub || !isSafeKey(newSub)) return;
         if (state.items.filter(i => i.main === curMain).map(i => i.sub).some(s => s.toLowerCase() === newSub.toLowerCase() && s !== oldSub)) {
           toast("Unterkategorie existiert bereits"); return;
         }
@@ -1915,7 +1935,7 @@
         askDeleteConfirm(`Unterkategorie „${oldSub}“ (${curMain}) inklusive ${count} Einträgen endgültig löschen?`, () => {
           state.items = state.items.filter(i => !(i.main === curMain && i.sub === oldSub));
           if (state.subTypes) delete state.subTypes[subTypeKey(curMain, oldSub)];
-          if (state.subStyles) delete state.subStyles[subStyleKey(curMain, oldSub)];
+          if (state.subStyles) { delete state.subStyles[subStyleKey(curMain, oldSub)]; if (!state.items.some(i => i.sub === oldSub)) delete state.subStyles[oldSub]; }
           if (state.activeMain === curMain && state.activeSub === oldSub) state.activeSub = "Alle";
           if (manageDraftMain === curMain && manageDraftSub === oldSub) manageDraftSub = "Alle";
           save(); render(); populateManageModal(false); toast("Unterkategorie gelöscht");
@@ -2158,13 +2178,27 @@
               emoji: undefined
             }, state.activeMain));
           } else {
-            const unguardCsv = v => (typeof v === "string" && /^'[=+\-@\t\r\n]/.test(v)) ? v.slice(1) : v;
-            const [main, sub, type, name, status, min, max] = parts.map(unguardCsv);
+            const unguardCsv = v => (typeof v === "string" && /^[\'=+\-\t\r\n@]/.test(v)) ? v.slice(1) : v;
+            const cols = parts.map(unguardCsv);
+            const hasUpperCol = cols.length >= 9 || (cols.length === 8 && cols[7] === "");
+            const main = cols[0];
+            const upper = hasUpperCol ? cols[1] : "";
+            const sub = hasUpperCol ? cols[2] : cols[1];
+            const type = hasUpperCol ? cols[3] : cols[2];
+            const name = hasUpperCol ? cols[4] : cols[3];
+            const status = hasUpperCol ? cols[5] : cols[4];
+            const min = hasUpperCol ? cols[6] : cols[5];
+            const max = hasUpperCol ? cols[7] : cols[6];
+            const emoji = hasUpperCol ? cols[8] : (cols.length >= 8 ? cols[7] : undefined);
             if (!name) continue;
-            parsedRows.push(normalizeItem({
-              id: nextItemId(), main: main || state.activeMain, sub: sub || "Allgemein", type: type || "Spiel",
-              status, min, max, name, emoji: parts.length >= 8 ? unguardCsv(parts[7]) : undefined
-            }, state.activeMain));
+            const rowItem = normalizeItem({
+              id: nextItemId(), main: main || state.activeMain, upper: upper || undefined, sub: sub || "Allgemein", type: type || "Spiel",
+              status, min, max, name, emoji
+            }, state.activeMain);
+            if (rowItem.min != null && rowItem.max != null && rowItem.max < rowItem.min) {
+              const tmpP = rowItem.min; rowItem.min = rowItem.max; rowItem.max = tmpP;
+            }
+            parsedRows.push(rowItem);
           }
         }
         if (!parsedRows.length) { toast("Keine gültigen CSV-Zeilen gefunden"); return false; }
@@ -2261,7 +2295,7 @@
       let scanImageMime = "image/jpeg";
       let scanBatchItems = [];
 
-      function getAiKey() { try { return (localStorage.getItem(AI_KEY_STORAGE) || "").trim(); } catch (e) { return ""; } }
+      function getAiKey() { try { return (localStorage.getItem(AI_KEY_STORAGE) || "").replace(/[\s\u200B-\u200D\uFEFF]/g, ""); } catch (e) { return ""; } }
       function getAiModel() { try { return (localStorage.getItem(AI_MODEL_STORAGE) || "gemini-2.5-flash").trim() || "gemini-2.5-flash"; } catch (e) { return "gemini-2.5-flash"; } }
 
       function openAiSettings(triggerEl) {
@@ -2282,7 +2316,7 @@
       const saveAiSettingsBtn = document.getElementById("saveAiSettingsBtn");
       if (saveAiSettingsBtn) saveAiSettingsBtn.onclick = () => {
         try {
-          const k = (document.getElementById("aiApiKeyInput").value || "").trim();
+          const k = (document.getElementById("aiApiKeyInput").value || "").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
           const m = document.getElementById("aiModelSelect").value || "gemini-2.5-flash";
           if (k) localStorage.setItem(AI_KEY_STORAGE, k);
           else localStorage.removeItem(AI_KEY_STORAGE);
@@ -2491,6 +2525,9 @@
           });
           if (!resp.ok) {
             const errTxt = await resp.text().catch(() => "");
+            if (resp.status === 400 && /API key not valid/i.test(errTxt)) {
+              throw new Error("Gemini API-Key ungültig (HTTP 400). Bitte unter KI-Einstellungen einen gültigen AIza...-Key prüfen.");
+            }
             throw new Error("HTTP " + resp.status + (errTxt ? ": " + errTxt.slice(0, 120) : ""));
           }
           return await resp.json();
@@ -2609,13 +2646,14 @@
         if (hint) hint.textContent = "Ergänze Felder per KI …";
         const mains = getMainCategories();
         const prompt = `Analysiere dieses Sammlerobjekt: "${nameVal}". `
-          + `Antworte ausschließlich als JSON ohne Markdown: {"name":"","main":"","sub":"","type":"","emoji":"","min":null,"max":null}. `
+          + `Antworte ausschließlich als JSON ohne Markdown: {"name":"","main":"","upper":"","sub":"","type":"","emoji":"","min":null,"max":null}. `
           + `Hauptkategorie (main) bevorzugt aus: ${mains.join(", ")}. `
           + `emoji ist genau ein passendes Emoji. min/max sind geschätzte EUR-Preise (Zahl oder null).`;
         try {
           const res = await callGeminiJson(prompt);
           if (res.name) document.getElementById("fName").value = String(res.name).trim();
           if (res.main && mains.indexOf(res.main) !== -1) document.getElementById("fMain").value = res.main;
+          if (res.upper != null) document.getElementById("fUpper").value = String(res.upper).trim();
           if (res.sub) document.getElementById("fSub").value = String(res.sub).trim();
           populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, res.type ? String(res.type).trim() : null);
           const pMin = (res.min != null && Number.isFinite(Number(res.min)) && Number(res.min) >= 0) ? Number(res.min) : null;
@@ -2689,7 +2727,7 @@
             if (status) status.textContent = "Analysiere Foto …";
             const prompt = "Erkenne das abgebildete Sammlerobjekt (z.B. Videospiel, Konsole, Pokémon-Karte inkl. Set/Nummer, Amiibo, Parfum/Kosmetik). "
               + "Antworte ausschließlich als gültiges JSON-Objekt ohne Markdown-Block mit genau diesen Feldern: "
-              + '{"name":"","main":"","sub":"","type":"","min":null,"max":null}. '
+              + '{"name":"","main":"","upper":"","sub":"","type":"","min":null,"max":null}. '
               + "Erlaubte Hauptkategorien (main) bevorzugt aus: " + mains.join(", ") + ". "
               + "min und max sind geschätzte Marktpreise in EUR (Zahl oder null).";
             try {
@@ -2700,6 +2738,7 @@
               if (parsed && parsed.main && mains.indexOf(parsed.main) !== -1) {
                 document.getElementById("fMain").value = parsed.main;
               }
+              if (parsed && parsed.upper != null) document.getElementById("fUpper").value = String(parsed.upper).trim();
               if (parsed && parsed.sub) document.getElementById("fSub").value = String(parsed.sub).trim();
               populateEditorTypes(
                 document.getElementById("fMain").value,
@@ -3040,7 +3079,8 @@
             "Suchbegriff: " + (r.searchQuery || raw),
             r.notes ? "Hinweis: " + r.notes : ""
           ].filter(Boolean).join("\n");
-          const enc = escapeAttr(encodeURIComponent(r.searchQuery || r.cleanName || raw));
+          const rawQuery = String(r.searchQuery || r.cleanName || raw).slice(0, 200);
+          const enc = escapeAttr(encodeURIComponent(rawQuery));
           links.innerHTML = `<a class="btn" href="https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=${enc}" target="_blank" rel="noopener noreferrer">Idealo suchen</a>`
             + `<a class="btn" href="https://www.ebay.de/sch/i.html?_nkw=${enc}" target="_blank" rel="noopener noreferrer">eBay suchen</a>`;
           links.classList.remove("is-hidden");
