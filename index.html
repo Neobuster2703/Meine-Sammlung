@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Sammlungs-Vault</title>
-  <meta name="theme-color" content="#0b111a" />
+  <title>Meine Sammlung</title>
+  <meta name="theme-color" content="#2563eb" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Sammlungs-Vault" />
+  <meta name="apple-mobile-web-app-title" content="Meine Sammlung" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232563eb'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='88' font-weight='900' fill='%23ffffff'%3ESV%3C/text%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232563eb'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='88' font-weight='900' fill='%23ffffff'%3ESV%3C/text%3E%3C/svg%3E" />
-  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Sammlungs-Vault%22%2C%22short_name%22%3A%22Vault%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b111a%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22start_url%22%3A%22.%22%7D" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232563eb'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='88' font-weight='900' fill='%23ffffff'%3EMS%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232563eb'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='88' font-weight='900' fill='%23ffffff'%3EMS%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Meine%20Sammlung%22%2C%22short_name%22%3A%22Sammlung%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b111a%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22start_url%22%3A%22.%22%7D" />
   <style>
     :root {
       --bg: #0c0e13;
@@ -286,15 +286,16 @@
   <div class="app">
     <div class="topbar">
       <div class="brand">
-        <span class="brand-badge">SV</span>
-        <span>Sammlungs-Vault</span>
+        <span class="brand-badge">MS</span>
+        <span>Meine Sammlung</span>
       </div>
       <div class="top-actions" style="position:relative;">
         <button type="button" class="btn primary" id="openAddBtn">+ Neu</button>
         <button type="button" class="btn" id="moreMenuBtn" aria-label="Mehr Aktionen">⋮</button>
         <div id="moreMenu" style="display:none; position:absolute; right:0; top:44px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:6px; min-width:165px; z-index:500; box-shadow:0 12px 30px rgba(0,0,0,0.45);">
           <button type="button" class="btn" id="manageBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">✎ Verwalten</button>
-          <button type="button" class="btn" id="backupBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↓ Backup</button>
+          <button type="button" class="btn" id="backupBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↓ Backup (JSON)</button>
+          <button type="button" class="btn" id="exportCsvBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↓ Export (CSV)</button>
           <button type="button" class="btn" id="importBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↑ Import</button>
         </div>
       </div>
@@ -404,8 +405,8 @@
               <option value="owned">✅ Hab ich</option>
             </select>
           </label>
-          <label class="field">Min Preis (€)<input id="fMin" type="number" step="0.5" placeholder="z. B. 90" /></label>
-          <label class="field">Max Preis (€)<input id="fMax" type="number" step="0.5" placeholder="z. B. 160" /></label>
+          <label class="field">Min Preis (€)<input id="fMin" type="number" min="0" step="0.5" placeholder="z. B. 90" /></label>
+          <label class="field">Max Preis (€)<input id="fMax" type="number" min="0" step="0.5" placeholder="z. B. 160" /></label>
           <label class="field">Emoji / Symbol
             <select id="fEmoji">
               <option value="">Auto (je nach Kategorie)</option>
@@ -422,7 +423,10 @@
               <option value="✨">✨ Special Edition</option>
             </select>
           </label>
-          <label class="field">Eigenes Emoji<input id="fEmojiCustom" placeholder="z. B. 🎁 oder 🏆" maxlength="4" /></label>
+          <label class="field">Eigenes Emoji<input id="fEmojiCustom" placeholder="z. B. 🎁 oder 🏆" maxlength="16" /></label>
+          <label class="field full">Bild-URL (optional, http/https/data:image)<input id="fImg" placeholder="https://..." /></label>
+          <label class="field full">Link / URL (optional, http/https)<input id="fUrl" placeholder="https://..." /></label>
+          <label class="field full">Notiz (optional)<input id="fNote" placeholder="z. B. Zustand, OVP, Hinweis..." /></label>
         </div>
         <div class="modal-actions">
           <button type="button" class="btn" id="deleteItemBtn" style="color:var(--wish); display:none;">Löschen</button>
@@ -529,34 +533,34 @@
           "Kosmetik::Parfum": ["Parfum"]
         },
         items: [
-          { id: 1, main: "Konsolen", sub: "PS1", type: "Spiel", status: "wishlist", min: 90, max: 160, name: "Silent Hill" },
-          { id: 2, main: "Konsolen", sub: "PS1", type: "Spiel", status: "wishlist", min: 10, max: 20, name: "Croc 2" },
-          { id: 3, main: "Konsolen", sub: "PS1", type: "Spiel", status: "owned", min: null, max: null, name: "Rayman" },
-          { id: 4, main: "Konsolen", sub: "PS2", type: "Spiel", status: "wishlist", min: 16, max: 30, name: "Akte-X" },
-          { id: 5, main: "Konsolen", sub: "PS2", type: "Spiel", status: "wishlist", min: 10, max: 20, name: "Family Guy" },
-          { id: 6, main: "Konsolen", sub: "PS2", type: "Spiel", status: "owned", min: null, max: null, name: "Resident Evil 4" },
-          { id: 7, main: "Konsolen", sub: "PS3", type: "Spiel", status: "wishlist", min: 8, max: 18, name: "Fear" },
-          { id: 8, main: "Konsolen", sub: "PS3", type: "Spiel", status: "wishlist", min: 25, max: 45, name: "Silent Hill HD Coll." },
-          { id: 9, main: "Konsolen", sub: "PS4", type: "Spiel", status: "shipping", min: null, max: null, name: "Kin.Hear.All in One" },
-          { id: 10, main: "Konsolen", sub: "PS4", type: "Spiel", status: "wishlist", min: 60, max: 99, name: "Final Fantasy 1-6" },
-          { id: 11, main: "Konsolen", sub: "PS5", type: "Spiel", status: "shipping", min: null, max: null, name: "Forza Horizon 6" },
-          { id: 12, main: "Konsolen", sub: "GameCube", type: "Spiel", status: "wishlist", min: 80, max: 150, name: "Four Swords Adv." },
-          { id: 13, main: "Konsolen", sub: "Game Boy", type: "Spiel", status: "wishlist", min: 110, max: 180, name: "Pok. Smaragd" },
-          { id: 14, main: "Konsolen", sub: "DS", type: "Spiel", status: "wishlist", min: 70, max: 115, name: "Pok. Team Him" },
-          { id: 15, main: "Konsolen", sub: "Switch 2", type: "Spiel", status: "wishlist", min: 50, max: 70, name: "Hyr. Warr. 2" },
-          { id: 101, main: "Karten", sub: "HGSS", type: "Karte", status: "wishlist", min: 50, max: 379, name: "Garados (HS 123)" },
-          { id: 102, main: "Karten", sub: "HGSS", type: "Karte", status: "wishlist", min: 25, max: 175, name: "Lugia (HGSS 02)" },
-          { id: 103, main: "Karten", sub: "DP & Platin", type: "Karte", status: "shipping", min: 77, max: 200, name: "Libelldra LV.X (RR 105)" },
-          { id: 104, main: "Karten", sub: "DP & Platin", type: "Karte", status: "wishlist", min: 285, max: 900, name: "Relaxo LV.X (RR 111)" },
-          { id: 105, main: "Karten", sub: "Promo & V", type: "Karte", status: "wishlist", min: 7, max: 10, name: "Kangama (DRI 204) JP" },
-          { id: 201, main: "Zubehör", sub: "Amiibo", type: "Zubehör", status: "owned", min: null, max: null, name: "Tulin (Zelda TotK)" },
-          { id: 202, main: "Zubehör", sub: "Amiibo", type: "Zubehör", status: "owned", min: null, max: null, name: "Mineru Konstrukt" },
-          { id: 203, main: "Zubehör", sub: "Amiibo", type: "Zubehör", status: "wishlist", min: null, max: null, name: "Metroid" },
-          { id: 204, main: "Zubehör", sub: "Power-Up Bänder", type: "Zubehör", status: "owned", min: 100, max: 100, name: "5th Anniversary Band" },
-          { id: 301, main: "Kosmetik", sub: "Beauty", type: "Pflege", status: "wishlist", min: null, max: null, name: "Spanische Aloe Vera" },
-          { id: 302, main: "Kosmetik", sub: "Parfum", type: "Parfum", status: "wishlist", min: null, max: null, name: "Lacoste Blau" },
-          { id: 303, main: "Kosmetik", sub: "Parfum", type: "Parfum", status: "wishlist", min: null, max: null, name: "Hugo Boss Bottled" },
-          { id: 304, main: "Kosmetik", sub: "Parfum", type: "Parfum", status: "wishlist", min: null, max: null, name: "Dior Sauvage" }
+          { id: "1", main: "Konsolen", sub: "PS1", type: "Spiel", status: "wishlist", min: 90, max: 160, name: "Silent Hill" },
+          { id: "2", main: "Konsolen", sub: "PS1", type: "Spiel", status: "wishlist", min: 10, max: 20, name: "Croc 2" },
+          { id: "3", main: "Konsolen", sub: "PS1", type: "Spiel", status: "owned", min: null, max: null, name: "Rayman" },
+          { id: "4", main: "Konsolen", sub: "PS2", type: "Spiel", status: "wishlist", min: 16, max: 30, name: "Akte-X" },
+          { id: "5", main: "Konsolen", sub: "PS2", type: "Spiel", status: "wishlist", min: 10, max: 20, name: "Family Guy" },
+          { id: "6", main: "Konsolen", sub: "PS2", type: "Spiel", status: "owned", min: null, max: null, name: "Resident Evil 4" },
+          { id: "7", main: "Konsolen", sub: "PS3", type: "Spiel", status: "wishlist", min: 8, max: 18, name: "Fear" },
+          { id: "8", main: "Konsolen", sub: "PS3", type: "Spiel", status: "wishlist", min: 25, max: 45, name: "Silent Hill HD Coll." },
+          { id: "9", main: "Konsolen", sub: "PS4", type: "Spiel", status: "shipping", min: null, max: null, name: "Kin.Hear.All in One" },
+          { id: "10", main: "Konsolen", sub: "PS4", type: "Spiel", status: "wishlist", min: 60, max: 99, name: "Final Fantasy 1-6" },
+          { id: "11", main: "Konsolen", sub: "PS5", type: "Spiel", status: "shipping", min: null, max: null, name: "Forza Horizon 6" },
+          { id: "12", main: "Konsolen", sub: "GameCube", type: "Spiel", status: "wishlist", min: 80, max: 150, name: "Four Swords Adv." },
+          { id: "13", main: "Konsolen", sub: "Game Boy", type: "Spiel", status: "wishlist", min: 110, max: 180, name: "Pok. Smaragd" },
+          { id: "14", main: "Konsolen", sub: "DS", type: "Spiel", status: "wishlist", min: 70, max: 115, name: "Pok. Team Him" },
+          { id: "15", main: "Konsolen", sub: "Switch 2", type: "Spiel", status: "wishlist", min: 50, max: 70, name: "Hyr. Warr. 2" },
+          { id: "101", main: "Karten", sub: "HGSS", type: "Karte", status: "wishlist", min: 50, max: 379, name: "Garados (HS 123)" },
+          { id: "102", main: "Karten", sub: "HGSS", type: "Karte", status: "wishlist", min: 25, max: 175, name: "Lugia (HGSS 02)" },
+          { id: "103", main: "Karten", sub: "DP & Platin", type: "Karte", status: "shipping", min: 77, max: 200, name: "Libelldra LV.X (RR 105)" },
+          { id: "104", main: "Karten", sub: "DP & Platin", type: "Karte", status: "wishlist", min: 285, max: 900, name: "Relaxo LV.X (RR 111)" },
+          { id: "105", main: "Karten", sub: "Promo & V", type: "Karte", status: "wishlist", min: 7, max: 10, name: "Kangama (DRI 204) JP" },
+          { id: "201", main: "Zubehör", sub: "Amiibo", type: "Zubehör", status: "owned", min: null, max: null, name: "Tulin (Zelda TotK)" },
+          { id: "202", main: "Zubehör", sub: "Amiibo", type: "Zubehör", status: "owned", min: null, max: null, name: "Mineru Konstrukt" },
+          { id: "203", main: "Zubehör", sub: "Amiibo", type: "Zubehör", status: "wishlist", min: null, max: null, name: "Metroid" },
+          { id: "204", main: "Zubehör", sub: "Power-Up Bänder", type: "Zubehör", status: "owned", min: 100, max: 100, name: "5th Anniversary Band" },
+          { id: "301", main: "Kosmetik", sub: "Beauty", type: "Pflege", status: "wishlist", min: null, max: null, name: "Spanische Aloe Vera" },
+          { id: "302", main: "Kosmetik", sub: "Parfum", type: "Parfum", status: "wishlist", min: null, max: null, name: "Lacoste Blau" },
+          { id: "303", main: "Kosmetik", sub: "Parfum", type: "Parfum", status: "wishlist", min: null, max: null, name: "Hugo Boss Bottled" },
+          { id: "304", main: "Kosmetik", sub: "Parfum", type: "Parfum", status: "wishlist", min: null, max: null, name: "Dior Sauvage" }
         ]
       };
 
@@ -576,16 +580,45 @@
             subTypes: (parsed.subTypes && typeof parsed.subTypes === "object" && !Array.isArray(parsed.subTypes))
               ? Object.assign({}, def.subTypes, parsed.subTypes) : def.subTypes,
             types: Array.isArray(parsed.types) && parsed.types.length ? parsed.types : def.types,
-            items: Array.isArray(parsed.items) ? parsed.items : def.items
+            items: Array.isArray(parsed.items) ? parsed.items.filter(x => x && typeof x === "object" && String(x.name || "").trim()).map((x, idx) => {
+              const normP = v => {
+                if (v == null || v === "") return null;
+                const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
+                return Number.isFinite(n) ? n : null;
+              };
+              return Object.assign({}, x, {
+                id: (String(x.id || "").trim() ? String(x.id).trim() : String(Date.now() * 1000 + idx + 1)),
+                main: String(x.main || def.activeMain).trim() || def.activeMain,
+                sub: String(x.sub || "Allgemein").trim() || "Allgemein",
+                type: String(x.type || "Spiel").trim() || "Spiel",
+                status: ["owned", "shipping", "wishlist"].indexOf(x.status) !== -1 ? x.status : "wishlist",
+                min: normP(x.min),
+                max: normP(x.max),
+                name: String(x.name).trim(),
+                img: x.img ? (safeImgSrc(x.img) || undefined) : undefined,
+                url: x.url ? (safeHttpUrl(x.url) || undefined) : undefined,
+                note: x.note ? String(x.note).trim() || undefined : undefined
+              });
+            }) : def.items
           });
         } catch (e) { return cloneDefault(); }
       }
       function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { toast("Speicher voll – Änderungen evtl. nicht dauerhaft"); } }
 
+      let itemIdSeq = 0;
+      function nextItemId() {
+        if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+          return crypto.randomUUID();
+        }
+        return Date.now() * 1000 + (++itemIdSeq);
+      }
+
       let state = loadState();
       let editingId = null;
       let catMode = "main";
       let pendingDelete = null;
+      let manageDraftMain = null;
+      let manageDraftSub = null;
 
       function escapeAttr(val) {
         return String(val == null ? "" : val)
@@ -720,6 +753,9 @@
           btn.onclick = () => {
             state.activeSub = btn.dataset.sub;
             if (state.activeSub === "Alle") state.statusFilter = "all";
+            const nextScope = state.activeSub !== "Alle" ? mainItems.filter(i => i.sub === state.activeSub) : mainItems;
+            const nextTypes = ["Alle"].concat(getTypesForScope(state.activeMain, state.activeSub, nextScope));
+            if (nextTypes.indexOf(state.activeType) === -1) state.activeType = "Alle";
             save(); render();
           };
         });
@@ -779,7 +815,7 @@
           </div>
           <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
           <div class="summary-foot">
-            <span>Letztes Backup: ${state.lastBackup || "noch keines"}</span>
+            <span>Letztes Backup: ${escapeAttr(state.lastBackup || "noch keines")}</span>
           </div>
         `;
 
@@ -808,27 +844,33 @@
           const cardStyle = getSubStyle(it.sub, it.main);
           return `<article class="item-card" ${cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""}>
             <div class="thumb">
-              ${safeImgSrc(it.img) ? `<img src="${escapeAttr(safeImgSrc(it.img))}" alt="${escapeAttr(it.name)}" loading="lazy" />` : `<span class="thumb-emoji">${defaultThumbEmoji(it)}</span>`}
+              ${safeImgSrc(it.img) ? `<img src="${escapeAttr(safeImgSrc(it.img))}" alt="${escapeAttr(it.name)}" loading="lazy" />` : `<span class="thumb-emoji">${escapeAttr(defaultThumbEmoji(it))}</span>`}
               <span class="sub-tag">${escapeAttr(it.sub)}</span>
-              <button type="button" class="status-dot-btn" data-cycle="${it.id}" title="Status wechseln">${statusIcon(it.status)}</button>
+              <button type="button" class="status-dot-btn" data-cycle="${escapeAttr(it.id)}" title="Status wechseln">${statusIcon(it.status)}</button>
             </div>
             <div class="card-body">
-              <div class="item-title" data-edit="${it.id}">${escapeAttr(it.name)}</div>
+              <div class="item-title" data-edit="${escapeAttr(it.id)}">${escapeAttr(it.name)}</div>
               <div class="item-type">${escapeAttr(it.type)}</div>
+              ${it.note ? `<div class="item-type" style="color:var(--muted); font-size:0.74rem;">${escapeAttr(it.note)}</div>` : ""}
               <div class="card-footer">
                 <span class="price-label">${fmtPriceRange(it)}</span>
                 <div class="compare-group">
-                  <a class="compare-link idealo" href="${escapeAttr(idealoUrl)}" target="_blank" rel="noopener">Idealo</a>
-                  <a class="compare-link" href="${escapeAttr(ebayUrl)}" target="_blank" rel="noopener">eBay</a>
+                  ${safeHttpUrl(it.url) ? `<a class="compare-link" href="${escapeAttr(safeHttpUrl(it.url))}" target="_blank" rel="noopener noreferrer">Link</a>` : ""}
+                  <a class="compare-link idealo" href="${escapeAttr(idealoUrl)}" target="_blank" rel="noopener noreferrer">Idealo</a>
+                  <a class="compare-link" href="${escapeAttr(ebayUrl)}" target="_blank" rel="noopener noreferrer">eBay</a>
                 </div>
               </div>
             </div>
           </article>`;
         }).join("");
 
+        const findItemByAttrId = rawId => {
+          const s = String(rawId);
+          return state.items.find(x => String(x.id) === s);
+        };
         grid.querySelectorAll("[data-cycle]").forEach(btn => {
           btn.onclick = () => {
-            const it = state.items.find(x => x.id === Number(btn.dataset.cycle));
+            const it = findItemByAttrId(btn.dataset.cycle);
             if (!it) return;
             const order = ["wishlist", "shipping", "owned"];
             it.status = order[(order.indexOf(it.status) + 1) % order.length];
@@ -836,7 +878,11 @@
           };
         });
         grid.querySelectorAll("[data-edit]").forEach(el => {
-          el.onclick = () => openEditor(Number(el.dataset.edit));
+          el.onclick = () => {
+            const it = findItemByAttrId(el.dataset.edit);
+            if (!it) return;
+            openEditor(it.id);
+          };
         });
       }
 
@@ -859,13 +905,13 @@
         editingId = id;
         const mainSel = document.getElementById("fMain");
         mainSel.innerHTML = getMainCategories().map(m => `<option value="${escapeAttr(m)}">${escapeAttr(m)}</option>`).join("");
-        const currentItem = id != null ? state.items.find(x => x.id === id) : null;
+        const currentItem = id != null ? state.items.find(x => String(x.id) === String(id)) : null;
         const targetMain = currentItem ? currentItem.main : state.activeMain;
         const targetSub = currentItem ? currentItem.sub : state.activeSub;
 
         const delBtn = document.getElementById("deleteItemBtn");
         if (id != null) {
-          const it = state.items.find(x => x.id === id);
+          const it = state.items.find(x => String(x.id) === String(id));
           if (!it) return;
           document.getElementById("itemModalTitle").textContent = "Eintrag bearbeiten";
           document.getElementById("fName").value = it.name;
@@ -875,6 +921,9 @@
           document.getElementById("fStatus").value = it.status;
           document.getElementById("fMin").value = it.min != null ? it.min : "";
           document.getElementById("fMax").value = it.max != null ? it.max : "";
+          document.getElementById("fImg").value = it.img || "";
+          document.getElementById("fUrl").value = it.url || "";
+          document.getElementById("fNote").value = it.note || "";
           const presetEmojis = ["🎮","💿","🟢","📕","📀","🕹️","⌚","🃏","🗿","🧴","✨"];
           if (it.emoji && presetEmojis.indexOf(it.emoji) !== -1) {
             document.getElementById("fEmoji").value = it.emoji;
@@ -939,15 +988,22 @@
           sub: document.getElementById("fSub").value.trim(),
           type: document.getElementById("fType").value,
           status: document.getElementById("fStatus").value,
-          min: minV === "" ? null : Number(minV),
-          max: maxV === "" ? null : Number(maxV),
+          min: (minV === "" || !Number.isFinite(Number(minV))) ? null : Number(minV),
+          max: (maxV === "" || !Number.isFinite(Number(maxV))) ? null : Number(maxV),
           emoji: (document.getElementById("fEmojiCustom").value.trim() || document.getElementById("fEmoji").value || undefined),
+          img: safeImgSrc(document.getElementById("fImg").value) || undefined,
+          url: safeHttpUrl(document.getElementById("fUrl").value) || undefined,
+          note: document.getElementById("fNote").value.trim() || undefined,
         };
+        if (payload.min != null && payload.max != null && payload.max < payload.min) {
+          toast("Max-Preis darf nicht kleiner als Min-Preis sein");
+          return;
+        }
         if (editingId != null) {
-          const idx = state.items.findIndex(x => x.id === editingId);
+          const idx = state.items.findIndex(x => String(x.id) === String(editingId));
           if (idx !== -1) state.items[idx] = Object.assign({}, state.items[idx], payload);
         } else {
-          state.items.unshift(Object.assign({ id: Date.now() }, payload));
+          state.items.unshift(Object.assign({ id: nextItemId() }, payload));
         }
         if (payload.sub && payload.sub !== "Alle" && payload.type) {
           const sk = subTypeKey(payload.main, payload.sub);
@@ -962,12 +1018,12 @@
       document.getElementById("deleteItemBtn").onclick = () => {
         if (editingId == null) return;
         const targetId = editingId;
-        const it = state.items.find(x => x.id === targetId);
+        const it = state.items.find(x => String(x.id) === String(targetId));
         const label = it ? `„${it.name}“` : "diesen Eintrag";
         askDeleteConfirm(
           `${label} endgültig löschen?`,
           () => {
-            state.items = state.items.filter(x => x.id !== targetId);
+            state.items = state.items.filter(x => String(x.id) !== String(targetId));
             save(); closeModal("itemModal"); render(); toast("Gelöscht");
           }
         );
@@ -993,17 +1049,19 @@
         };
       });
 
-      document.getElementById("backupBtn").onclick = () => { moreMenu.style.display = "none";
+      document.getElementById("backupBtn").onclick = async () => {
+        moreMenu.style.display = "none";
         const now = new Date();
-        state.lastBackup = now.toLocaleDateString("de-DE") + ", " + now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-        save();
-        const json = JSON.stringify(state, null, 2);
+        const stamp = now.toLocaleDateString("de-DE") + ", " + now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+        const previewState = Object.assign({}, state, { lastBackup: stamp });
+        const json = JSON.stringify(previewState, null, 2);
         let downloaded = false;
+        let copied = false;
         try {
           const blob = new Blob([json], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const a = document.createElement("a");
-          a.href = url; a.download = "sammlungs-vault-backup.json";
+          a.href = url; a.download = "meine-sammlung-backup.json";
           document.body.appendChild(a);
           a.click();
           a.remove();
@@ -1011,10 +1069,19 @@
           downloaded = true;
         } catch (e) {}
         if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(json).catch(() => {});
+          try {
+            await navigator.clipboard.writeText(json);
+            copied = true;
+          } catch (e) {}
         }
-
-        toast(downloaded ? "Backup heruntergeladen & kopiert" : "Backup in Zwischenablage kopiert");
+        if (downloaded || copied) {
+          state.lastBackup = stamp;
+          save();
+          render();
+          toast(downloaded && copied ? "Backup heruntergeladen & kopiert" : (downloaded ? "Backup heruntergeladen" : "Backup in Zwischenablage kopiert"));
+        } else {
+          toast("Backup fehlgeschlagen");
+        }
       };
 
       const moreMenu = document.getElementById("moreMenu");
@@ -1024,12 +1091,54 @@
         moreMenu.style.display = moreMenu.style.display === "block" ? "none" : "block";
       };
       document.addEventListener("click", () => { if (moreMenu) moreMenu.style.display = "none"; });
+      document.getElementById("exportCsvBtn").onclick = async () => {
+        moreMenu.style.display = "none";
+        const escCsv = v => {
+          const s = String(v == null ? "" : v);
+          return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        };
+        const header = ["Hauptkategorie","Unterkategorie","Typ","Name","Status","Min","Max","URL","Notiz","Emoji","Bild"].join(";");
+        const rows = state.items.map(it => [
+          it.main, it.sub, it.type, it.name, it.status,
+          it.min != null ? it.min : "", it.max != null ? it.max : "",
+          it.url || "", it.note || "", it.emoji || "", it.img || ""
+        ].map(escCsv).join(";"));
+        const csv = "\uFEFF" + [header].concat(rows).join("\r\n");
+        let downloaded = false;
+        let copied = false;
+        try {
+          const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "meine-sammlung.csv";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          downloaded = true;
+        } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(csv);
+            copied = true;
+          } catch (e) {}
+        }
+        if (downloaded || copied) {
+          toast(downloaded && copied ? "CSV exportiert & kopiert" : (downloaded ? "CSV exportiert" : "CSV in Zwischenablage kopiert"));
+        } else {
+          toast("CSV-Export fehlgeschlagen");
+        }
+      };
       document.getElementById("importBtn").onclick = () => { moreMenu.style.display = "none"; document.getElementById("importText").value = ""; openModal("importModal"); };
-      function populateManageModal() {
+      function populateManageModal(resetDraft) {
         const mains = getMainCategories();
+        if (resetDraft || !manageDraftMain || mains.indexOf(manageDraftMain) === -1) {
+          manageDraftMain = mains.indexOf(state.activeMain) !== -1 ? state.activeMain : (mains[0] || "");
+          manageDraftSub = state.activeSub;
+        }
         const mgMainSel = document.getElementById("mgMainSel");
         mgMainSel.innerHTML = mains.map(m => `<option value="${escapeAttr(m)}">${escapeAttr(m)}</option>`).join("");
-        mgMainSel.value = mains.indexOf(state.activeMain) !== -1 ? state.activeMain : (mains[0] || "");
+        mgMainSel.value = manageDraftMain;
         document.getElementById("mgMainName").value = "";
 
         const curMain = mgMainSel.value;
@@ -1039,7 +1148,8 @@
         )));
         const mgSubSel = document.getElementById("mgSubSel");
         mgSubSel.innerHTML = subs.length ? subs.map(s => `<option value="${escapeAttr(s)}">${escapeAttr(s)}</option>`).join("") : `<option value="">(keine)</option>`;
-        if (subs.indexOf(state.activeSub) !== -1) mgSubSel.value = state.activeSub;
+        if (manageDraftSub && subs.indexOf(manageDraftSub) !== -1) mgSubSel.value = manageDraftSub;
+        manageDraftSub = mgSubSel.value || "Alle";
         document.getElementById("mgSubName").value = "";
 
         const curSub = mgSubSel.value;
@@ -1055,17 +1165,17 @@
 
       document.getElementById("manageBtn").onclick = () => {
         moreMenu.style.display = "none";
-        populateManageModal();
+        populateManageModal(true);
         openModal("manageModal");
       };
       document.getElementById("mgMainSel").onchange = () => {
-        state.activeMain = document.getElementById("mgMainSel").value;
-        state.activeSub = "Alle";
-        populateManageModal();
+        manageDraftMain = document.getElementById("mgMainSel").value;
+        manageDraftSub = "Alle";
+        populateManageModal(false);
       };
       document.getElementById("mgSubSel").onchange = () => {
-        state.activeSub = document.getElementById("mgSubSel").value || "Alle";
-        populateManageModal();
+        manageDraftSub = document.getElementById("mgSubSel").value || "Alle";
+        populateManageModal(false);
       };
 
       function askDeleteConfirm(message, action) {
@@ -1106,7 +1216,8 @@
         });
         state.subStyles = nextSubStyles;
         if (state.activeMain === oldName) state.activeMain = newName;
-        save(); render(); populateManageModal(); toast("Hauptkategorie umbenannt");
+        manageDraftMain = newName;
+        save(); render(); populateManageModal(false); toast("Hauptkategorie umbenannt");
       };
       document.getElementById("mgMainDeleteBtn").onclick = () => {
         const target = document.getElementById("mgMainSel").value;
@@ -1132,12 +1243,16 @@
                 delete state.subStyles[s];
               }
             });
+            const left = getMainCategories();
             if (state.activeMain === target) {
-              const left = getMainCategories();
               state.activeMain = left[0] || "Konsolen";
               state.activeSub = "Alle";
             }
-            save(); render(); populateManageModal(); toast("Hauptkategorie gelöscht");
+            if (manageDraftMain === target) {
+              manageDraftMain = left[0] || "Konsolen";
+              manageDraftSub = "Alle";
+            }
+            save(); render(); populateManageModal(false); toast("Hauptkategorie gelöscht");
           }
         );
       };
@@ -1166,7 +1281,8 @@
           delete state.subStyles[oldStyleKey];
         }
         if (state.activeMain === curMain && state.activeSub === oldSub) state.activeSub = newSub;
-        save(); render(); populateManageModal(); toast("Unterkategorie umbenannt");
+        if (manageDraftMain === curMain && manageDraftSub === oldSub) manageDraftSub = newSub;
+        save(); render(); populateManageModal(false); toast("Unterkategorie umbenannt");
       };
       document.getElementById("mgSubDeleteBtn").onclick = () => {
         const curMain = document.getElementById("mgMainSel").value;
@@ -1180,7 +1296,8 @@
             if (state.subTypes) delete state.subTypes[subTypeKey(curMain, oldSub)];
             if (state.subStyles) delete state.subStyles[subStyleKey(curMain, oldSub)];
             if (state.activeMain === curMain && state.activeSub === oldSub) state.activeSub = "Alle";
-            save(); render(); populateManageModal(); toast("Unterkategorie gelöscht");
+            if (manageDraftMain === curMain && manageDraftSub === oldSub) manageDraftSub = "Alle";
+            save(); render(); populateManageModal(false); toast("Unterkategorie gelöscht");
           }
         );
       };
@@ -1201,7 +1318,7 @@
           state.items.forEach(i => { if (i.main === curMain && i.type === oldType) i.type = newType; });
         }
         if (state.activeType === oldType) state.activeType = newType;
-        save(); render(); populateManageModal(); toast("Typ umbenannt");
+        save(); render(); populateManageModal(false); toast("Typ umbenannt");
       };
       document.getElementById("mgTypeDeleteBtn").onclick = () => {
         const curMain = document.getElementById("mgMainSel").value;
@@ -1211,25 +1328,20 @@
         askDeleteConfirm(
           `Typ „${targetType}“ löschen und betroffene Einträge auf „Allgemein“ setzen?`,
           () => {
-            if (curSub && curSub !== "Alle") {
+            const scoped = Boolean(curSub && curSub !== "Alle");
+            let migrated = 0;
+            if (scoped) {
               const sk = subTypeKey(curMain, curSub);
               if (!state.subTypes || typeof state.subTypes !== "object" || Array.isArray(state.subTypes)) state.subTypes = {};
               state.subTypes[sk] = (Array.isArray(state.subTypes[sk]) ? state.subTypes[sk] : []).filter(t => t !== targetType);
-              let migrated = 0;
               state.items.forEach(i => { if (i.main === curMain && i.sub === curSub && i.type === targetType) { i.type = "Allgemein"; migrated++; } });
-              if (migrated && state.types.indexOf("Allgemein") === -1) state.types.push("Allgemein");
-              save(); render(); populateManageModal();
-              toast(migrated ? `Typ gelöscht (${migrated} auf Allgemein)` : "Typ gelöscht");
-              return;
             } else {
               state.types = (state.types || []).filter(t => t !== targetType);
-              let migrated = 0;
               state.items.forEach(i => { if (i.main === curMain && i.type === targetType) { i.type = "Allgemein"; migrated++; } });
-              if (migrated && state.types.indexOf("Allgemein") === -1) state.types.push("Allgemein");
-              save(); render(); populateManageModal();
-              toast(migrated ? `Typ gelöscht (${migrated} auf Allgemein)` : "Typ gelöscht");
-              return;
             }
+            if (migrated && state.types.indexOf("Allgemein") === -1) state.types.push("Allgemein");
+            save(); render(); populateManageModal(false);
+            toast(migrated ? `Typ gelöscht (${migrated} auf Allgemein)` : "Typ gelöscht");
           }
         );
       };
@@ -1248,23 +1360,6 @@
         if (c.indexOf("amiibo") !== -1 || t.indexOf("figur") !== -1 || t.indexOf("zubehör") !== -1) return "Zubehör";
         return "Konsolen";
       }
-      function splitCsvLine(line, delim) {
-        const out = [];
-        let cur = "", inQ = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (ch === '"') {
-            if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
-            else inQ = !inQ;
-          } else if (ch === delim && !inQ) {
-            out.push(cur.trim()); cur = "";
-          } else {
-            cur += ch;
-          }
-        }
-        out.push(cur.trim());
-        return out;
-      }
       function applyImportText(text) {
         const trimmed = String(text || "").replace(/^\uFEFF/, "").trim();
         if (!trimmed) { toast("Kein Import-Text vorhanden"); return false; }
@@ -1272,36 +1367,50 @@
           try {
             const parsed = JSON.parse(trimmed);
             if (Array.isArray(parsed)) {
-              const imported = parsed.filter(x => x && x.name).map(x => ({
-                id: x.id || (Date.now() + Math.random()),
-                main: x.main || state.activeMain,
-                sub: x.sub || "Allgemein",
-                type: x.type || "Spiel",
+              const normPriceArr = v => {
+                if (v == null || v === "") return null;
+                const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
+                return Number.isFinite(n) ? n : null;
+              };
+              const imported = parsed.filter(x => x && String(x.name || "").trim()).map((x, idx) => ({
+                id: (String(x.id || "").trim() ? String(x.id).trim() : String(Date.now() * 1000 + idx + 1)),
+                main: String(x.main || state.activeMain).trim() || state.activeMain,
+                sub: String(x.sub || "Allgemein").trim() || "Allgemein",
+                type: String(x.type || "Spiel").trim() || "Spiel",
                 status: ["owned", "shipping", "wishlist"].indexOf(x.status) !== -1 ? x.status : "wishlist",
-                min: x.min != null && x.min !== "" ? Number(x.min) : null,
-                max: x.max != null && x.max !== "" ? Number(x.max) : null,
+                min: normPriceArr(x.min),
+                max: normPriceArr(x.max),
                 name: String(x.name).trim(),
-                emoji: x.emoji,
-                img: x.img,
-                url: x.url
+                emoji: x.emoji ? (String(x.emoji).trim().slice(0, 16) || undefined) : undefined,
+                img: safeImgSrc(x.img) || undefined,
+                url: safeHttpUrl(x.url) || undefined,
+                note: x.note ? String(x.note).trim() || undefined : undefined
               }));
               if (!imported.length) { toast("JSON-Array leer"); return false; }
-              if (!state.subTypes) state.subTypes = {};
-              imported.forEach(it => {
-                if (it.sub && it.sub !== "Alle" && it.type) {
-                  const sk = subTypeKey(it.main, it.sub);
-                  if (!state.subTypes[sk]) state.subTypes[sk] = [it.type];
-                  else if (state.subTypes[sk].indexOf(it.type) === -1) state.subTypes[sk].push(it.type);
-                }
-              });
-              const seen = new Set(state.items.map(i => `${(i.main||"").toLowerCase()}::${(i.sub||"").toLowerCase()}::${(i.name||"").toLowerCase()}`));
+              const seen = new Set(state.items.map(i => `${(i.main||"").toLowerCase()}::${(i.sub||"").toLowerCase()}::${(i.type||"").toLowerCase()}::${(i.name||"").toLowerCase()}`));
               const uniqueImported = imported.filter(it => {
-                const k = `${it.main.toLowerCase()}::${it.sub.toLowerCase()}::${it.name.toLowerCase()}`;
+                const k = `${it.main.toLowerCase()}::${it.sub.toLowerCase()}::${it.type.toLowerCase()}::${it.name.toLowerCase()}`;
                 if (seen.has(k)) return false;
                 seen.add(k);
                 return true;
               });
               const skipped = imported.length - uniqueImported.length;
+              if (!state.subTypes || typeof state.subTypes !== "object" || Array.isArray(state.subTypes)) state.subTypes = {};
+              if (!state.mainIcons || typeof state.mainIcons !== "object" || Array.isArray(state.mainIcons)) state.mainIcons = {};
+              if (!Array.isArray(state.types)) state.types = [];
+              uniqueImported.forEach(it => {
+                if (it.sub && it.sub !== "Alle" && it.type) {
+                  const sk = subTypeKey(it.main, it.sub);
+                  if (!state.subTypes[sk]) state.subTypes[sk] = [it.type];
+                  else if (state.subTypes[sk].indexOf(it.type) === -1) state.subTypes[sk].push(it.type);
+                }
+                if (it.main && !Object.prototype.hasOwnProperty.call(state.mainIcons, it.main)) {
+                  state.mainIcons[it.main] = "📁";
+                }
+                if (it.type && state.types.indexOf(it.type) === -1) {
+                  state.types.push(it.type);
+                }
+              });
               state.items = uniqueImported.concat(state.items);
               save(); render();
               toast(skipped ? `${uniqueImported.length} importiert (${skipped} Duplikate übersprungen)` : (uniqueImported.length + " Einträge importiert"));
@@ -1313,40 +1422,146 @@
             }
             const def = cloneDefault();
             const isPlainObj = v => v && typeof v === "object" && !Array.isArray(v);
-            state = Object.assign(def, parsed, {
-              mainIcons: isPlainObj(parsed.mainIcons) ? Object.assign({}, def.mainIcons, parsed.mainIcons) : def.mainIcons,
-              subStyles: isPlainObj(parsed.subStyles) ? Object.assign({}, def.subStyles, parsed.subStyles) : def.subStyles,
-              subTypes: isPlainObj(parsed.subTypes) ? Object.assign({}, def.subTypes, parsed.subTypes) : def.subTypes,
-              types: Array.isArray(parsed.types) && parsed.types.length ? parsed.types : def.types
+            const normPrice = v => {
+              if (v == null || v === "") return null;
+              const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
+              return Number.isFinite(n) ? n : null;
+            };
+            const normItems = parsed.items
+              .filter(x => x && typeof x === "object" && String(x.name || "").trim())
+              .map((x, idx) => ({
+                id: (String(x.id || "").trim() ? String(x.id).trim() : String(Date.now() * 1000 + idx + 1)),
+                main: String(x.main || def.activeMain).trim() || def.activeMain,
+                sub: String(x.sub || "Allgemein").trim() || "Allgemein",
+                type: String(x.type || "Spiel").trim() || "Spiel",
+                status: ["owned", "shipping", "wishlist"].indexOf(x.status) !== -1 ? x.status : "wishlist",
+                min: normPrice(x.min),
+                max: normPrice(x.max),
+                name: String(x.name).trim(),
+                emoji: x.emoji ? (String(x.emoji).trim().slice(0, 16) || undefined) : undefined,
+                img: safeImgSrc(x.img) || undefined,
+                url: safeHttpUrl(x.url) || undefined,
+                note: x.note ? String(x.note) : undefined
+              }));
+            const seenFull = new Set();
+            const dedupFullItems = normItems.filter(it => {
+              const k = `${it.main.toLowerCase()}::${it.sub.toLowerCase()}::${it.type.toLowerCase()}::${it.name.toLowerCase()}`;
+              if (seenFull.has(k)) return false;
+              seenFull.add(k);
+              return true;
             });
-            save(); render(); toast("JSON importiert");
+            const fullSkipped = normItems.length - dedupFullItems.length;
+            const prevMain = state.activeMain;
+            const prevSub = state.activeSub;
+            const prevType = state.activeType;
+            const prevStatus = state.statusFilter;
+            const prevBackup = state.lastBackup;
+            const mergedTypes = Array.from(new Set(
+              (state.types || [])
+                .concat(Array.isArray(parsed.types) ? parsed.types : [])
+                .concat(def.types)
+            ));
+            const mergedSubTypes = Object.assign({}, def.subTypes);
+            if (isPlainObj(state.subTypes)) {
+              Object.keys(state.subTypes).forEach(k => {
+                mergedSubTypes[k] = Array.from(new Set(mergedSubTypes[k] || []).concat(Array.isArray(state.subTypes[k]) ? state.subTypes[k] : []));
+              });
+            }
+            if (isPlainObj(parsed.subTypes)) {
+              Object.keys(parsed.subTypes).forEach(k => {
+                mergedSubTypes[k] = Array.from(new Set(mergedSubTypes[k] || []).concat(Array.isArray(parsed.subTypes[k]) ? parsed.subTypes[k] : []));
+              });
+            }
+            state = Object.assign(def, parsed, {
+              theme: (typeof parsed.theme === "string" && parsed.theme) ? parsed.theme : state.theme,
+              activeMain: prevMain,
+              activeSub: prevSub,
+              activeType: prevType,
+              statusFilter: prevStatus,
+              lastBackup: parsed.lastBackup || prevBackup,
+              mainIcons: Object.assign(
+                {},
+                def.mainIcons,
+                isPlainObj(state.mainIcons) ? state.mainIcons : {},
+                isPlainObj(parsed.mainIcons) ? parsed.mainIcons : {}
+              ),
+              subStyles: Object.assign(
+                {},
+                def.subStyles,
+                isPlainObj(state.subStyles) ? state.subStyles : {},
+                isPlainObj(parsed.subStyles) ? parsed.subStyles : {}
+              ),
+              subTypes: mergedSubTypes,
+              types: mergedTypes,
+              items: dedupFullItems
+            });
+            save(); render();
+            toast(fullSkipped ? `JSON importiert (${fullSkipped} Duplikate entfernt)` : "JSON importiert");
             return true;
           } catch (err) {
             toast("Ungültiges JSON");
             return false;
           }
         }
-        const lines = trimmed.split(/\r?\n/).filter(Boolean);
-        let count = 0;
-        for (let i = 0; i < lines.length; i++) {
-          const line = lines[i];
-          const delim = line.indexOf(";") !== -1 ? ";" : (line.indexOf("\t") !== -1 ? "\t" : ",");
-          const parts = splitCsvLine(line, delim);
+        function parseCsvRecords(input) {
+          const records = [];
+          let row = [];
+          let cur = "";
+          let inQ = false;
+          let delim = null;
+          for (let i = 0; i < input.length; i++) {
+            const ch = input[i];
+            if (!delim && (ch === ";" || ch === "\t" || ch === ",")) {
+              delim = ch;
+            }
+            if (ch === '"') {
+              if (inQ && input[i + 1] === '"') { cur += '"'; i++; }
+              else inQ = !inQ;
+            } else if (!inQ && delim && ch === delim) {
+              row.push(cur.trim());
+              cur = "";
+            } else if (!inQ && (ch === "\r" || ch === "\n")) {
+              if (ch === "\r" && input[i + 1] === "\n") i++;
+              row.push(cur.trim());
+              if (row.some(cell => cell !== "")) {
+                records.push({ cells: row, delim: delim || ";" });
+              }
+              row = [];
+              cur = "";
+              delim = null;
+            } else {
+              cur += ch;
+            }
+          }
+          if (cur.length || row.length) {
+            row.push(cur.trim());
+            if (row.some(cell => cell !== "")) {
+              records.push({ cells: row, delim: delim || ";" });
+            }
+          }
+          return records;
+        }
+        const records = parseCsvRecords(trimmed);
+        const parsedRows = [];
+        const nextId = nextItemId;
+        const parseNum = v => {
+          if (v == null || String(v).trim() === "") return null;
+          const n = Number(String(v).replace(",", ".").trim());
+          return Number.isFinite(n) ? n : null;
+        };
+        for (let i = 0; i < records.length; i++) {
+          const delim = records[i].delim;
+          const parts = records[i].cells;
           const h0 = (parts[0] || "").toLowerCase();
           if (i === 0 && (h0.indexOf("haupt") === 0 || h0 === "titel")) continue;
           if (delim === "," && parts.length >= 4 && (parts[3].indexOf("Fehlt") !== -1 || parts[3].indexOf("Habe") !== -1 || parts[3].indexOf("Bestellt") !== -1 || parts[3].indexOf("✅") !== -1 || parts[3].indexOf("❌") !== -1 || parts[3].indexOf("🚚") !== -1)) {
-            const [title, cat, typ, stRaw, minP, maxP, link, note] = parts;
+            const [title, cat, typ, stRaw, minP, maxP, link, note, emoji, img] = parts;
             if (!title) continue;
             const main = mapNotionMain(cat, typ);
-            const parseNum = v => {
-              if (v == null || String(v).trim() === "") return null;
-              const n = Number(String(v).replace(",", "."));
-              return Number.isFinite(n) ? n : null;
-            };
             const finalSub = cat || "Allgemein";
             const finalType = (typ && typ.toLowerCase() !== "sonstiges") ? typ : (main === "Karten" ? "Karte" : main === "Kosmetik" ? "Parfum" : main === "Zubehör" ? "Zubehör" : "Spiel");
-            state.items.push({
-              id: Date.now() + Math.random(),
+            parsedRows.push({
+              id: nextId(),
               main,
               sub: finalSub,
               type: finalType,
@@ -1354,55 +1569,51 @@
               min: parseNum(minP),
               max: parseNum(maxP),
               name: title,
-              url: link || undefined,
-              note: note || undefined
+              url: safeHttpUrl(link) || undefined,
+              note: note || undefined,
+              emoji: emoji ? (String(emoji).trim().slice(0, 16) || undefined) : undefined,
+              img: safeImgSrc(img) || undefined
             });
-            if (finalSub && finalSub !== "Alle" && finalType) {
-              const sk = subTypeKey(main, finalSub);
-              if (!state.subTypes) state.subTypes = {};
-              if (!state.subTypes[sk]) state.subTypes[sk] = [finalType];
-              else if (state.subTypes[sk].indexOf(finalType) === -1) state.subTypes[sk].push(finalType);
-            }
-            count++;
           } else {
-            const [main, sub, type, name, status, min, max] = parts;
+            const [main, sub, type, name, status, min, max, url, note, emoji, img] = parts;
             if (!name) continue;
-            const parseNum = v => {
-              if (v == null || String(v).trim() === "") return null;
-              const n = Number(String(v).replace(",", "."));
-              return Number.isFinite(n) ? n : null;
-            };
             const finalMain = main || state.activeMain;
             const finalSub = sub || "Allgemein";
             const finalType = type || "Spiel";
-            state.items.push({
-              id: Date.now() + Math.random(), main: finalMain, sub: finalSub, type: finalType,
+            parsedRows.push({
+              id: nextId(), main: finalMain, sub: finalSub, type: finalType,
               status: ["owned", "shipping", "wishlist"].indexOf(status) !== -1 ? status : "wishlist",
-              min: parseNum(min), max: parseNum(max), name
+              min: parseNum(min), max: parseNum(max), name,
+              url: safeHttpUrl(url) || undefined,
+              note: note ? String(note).trim() || undefined : undefined,
+              emoji: emoji ? (String(emoji).trim().slice(0, 16) || undefined) : undefined,
+              img: safeImgSrc(img) || undefined
             });
-            const sk = subTypeKey(finalMain, finalSub);
-            if (!state.subTypes) state.subTypes = {};
-            if (!state.subTypes[sk]) state.subTypes[sk] = [finalType];
-            else if (state.subTypes[sk].indexOf(finalType) === -1) state.subTypes[sk].push(finalType);
-            count++;
           }
         }
-        if (!count) { toast("Keine gültigen CSV-Zeilen gefunden"); return false; }
-        const existingCount = state.items.length - count;
-        const existingItems = state.items.slice(0, existingCount);
-        const newItems = state.items.slice(existingCount);
-        const seenCsv = new Set(existingItems.map(i => `${(i.main||"").toLowerCase()}::${(i.sub||"").toLowerCase()}::${(i.name||"").toLowerCase()}`));
+        if (!parsedRows.length) { toast("Keine gültigen CSV-Zeilen gefunden"); return false; }
+        const seenCsv = new Set(state.items.map(i => `${(i.main||"").toLowerCase()}::${(i.sub||"").toLowerCase()}::${(i.type||"").toLowerCase()}::${(i.name||"").toLowerCase()}`));
         const accepted = [];
         let skippedCsv = 0;
-        newItems.forEach(it => {
-          const k = `${(it.main||"").toLowerCase()}::${(it.sub||"").toLowerCase()}::${(it.name||"").toLowerCase()}`;
+        parsedRows.forEach(it => {
+          const k = `${(it.main||"").toLowerCase()}::${(it.sub||"").toLowerCase()}::${(it.type||"").toLowerCase()}::${(it.name||"").toLowerCase()}`;
           if (seenCsv.has(k)) { skippedCsv++; return; }
           seenCsv.add(k);
           accepted.push(it);
         });
-        state.items = existingItems.concat(accepted);
+        state.items = state.items.concat(accepted);
+        if (!state.subTypes || typeof state.subTypes !== "object" || Array.isArray(state.subTypes)) state.subTypes = {};
         if (!state.mainIcons || typeof state.mainIcons !== "object" || Array.isArray(state.mainIcons)) state.mainIcons = {};
-        state.items.forEach(it => {
+        if (!Array.isArray(state.types)) state.types = [];
+        accepted.forEach(it => {
+          if (it.sub && it.sub !== "Alle" && it.type) {
+            const sk = subTypeKey(it.main, it.sub);
+            if (!state.subTypes[sk]) state.subTypes[sk] = [it.type];
+            else if (state.subTypes[sk].indexOf(it.type) === -1) state.subTypes[sk].push(it.type);
+          }
+          if (it.type && state.types.indexOf(it.type) === -1) {
+            state.types.push(it.type);
+          }
           if (it.main && !Object.prototype.hasOwnProperty.call(state.mainIcons, it.main)) {
             state.mainIcons[it.main] = "📁";
           }
