@@ -2228,35 +2228,47 @@
             const fullSkipped = normItems.length - dedupFullItems.length;
             const prevMain = state.activeMain, prevUpper = state.activeUpper, prevSub = state.activeSub, prevType = state.activeType, prevStatus = state.statusFilter, prevBackup = state.lastBackup;
 
-            const mergedTypes = Array.from(new Set(
-              (state.types || []).concat(Array.isArray(parsed.types) ? parsed.types : []).concat(def.types).concat(dedupFullItems.map(it => it.type).filter(Boolean))
-            ));
-            const mergedSubTypes = Object.assign({}, def.subTypes);
-            [state.subTypes, parsed.subTypes].forEach(sObj => {
-              if (!isPlainObj(sObj)) return;
-              Object.keys(sObj).forEach(k => {
-                if (!isSafeKey(k)) return;
-                mergedSubTypes[k] = Array.from(new Set((mergedSubTypes[k] || []).concat(Array.isArray(sObj[k]) ? sObj[k] : [])));
-              });
-            });
-            const existingKeys = new Set(state.items.map(itemDedupKey));
-            const extra = dedupFullItems.filter(it => !existingKeys.has(itemDedupKey(it)));
+            const parsedDeletedMains = Array.isArray(parsed.deletedMains)
+              ? parsed.deletedMains.filter(m => typeof m === "string" && m.trim() && isSafeKey(m.trim())).map(m => m.trim())
+              : [];
+            const deletedSet = new Set(parsedDeletedMains);
+            const parsedMainIcons = isPlainObj(parsed.mainIcons)
+              ? safeMergeObj({}, parsed.mainIcons)
+              : safeMergeObj({}, def.mainIcons);
+            Object.keys(parsedMainIcons).forEach(k => { if (deletedSet.has(k)) delete parsedMainIcons[k]; });
 
-            const safeMergedTypes = mergedTypes.length ? mergedTypes : def.types.slice();
+            const parsedSubTypes = Object.create(null);
+            if (isPlainObj(parsed.subTypes)) {
+              Object.keys(parsed.subTypes).forEach(k => {
+                if (!isSafeKey(k)) return;
+                const mName = k.split("::")[0];
+                if (deletedSet.has(mName)) return;
+                parsedSubTypes[k] = Array.isArray(parsed.subTypes[k]) ? parsed.subTypes[k].slice() : [];
+              });
+            }
+
+            const mergedTypes = Array.from(new Set(
+              (Array.isArray(parsed.types) ? parsed.types : []).concat(dedupFullItems.map(it => it.type).filter(Boolean))
+            ));
+            const nextMain = (typeof parsed.activeMain === "string" && parsed.activeMain && !deletedSet.has(parsed.activeMain))
+              ? parsed.activeMain
+              : (dedupFullItems[0] ? dedupFullItems[0].main : (Object.keys(parsedMainIcons)[0] || "Konsolen"));
+
             const nextFullState = safeMergeObj(def, {
               theme: (typeof parsed.theme === "string" && ALLOWED_THEMES.has(parsed.theme)) ? parsed.theme : state.theme,
               statusAccents: typeof parsed.statusAccents === "boolean" ? parsed.statusAccents : state.statusAccents,
-              activeMain: isSafeKey(prevMain) ? prevMain : def.activeMain,
-              activeUpper: isSafeKey(prevUpper) ? prevUpper : "Alle",
-              activeSub: isSafeKey(prevSub) ? prevSub : "Alle",
-              activeType: isSafeKey(prevType) ? prevType : "Alle",
-              statusFilter: ["all","owned","shipping","wishlist"].indexOf(prevStatus) !== -1 ? prevStatus : "all",
-              lastBackup: prevBackup,
-              mainIcons: safeMergeObj(def.mainIcons, state.mainIcons, parsed.mainIcons),
-              subStyles: safeMergeObj(def.subStyles, state.subStyles, parsed.subStyles),
-              subTypes: mergedSubTypes,
-              types: safeMergedTypes,
-              items: extra.concat(state.items)
+              deletedMains: parsedDeletedMains,
+              activeMain: isSafeKey(nextMain) ? nextMain : "Konsolen",
+              activeUpper: (typeof parsed.activeUpper === "string" && parsed.activeUpper) ? parsed.activeUpper : "Alle",
+              activeSub: (typeof parsed.activeSub === "string" && parsed.activeSub) ? parsed.activeSub : "Alle",
+              activeType: (typeof parsed.activeType === "string" && parsed.activeType) ? parsed.activeType : "Alle",
+              statusFilter: ["all","owned","shipping","wishlist"].indexOf(parsed.statusFilter) !== -1 ? parsed.statusFilter : "all",
+              lastBackup: typeof parsed.lastBackup === "string" ? parsed.lastBackup : prevBackup,
+              mainIcons: parsedMainIcons,
+              subStyles: isPlainObj(parsed.subStyles) ? safeMergeObj(AUTO_SUB_STYLES, parsed.subStyles) : safeMergeObj({}, AUTO_SUB_STYLES),
+              subTypes: Object.assign({}, parsedSubTypes),
+              types: mergedTypes.length ? mergedTypes : def.types.slice(),
+              items: dedupFullItems
             });
             const fullQuota = estimateStateFitsStorage(nextFullState);
             if (!fullQuota.ok) { toast(fullQuota.reason); return false; }
