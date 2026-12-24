@@ -147,13 +147,17 @@
     .app {
       max-width: 960px;
       margin: 0 auto;
-      padding: 14px 14px 40px;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      min-height: 44px; position: relative; z-index: 400;
+      background: var(--bg);
+    }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; }
     .brand-badge {
       width: 32px; height: 32px; border-radius: 10px; background: var(--accent);
@@ -253,7 +257,9 @@
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68); display: none;
-      align-items: center; justify-content: center; padding: 14px; z-index: 999;
+      align-items: center; justify-content: center;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+      z-index: 999;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
@@ -280,6 +286,17 @@
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     .empty { background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); padding: 28px; text-align: center; color: var(--muted); }
+    @supports (padding-top: env(safe-area-inset-top)) {
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: env(safe-area-inset-top, 0px);
+        background: var(--bg);
+        z-index: 300;
+        pointer-events: none;
+      }
+    }
   </style>
 </head>
 <body data-theme="console">
