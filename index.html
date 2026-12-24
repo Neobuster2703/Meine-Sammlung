@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Meine Sammlung (v19.8)</title>
+  <title>Meine Sammlung (v19.9)</title>
   <meta name="theme-color" content="#2563eb" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src https://generativelanguage.googleapis.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self';" />
@@ -907,6 +907,7 @@
         statusFilter: "all",
         lastBackup: null,
         statusAccents: false,
+        deletedMains: [],
         types: ["Spiel", "Zubehör", "Karte", "Parfum", "Pflege"],
         mainIcons: { "Konsolen": "🎮", "Karten": "🃏", "Zubehör": "🧩", "Kosmetik": "🧴" },
         subStyles: Object.assign({}, AUTO_SUB_STYLES),
@@ -1061,7 +1062,8 @@
             statusFilter: (typeof parsed.statusFilter === "string" && parsed.statusFilter) ? parsed.statusFilter : def.statusFilter,
             lastBackup: (typeof parsed.lastBackup === "string" || parsed.lastBackup === null) ? parsed.lastBackup : def.lastBackup,
             statusAccents: typeof parsed.statusAccents === "boolean" ? parsed.statusAccents : false,
-            mainIcons: isPlainObj(parsed.mainIcons) ? safeMergeObj(def.mainIcons, parsed.mainIcons) : def.mainIcons,
+            deletedMains: (function(){ const arr = Array.isArray(parsed.deletedMains) ? parsed.deletedMains.filter(m => typeof m === "string" && m.trim() && isSafeKey(m.trim())).map(m => m.trim().slice(0, 60)).slice(0, 80) : []; return Array.from(new Set(arr)); })(),
+            mainIcons: (function(){ const baseIcons = isPlainObj(parsed.mainIcons) ? safeMergeObj(def.mainIcons, parsed.mainIcons) : safeMergeObj(def.mainIcons); const delSet = new Set(Array.isArray(parsed.deletedMains) ? parsed.deletedMains : []); const itemMains = new Set(Array.isArray(parsed.items) ? parsed.items.map(i => i && i.main).filter(Boolean) : []); Object.keys(def.mainIcons).forEach(dm => { if (delSet.has(dm) && !itemMains.has(dm)) delete baseIcons[dm]; }); return baseIcons; })(),
             subStyles: isPlainObj(parsed.subStyles) ? safeMergeObj(def.subStyles, parsed.subStyles) : def.subStyles,
             subTypes: isPlainObj(parsed.subTypes) ? safeMergeObj(def.subTypes, parsed.subTypes) : def.subTypes,
             types: (function(){ const arr = Array.isArray(parsed.types) ? parsed.types.filter(t => typeof t === "string" && t.trim() && isSafeKey(t.trim())).map(t => t.trim().slice(0, 60)).slice(0, 120) : []; return arr.length ? arr : def.types; })(),
@@ -1201,7 +1203,10 @@
       }
 
       function getMainCategories() {
-        return Array.from(new Set(Object.keys(state.mainIcons || {}).concat(state.items.map(i => i.main))));
+        const deleted = new Set(Array.isArray(state.deletedMains) ? state.deletedMains : []);
+        const itemMains = new Set(state.items.map(i => i.main).filter(Boolean));
+        const all = Array.from(new Set(Object.keys(state.mainIcons || {}).concat(state.items.map(i => i.main))));
+        return all.filter(m => !deleted.has(m) || itemMains.has(m));
       }
       function fmtEur(v) { return v.toLocaleString("de-DE", { maximumFractionDigits: 0 }) + " €"; }
       function fmtPriceRange(it) {
@@ -1717,6 +1722,7 @@
           if (!isPlainObj(state.mainIcons)) state.mainIcons = {};
           const rawIcon = (document.getElementById("catIconInput").value || "📦").trim();
           safeMapSet(state.mainIcons, name, sanitizeEmoji(rawIcon) || "📦");
+          if (Array.isArray(state.deletedMains)) state.deletedMains = state.deletedMains.filter(m => m !== name);
           state.activeMain = name; state.activeUpper = "Alle"; state.activeSub = "Alle"; state.activeType = "Alle"; expandedMain = name;
         } else {
           if (state.activeSub && state.activeSub !== "Alle") {
@@ -1995,6 +2001,8 @@
         askDeleteConfirm(`Hauptkategorie „${target}“ inklusive ${count} Einträgen endgültig löschen?`, () => {
           state.items = state.items.filter(i => i.main !== target);
           if (state.mainIcons && isSafeKey(target)) delete state.mainIcons[target];
+          if (!Array.isArray(state.deletedMains)) state.deletedMains = [];
+          if (state.deletedMains.indexOf(target) === -1) state.deletedMains.push(target);
           const removedSubs = new Set(
             Object.keys(state.subStyles || {}).filter(k => k.indexOf(target + "::") === 0).map(k => k.slice(target.length + 2))
           );
@@ -2166,9 +2174,12 @@
               safeMapSet(state.subTypes, sk, state.subTypes[sk].concat(cleanType));
             }
           }
-          if (cleanMain && isSafeKey(cleanMain) && !Object.prototype.hasOwnProperty.call(state.mainIcons, cleanMain) && mainCount < 80) {
-            safeMapSet(state.mainIcons, cleanMain, "📁");
-            mainCount++;
+          if (cleanMain && isSafeKey(cleanMain)) {
+            if (Array.isArray(state.deletedMains)) state.deletedMains = state.deletedMains.filter(m => m !== cleanMain);
+            if (!Object.prototype.hasOwnProperty.call(state.mainIcons, cleanMain) && mainCount < 80) {
+              safeMapSet(state.mainIcons, cleanMain, "📁");
+              mainCount++;
+            }
           }
           if (cleanType && state.types.length < 120 && state.types.indexOf(cleanType) === -1) {
             state.types.push(cleanType);
