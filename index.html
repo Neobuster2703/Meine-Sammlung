@@ -793,7 +793,18 @@
       <div class="modal-head"><strong id="aiSettingsTitle">KI-Einstellungen</strong><button type="button" class="btn" data-close="aiSettingsModal" aria-label="Schließen">✕</button></div>
       <div class="stack-col">
         <label class="field">Gemini API-Key (nur lokal in deinem Browser gespeichert)
-          <input id="aiApiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
+          <div class="manage-row">
+            <input id="aiApiKeyInput" class="manage-input" type="password" placeholder="AIza..." autocomplete="off" />
+            <button type="button" class="btn" id="toggleAiKeyVisibilityBtn" title="Anzeigen / Verbergen" aria-label="API-Key anzeigen oder verbergen">👁</button>
+            <button type="button" class="btn" id="pasteAiKeyBtn" title="Aus Zwischenablage einfügen">📋 Einfügen</button>
+          </div>
+        </label>
+        <label class="ai-item">
+          <input type="checkbox" id="aiPersistKeyToggle" />
+          <span class="ai-item-body">
+            <span class="ai-item-title">Dauerhaft auf diesem Gerät merken</span>
+            <span class="ai-item-meta">Speichert den Key in <code>localStorage</code> (bleibt nach Tab-/Browser-Neustart erhalten). Aus: nur für diese Sitzung (<code>sessionStorage</code>).</span>
+          </span>
         </label>
         <label class="field">Modell
           <select id="aiModelSelect">
@@ -807,7 +818,11 @@
         <label class="field is-hidden" id="aiCustomModelField">Eigenes Modell (z. B. gemini-3-flash-preview)
           <input id="aiCustomModelInput" placeholder="models/... oder Modell-ID" autocomplete="off" />
         </label>
-        <div class="scan-hint">Hinweis: Der API-Key wird primär im Arbeitsspeicher und in <code>sessionStorage</code> gehalten (nicht in JSON-Backups oder CSV-Exporten) und per <code>x-goog-api-key</code>-Header an die Gemini-API gesendet. Ein evtl. vorhandener Legacy-Eintrag in <code>localStorage</code> wird beim Speichern oder Löschen entfernt.</div>
+        <div class="manage-row">
+          <button type="button" class="btn" id="testAiKeyBtn">🔌 Verbindung testen</button>
+          <span class="scan-hint" id="aiTestStatus"></span>
+        </div>
+        <div class="scan-hint">Hinweis: Der API-Key landet nie in JSON-Backups oder CSV-Exporten und wird per <code>x-goog-api-key</code>-Header direkt an die Gemini-API gesendet. Dauerhafte Speicherung nur auf deinem privaten Gerät aktivieren.</div>
         <div class="modal-actions">
           <button type="button" class="btn danger-text" id="clearAiKeyBtn">Key löschen</button>
           <div class="actions-right">
@@ -2568,10 +2583,18 @@
       function getAiKey() {
         try {
           if (sessionAiKey) return sessionAiKey;
-          const k = (sessionStorage.getItem(AI_KEY_STORAGE) || "").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
-          sessionAiKey = k;
-          return k;
+          const sKey = (sessionStorage.getItem(AI_KEY_STORAGE) || "").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
+          if (sKey) {
+            sessionAiKey = sKey;
+            return sKey;
+          }
+          const lKey = (localStorage.getItem(AI_KEY_STORAGE) || "").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
+          sessionAiKey = lKey;
+          return lKey;
         } catch (e) { return sessionAiKey || ""; }
+      }
+      function isAiKeyPersisted() {
+        try { return Boolean((localStorage.getItem(AI_KEY_STORAGE) || "").trim()); } catch (e) { return false; }
       }
       function normalizeModelId(raw) {
         let m = String(raw || "").trim().replace(/^models\//i, "");
@@ -2603,7 +2626,13 @@
         const keyEl = document.getElementById("aiApiKeyInput");
         const modelEl = document.getElementById("aiModelSelect");
         const customEl = document.getElementById("aiCustomModelInput");
-        if (keyEl) keyEl.value = getAiKey();
+        if (keyEl) { keyEl.value = getAiKey(); keyEl.type = "password"; }
+        const visBtn = document.getElementById("toggleAiKeyVisibilityBtn");
+        if (visBtn) visBtn.textContent = "👁";
+        const persistEl = document.getElementById("aiPersistKeyToggle");
+        if (persistEl) persistEl.checked = isAiKeyPersisted();
+        const testStatus = document.getElementById("aiTestStatus");
+        if (testStatus) testStatus.textContent = "";
         let savedMode = "gemini-3-flash-preview";
         let savedCustom = "";
         try {
@@ -2643,12 +2672,17 @@
             toast("Bitte eine eigene Modell-ID eingeben");
             return;
           }
+          const persistEl = document.getElementById("aiPersistKeyToggle");
+          const persist = Boolean(persistEl && persistEl.checked);
           sessionAiKey = k;
           try {
             if (k) sessionStorage.setItem(AI_KEY_STORAGE, k);
             else sessionStorage.removeItem(AI_KEY_STORAGE);
           } catch (e2) {}
-          try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e3) {}
+          try {
+            if (k && persist) localStorage.setItem(AI_KEY_STORAGE, k);
+            else localStorage.removeItem(AI_KEY_STORAGE);
+          } catch (e3) {}
           localStorage.setItem(AI_MODEL_STORAGE, selVal);
           if (customVal) localStorage.setItem(AI_CUSTOM_MODEL_STORAGE, customVal);
           else localStorage.removeItem(AI_CUSTOM_MODEL_STORAGE);
@@ -2656,7 +2690,7 @@
           if (k && !/^AIza[0-9A-Za-z_-]{20,}$/.test(k)) {
             toast("Warnung: Key-Format ungewöhnlich – gespeichert");
           } else {
-            toast(k ? "KI-Einstellungen gespeichert" : "API-Key entfernt");
+            toast(k ? (persist ? "Gespeichert (dauerhaft auf diesem Gerät)" : "Gespeichert (nur diese Sitzung)") : "API-Key entfernt");
           }
         } catch (e) { toast("Konnte Einstellungen nicht speichern"); }
       };
@@ -2668,7 +2702,88 @@
         try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e2) {}
         const keyEl = document.getElementById("aiApiKeyInput");
         if (keyEl) keyEl.value = "";
+        const persistEl = document.getElementById("aiPersistKeyToggle");
+        if (persistEl) persistEl.checked = false;
+        const testStatus = document.getElementById("aiTestStatus");
+        if (testStatus) testStatus.textContent = "";
         toast("API-Key gelöscht");
+      };
+
+      const toggleAiKeyVisibilityBtn = document.getElementById("toggleAiKeyVisibilityBtn");
+      if (toggleAiKeyVisibilityBtn) toggleAiKeyVisibilityBtn.onclick = () => {
+        const keyEl = document.getElementById("aiApiKeyInput");
+        if (!keyEl) return;
+        const show = keyEl.type === "password";
+        keyEl.type = show ? "text" : "password";
+        toggleAiKeyVisibilityBtn.textContent = show ? "🙈" : "👁";
+      };
+
+      const pasteAiKeyBtn = document.getElementById("pasteAiKeyBtn");
+      if (pasteAiKeyBtn) pasteAiKeyBtn.onclick = async () => {
+        const keyEl = document.getElementById("aiApiKeyInput");
+        if (!keyEl) return;
+        try {
+          if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+            const txt = (await navigator.clipboard.readText() || "").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
+            if (!txt) { toast("Zwischenablage ist leer"); return; }
+            keyEl.value = txt;
+            toast("Aus Zwischenablage eingefügt");
+          } else {
+            keyEl.focus();
+            toast("Bitte mit Strg+V / Einfügen einfügen");
+          }
+        } catch (e) {
+          keyEl.focus();
+          toast("Zugriff verweigert – bitte manuell einfügen");
+        }
+      };
+
+      const testAiKeyBtn = document.getElementById("testAiKeyBtn");
+      if (testAiKeyBtn) testAiKeyBtn.onclick = async () => {
+        const statusEl = document.getElementById("aiTestStatus");
+        const keyEl = document.getElementById("aiApiKeyInput");
+        const modelEl = document.getElementById("aiModelSelect");
+        const customEl = document.getElementById("aiCustomModelInput");
+        const testKey = (keyEl ? keyEl.value : getAiKey()).replace(/[\s\u200B-\u200D\uFEFF]/g, "");
+        if (!testKey) {
+          if (statusEl) statusEl.textContent = "Bitte zuerst einen API-Key eingeben.";
+          return;
+        }
+        let testModel = "gemini-3-flash-preview";
+        if (modelEl) {
+          if (modelEl.value === "custom") {
+            testModel = normalizeModelId(customEl ? customEl.value : "") || "gemini-3-flash-preview";
+          } else {
+            testModel = modelEl.value || "gemini-3-flash-preview";
+          }
+        }
+        testAiKeyBtn.disabled = true;
+        if (statusEl) statusEl.textContent = "Teste Verbindung (" + testModel + ") …";
+        try {
+          const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(testModel) + ":generateContent";
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-goog-api-key": testKey },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: "Antworte nur mit OK." }] }],
+              generationConfig: { maxOutputTokens: 8, temperature: 0 }
+            })
+          });
+          if (!resp.ok) {
+            const errTxt = await resp.text().catch(() => "");
+            if (resp.status === 400 && /API key not valid/i.test(errTxt)) {
+              if (statusEl) statusEl.textContent = "❌ Key ungültig (HTTP 400)";
+            } else {
+              if (statusEl) statusEl.textContent = "❌ Fehler HTTP " + resp.status;
+            }
+            return;
+          }
+          if (statusEl) statusEl.textContent = "✅ Verbindung OK (" + testModel + ")";
+        } catch (err) {
+          if (statusEl) statusEl.textContent = "❌ " + (err && err.message ? err.message : "Verbindung fehlgeschlagen");
+        } finally {
+          testAiKeyBtn.disabled = false;
+        }
       };
 
       const openScanBtn = document.getElementById("openScanBtn");
