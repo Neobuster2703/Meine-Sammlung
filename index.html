@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Meine Sammlung (v19.9)</title>
+  <title>Meine Sammlung (v19.9-r9)</title>
   <meta name="theme-color" content="#2563eb" />
   <meta name="referrer" content="no-referrer" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' data: blob:; connect-src https://generativelanguage.googleapis.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self';" />
@@ -656,7 +656,8 @@
         <div class="form-grid">
           <label class="field full">Name<input id="fName" required maxlength="160" placeholder="z. B. Silent Hill" /></label>
           <label class="field">Hauptkategorie<select id="fMain"></select></label>
-          <label class="field">Oberkategorie (optional)<input id="fUpper" maxlength="80" placeholder="z. B. PlayStation" /></label>
+          <label class="field">Oberkategorie (optional)<input id="fUpper" list="upperSuggestions" maxlength="80" placeholder="z. B. PlayStation" />
+                <datalist id="upperSuggestions"></datalist></label>
           <label class="field full">Unterkategorie<input id="fSub" required maxlength="80" placeholder="z. B. PS1" /></label>
           <label class="field">Typ<select id="fType"></select></label>
           <label class="field">Status
@@ -892,6 +893,9 @@
   <script>
     (function () {
       const STORAGE_KEY = "meine_sammlung_v2";
+      const MAX_ITEMS = 10000;
+      const MAX_IMPORT_ITEMS = 5000;
+      const MAX_IMPORT_META_KEYS = 500;
 
       const AUTO_SUB_STYLES = {
         "PS1": "ps-case", "PS2": "ps-case", "PS3": "ps-case", "PS4": "ps-case", "PS5": "ps-case",
@@ -903,6 +907,17 @@
         "HGSS": "hgss", "HeartGold/SoulSilver": "hgss",
         "Beauty": "beauty", "Parfum": "beauty"
       };
+
+      const ALLOWED_THEMES = new Set([
+        "console","retro","pokemon","cards","synthwave","oled","forest","sunset","ocean","amber","paper","royal","default"
+      ]);
+      const ALLOWED_SUBSTYLES = new Set([
+        "playstation","xbox","nintendo","retro-crt","platin","hgss","dp",
+        "ps-case","xbox-case","ds-case","wii-case","watch","beauty"
+      ]);
+      const ALLOWED_AI_MODELS = new Set([
+        "gemini-2.5-flash", "gemini-2.5-pro", "gemini-3-flash-preview", "gemini-3.1-pro-preview"
+      ]);
 
       const DEFAULT_STATE = {
         theme: "console",
@@ -969,7 +984,7 @@
 
       function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
       function isPlainObj(v) { return Boolean(v && typeof v === "object" && !Array.isArray(v)); }
-      function isSafeKey(k) { return k !== "__proto__" && k !== "constructor" && k !== "prototype"; }
+      function isSafeKey(k) { return typeof k === "string" && k !== "__proto__" && k !== "constructor" && k !== "prototype"; }
       function safeMapSet(map, key, val) {
         if (!isPlainObj(map) || !isSafeKey(key)) return false;
         map[key] = val;
@@ -995,23 +1010,71 @@
         }
         return Object.assign({}, out);
       }
+      function sanitizeSubStyles(rawMap) {
+        if (!isPlainObj(rawMap)) return {};
+        const out = {};
+        let count = 0;
+        for (const k of Object.keys(rawMap)) {
+          if (count >= MAX_IMPORT_META_KEYS) break;
+          if (!isSafeKey(k)) continue;
+          const v = rawMap[k];
+          if (typeof v === "string" && ALLOWED_SUBSTYLES.has(v)) {
+            out[k] = v;
+            count++;
+          }
+        }
+        return out;
+      }
+      function sanitizeMainIcons(rawMap, fallbackMap) {
+        const base = isPlainObj(fallbackMap) ? fallbackMap : {};
+        const out = {};
+        let count = 0;
+        if (isPlainObj(rawMap)) {
+          for (const k of Object.keys(rawMap)) {
+            if (count >= MAX_IMPORT_META_KEYS) break;
+            if (!isSafeKey(k)) continue;
+            const cleanKey = k.trim().slice(0, 60);
+            if (!cleanKey) continue;
+            const em = sanitizeEmojiStrict(rawMap[k]);
+            if (em) {
+              out[cleanKey] = em;
+              count++;
+            }
+          }
+        }
+        for (const k of Object.keys(base)) {
+          if (!Object.prototype.hasOwnProperty.call(out, k) && isSafeKey(k)) {
+            out[k] = base[k];
+          }
+        }
+        return out;
+      }
+      function sanitizeSubTypes(rawMap, deletedSet) {
+        if (!isPlainObj(rawMap)) return {};
+        const out = {};
+        let count = 0;
+        for (const k of Object.keys(rawMap)) {
+          if (count >= MAX_IMPORT_META_KEYS) break;
+          if (!isSafeKey(k)) continue;
+          const mName = k.split("::")[0];
+          if (deletedSet && deletedSet.has(mName)) continue;
+          const arr = rawMap[k];
+          if (Array.isArray(arr)) {
+            const cleanArr = Array.from(new Set(
+              arr.filter(t => typeof t === "string" && t.trim() && isSafeKey(t.trim()))
+                 .map(t => t.trim().slice(0, 60))
+            )).slice(0, 60);
+            out[k] = cleanArr;
+            count++;
+          }
+        }
+        return out;
+      }
       function normalizePrice(v) {
         if (v == null || v === "") return null;
         const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
         return Number.isFinite(n) && n >= 0 ? n : null;
       }
-
-      const ALLOWED_THEMES = new Set([
-        "console","retro","pokemon","cards","synthwave","oled","forest","sunset","ocean","amber","paper","royal","default"
-      ]);
-      const ALLOWED_AI_MODELS = new Set(["gemini-2.5-flash", "gemini-2.5-pro", "gemini-3-flash-preview", "gemini-3.1-pro-preview"]);
-      function sanitizeEmojiStrict(raw) {
-        const em = sanitizeEmoji(raw);
-        if (!em) return undefined;
-        const stripped = em.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "").trim();
-        return stripped || undefined;
-      }
-
       function sanitizeEmoji(raw) {
         if (typeof raw === "string") raw = raw.replace(/[\u0000-\u001F\u007F-\u009F]/g, "");
         if (raw == null) return undefined;
@@ -1019,6 +1082,12 @@
         if (!s || s.length > 32) return undefined;
         if (/^[a-zA-Z0-9_.-\s]{3,}$/.test(s)) return undefined;
         return s;
+      }
+      function sanitizeEmojiStrict(raw) {
+        const em = sanitizeEmoji(raw);
+        if (!em) return undefined;
+        const stripped = em.replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g, "").trim();
+        return stripped || undefined;
       }
       function itemDedupKey(it) {
         return `${String(it.main || "").toLowerCase()}::${String(it.sub || "").toLowerCase()}::${String(it.type || "").toLowerCase()}::${String(it.name || "").toLowerCase()}`;
@@ -1032,7 +1101,7 @@
           .replace(/\s+/g, " ");
       }
       function normalizeItem(x, fallbackMain) {
-        const emoji = sanitizeEmoji(x.emoji);
+        const emoji = sanitizeEmojiStrict(x.emoji);
         const upper = String(x.upper || x.group || x.parent || "").trim();
         let pMin = normalizePrice(x.min);
         let pMax = normalizePrice(x.max);
@@ -1059,26 +1128,42 @@
           const parsed = JSON.parse(raw);
           if (!isPlainObj(parsed)) return cloneDefault();
           const def = cloneDefault();
+          const delArr = Array.isArray(parsed.deletedMains)
+            ? Array.from(new Set(parsed.deletedMains.filter(m => typeof m === "string" && m.trim() && isSafeKey(m.trim())).map(m => m.trim().slice(0, 60)))).slice(0, 80)
+            : [];
+          const delSet = new Set(delArr);
+          const rawItems = Array.isArray(parsed.items) ? parsed.items.slice(0, MAX_ITEMS) : null;
+          const normItems = rawItems
+            ? rawItems.filter(x => isPlainObj(x) && String(x.name || "").trim()).map(x => normalizeItem(x, def.activeMain))
+            : def.items;
+          const itemMains = new Set(normItems.map(i => i.main).filter(Boolean));
+          const mergedIcons = sanitizeMainIcons(parsed.mainIcons, def.mainIcons);
+          for (const dm of delSet) {
+            if (!itemMains.has(dm)) delete mergedIcons[dm];
+          }
+          const cleanTypes = Array.isArray(parsed.types)
+            ? Array.from(new Set(parsed.types.filter(t => typeof t === "string" && t.trim() && isSafeKey(t.trim())).map(t => t.trim().slice(0, 60)))).slice(0, 120)
+            : [];
+
           return safeMergeObj(def, {
             theme: (typeof parsed.theme === "string" && ALLOWED_THEMES.has(parsed.theme)) ? parsed.theme : def.theme,
-            activeMain: (typeof parsed.activeMain === "string" && parsed.activeMain) ? parsed.activeMain : def.activeMain,
-            activeUpper: (typeof parsed.activeUpper === "string" && parsed.activeUpper) ? parsed.activeUpper : "Alle",
-            activeSub: (typeof parsed.activeSub === "string" && parsed.activeSub) ? parsed.activeSub : def.activeSub,
-            activeType: (typeof parsed.activeType === "string" && parsed.activeType) ? parsed.activeType : def.activeType,
-            statusFilter: (typeof parsed.statusFilter === "string" && parsed.statusFilter) ? parsed.statusFilter : def.statusFilter,
+            activeMain: (typeof parsed.activeMain === "string" && parsed.activeMain && isSafeKey(parsed.activeMain)) ? parsed.activeMain.slice(0, 60) : def.activeMain,
+            activeUpper: (typeof parsed.activeUpper === "string" && parsed.activeUpper) ? parsed.activeUpper.slice(0, 80) : "Alle",
+            activeSub: (typeof parsed.activeSub === "string" && parsed.activeSub) ? parsed.activeSub.slice(0, 80) : "Alle",
+            activeType: (typeof parsed.activeType === "string" && parsed.activeType) ? parsed.activeType.slice(0, 60) : "Alle",
+            statusFilter: (typeof parsed.statusFilter === "string" && ["all","owned","shipping","wishlist"].indexOf(parsed.statusFilter) !== -1) ? parsed.statusFilter : def.statusFilter,
             lastBackup: (typeof parsed.lastBackup === "string" || parsed.lastBackup === null) ? parsed.lastBackup : def.lastBackup,
             statusAccents: typeof parsed.statusAccents === "boolean" ? parsed.statusAccents : false,
-            deletedMains: (function(){ const arr = Array.isArray(parsed.deletedMains) ? parsed.deletedMains.filter(m => typeof m === "string" && m.trim() && isSafeKey(m.trim())).map(m => m.trim().slice(0, 60)).slice(0, 80) : []; return Array.from(new Set(arr)); })(),
-            mainIcons: (function(){ const baseIcons = isPlainObj(parsed.mainIcons) ? safeMergeObj(def.mainIcons, parsed.mainIcons) : safeMergeObj(def.mainIcons); const delSet = new Set(Array.isArray(parsed.deletedMains) ? parsed.deletedMains : []); const itemMains = new Set(Array.isArray(parsed.items) ? parsed.items.map(i => i && i.main).filter(Boolean) : []); Object.keys(def.mainIcons).forEach(dm => { if (delSet.has(dm) && !itemMains.has(dm)) delete baseIcons[dm]; }); return baseIcons; })(),
-            subStyles: isPlainObj(parsed.subStyles) ? safeMergeObj(def.subStyles, parsed.subStyles) : def.subStyles,
-            subTypes: isPlainObj(parsed.subTypes) ? safeMergeObj(def.subTypes, parsed.subTypes) : def.subTypes,
-            types: (function(){ const arr = Array.isArray(parsed.types) ? parsed.types.filter(t => typeof t === "string" && t.trim() && isSafeKey(t.trim())).map(t => t.trim().slice(0, 60)).slice(0, 120) : []; return arr.length ? arr : def.types; })(),
-            items: Array.isArray(parsed.items)
-              ? parsed.items.filter(x => isPlainObj(x) && String(x.name || "").trim()).map(x => normalizeItem(x, def.activeMain))
-              : def.items
+            deletedMains: delArr,
+            mainIcons: mergedIcons,
+            subStyles: safeMergeObj(AUTO_SUB_STYLES, sanitizeSubStyles(parsed.subStyles)),
+            subTypes: sanitizeSubTypes(parsed.subTypes, delSet),
+            types: cleanTypes.length ? cleanTypes : def.types,
+            items: normItems
           });
         } catch (e) { return cloneDefault(); }
       }
+
       let lastQuotaWarnAt = 0;
       function estimateStateFitsStorage(nextState) {
         try {
@@ -1099,6 +1184,7 @@
           return { ok: false, reason: "Speichergröße konnte nicht geprüft werden." };
         }
       }
+
       function save(options) {
         const warnLarge = Boolean(options && options.warnLarge);
         const strict = Boolean(options && options.strict);
@@ -1233,7 +1319,7 @@
         return { minSum, maxSum, missingCount };
       }
       function defaultThumbEmoji(it) {
-        if (it && it.emoji) return it.emoji;
+        if (it && it.emoji) return sanitizeEmojiStrict(it.emoji) || "🎮";
         const sub = (it.sub || "").toLowerCase();
         if (sub.indexOf("uhr") !== -1 || sub.indexOf("watch") !== -1) return "⌚";
         if (sub.indexOf("ps") === 0 || sub.indexOf("playstation") !== -1) return "💿";
@@ -1251,10 +1337,12 @@
         if (!sub || sub === "Alle") return "";
         const scopedKey = subStyleKey(main || state.activeMain, sub);
         if (state.subStyles && Object.prototype.hasOwnProperty.call(state.subStyles, scopedKey)) {
-          return state.subStyles[scopedKey];
+          const v = state.subStyles[scopedKey];
+          return ALLOWED_SUBSTYLES.has(v) ? v : "";
         }
         if (state.subStyles && Object.prototype.hasOwnProperty.call(state.subStyles, sub)) {
-          return state.subStyles[sub];
+          const v = state.subStyles[sub];
+          return ALLOWED_SUBSTYLES.has(v) ? v : "";
         }
         return AUTO_SUB_STYLES[sub] || "";
       }
@@ -1344,6 +1432,8 @@
         }).join("");
       }
 
+      const moreMenu = document.getElementById("moreMenu");
+      const moreMenuBtn = document.getElementById("moreMenuBtn");
       function setMoreMenuOpen(open) {
         if (!moreMenu || !moreMenuBtn) return;
         moreMenu.classList.toggle("open", open);
@@ -1364,7 +1454,7 @@
 
         const mainRow = document.getElementById("mainCatRow");
         mainRow.innerHTML = mains.map(m => {
-          const icon = (state.mainIcons && state.mainIcons[m]) || "📁";
+          const icon = sanitizeEmojiStrict(state.mainIcons && state.mainIcons[m]) || "📁";
           return `<button type="button" class="chip ${m === state.activeMain ? "active" : ""}" data-main="${escapeAttr(m)}">${escapeAttr(icon)} ${escapeAttr(m)}</button>`;
         }).join("") + `<button type="button" class="chip dashed" id="addMainBtn">+ Hauptkategorie</button>`;
 
@@ -1485,7 +1575,7 @@
         const activeFilter = inSub ? state.statusFilter : "all";
         const summaryHeading = !showSubAndType
           ? "Gesamte Sammlung"
-          : ((state.mainIcons && state.mainIcons[state.activeMain]) || "📁") + " " + state.activeMain + (inUpper ? " · " + state.activeUpper : "") + (inSub ? " · " + state.activeSub : "");
+          : (sanitizeEmojiStrict(state.mainIcons && state.mainIcons[state.activeMain]) || "📁") + " " + state.activeMain + (inUpper ? " · " + state.activeUpper : "") + (inSub ? " · " + state.activeSub : "");
 
         const filterCls = st => `status-filter-btn ${activeFilter === st ? "active" : ""} ${!inSub && st !== "all" ? "disabled-hint" : ""}`;
         const priceNoteHtml = priceSummary.missingCount ? ` <span class="price-note">(${priceSummary.missingCount} ohne Preis)</span>` : "";
@@ -1562,7 +1652,7 @@
             const mWish = mItems.filter(i => i.status === "wishlist").length;
             const mPrice = summarizeOpenPrices(mItems);
             const mPct = mItems.length ? Math.round((mOwned / mItems.length) * 100) : 0;
-            const icon = (state.mainIcons && state.mainIcons[m]) || "📁";
+            const icon = sanitizeEmojiStrict(state.mainIcons && state.mainIcons[m]) || "📁";
             const isCurrentMain = m === state.activeMain;
             return `<button type="button" class="cat-tile ${isCurrentMain ? "active" : ""}" data-open-main="${escapeAttr(m)}">
               <div class="cat-tile-top">
@@ -1645,7 +1735,26 @@
         }
       }
 
+      function syncUpperSuggestions() {
+        const dl = document.getElementById("upperSuggestions");
+        if (!dl || typeof state === "undefined" || !state || !Array.isArray(state.items)) return;
+        const set = new Set();
+        for (const it of state.items) {
+          if (it && typeof it.upper === "string" && it.upper.trim()) {
+            set.add(it.upper.trim());
+          }
+        }
+        const vals = Array.from(set).sort((a, b) => a.localeCompare(b, "de")).slice(0, 200);
+        dl.textContent = "";
+        for (const v of vals) {
+          const opt = document.createElement("option");
+          opt.value = v;
+          dl.appendChild(opt);
+        }
+      }
+
       function openEditor(id, triggerEl) {
+        try { syncUpperSuggestions(); } catch (e) {}
         editingId = id;
         const mainSel = document.getElementById("fMain");
         mainSel.innerHTML = getMainCategories().map(m => `<option value="${escapeAttr(m)}">${escapeAttr(m)}</option>`).join("");
@@ -1721,13 +1830,13 @@
 
       document.getElementById("catForm").onsubmit = e => {
         e.preventDefault();
-        const name = document.getElementById("catNameInput").value.trim();
+        const name = document.getElementById("catNameInput").value.trim().slice(0, 60);
         if (!name) return;
         if (catMode === "main") {
           if (!isSafeKey(name)) { toast("Ungültiger Kategoriename"); return; }
           if (!isPlainObj(state.mainIcons)) state.mainIcons = {};
           const rawIcon = (document.getElementById("catIconInput").value || "📦").trim();
-          safeMapSet(state.mainIcons, name, sanitizeEmoji(rawIcon) || "📦");
+          safeMapSet(state.mainIcons, name, sanitizeEmojiStrict(rawIcon) || "📦");
           if (Array.isArray(state.deletedMains)) state.deletedMains = state.deletedMains.filter(m => m !== name);
           state.activeMain = name; state.activeUpper = "Alle"; state.activeSub = "Alle"; state.activeType = "Alle"; expandedMain = name;
         } else {
@@ -1745,48 +1854,58 @@
         save(); closeModal("catModal"); render(); toast("Gespeichert");
       };
 
+      let savingItem = false;
       document.getElementById("itemForm").onsubmit = e => {
         e.preventDefault();
-        const minV = document.getElementById("fMin").value;
-        const maxV = document.getElementById("fMax").value;
-        const payload = {
-          name: document.getElementById("fName").value.trim(),
-          main: document.getElementById("fMain").value,
-          upper: document.getElementById("fUpper").value.trim() || undefined,
-          sub: document.getElementById("fSub").value.trim(),
-          type: document.getElementById("fType").value,
-          status: document.getElementById("fStatus").value,
-          min: normalizePrice(minV),
-          max: normalizePrice(maxV),
-          emoji: (function () {
-            const custom = sanitizeEmoji(document.getElementById("fEmojiCustom").value);
-            const preset = document.getElementById("fEmoji").value;
-            return custom || preset || undefined;
-          })()
-        };
-        if (payload.min != null && payload.max != null && payload.max < payload.min) {
-          toast("Max-Preis darf nicht kleiner als Min-Preis sein");
-          return;
-        }
-        if (editingId != null) {
-          const idx = state.items.findIndex(x => String(x.id) === String(editingId));
-          if (idx !== -1) {
-            const nextItem = Object.assign({}, state.items[idx], payload);
-            if (!payload.emoji) delete nextItem.emoji;
-            if (!payload.upper) delete nextItem.upper;
-            state.items[idx] = nextItem;
+        if (savingItem) return;
+        savingItem = true;
+        try {
+          const minV = document.getElementById("fMin").value;
+          const maxV = document.getElementById("fMax").value;
+          const payload = {
+            name: document.getElementById("fName").value.trim().slice(0, 160),
+            main: document.getElementById("fMain").value.slice(0, 60),
+            upper: document.getElementById("fUpper").value.trim().slice(0, 80) || undefined,
+            sub: document.getElementById("fSub").value.trim().slice(0, 80),
+            type: document.getElementById("fType").value.slice(0, 60),
+            status: document.getElementById("fStatus").value,
+            min: normalizePrice(minV),
+            max: normalizePrice(maxV),
+            emoji: (function () {
+              const custom = sanitizeEmojiStrict(document.getElementById("fEmojiCustom").value);
+              const preset = sanitizeEmojiStrict(document.getElementById("fEmoji").value);
+              return custom || preset || undefined;
+            })()
+          };
+          if (!payload.name || !payload.sub) { toast("Name und Unterkategorie sind erforderlich"); return; }
+          if (payload.min != null && payload.max != null && payload.max < payload.min) {
+            toast("Max-Preis darf nicht kleiner als Min-Preis sein");
+            return;
           }
-        } else {
-          state.items.unshift(Object.assign({ id: nextItemId() }, payload));
-        }
-        if (payload.sub && payload.sub !== "Alle" && payload.type) {
-          const sk = subTypeKey(payload.main, payload.sub);
-          if (!isPlainObj(state.subTypes)) state.subTypes = {};
-          if (!state.subTypes[sk]) safeMapSet(state.subTypes, sk, [payload.type]);
-          else if (state.subTypes[sk].indexOf(payload.type) === -1) state.subTypes[sk].push(payload.type);
-        }
-        state.activeMain = payload.main;
-        save(); closeModal("itemModal"); render(); toast("Eintrag gespeichert");
+          if (editingId != null) {
+            const idx = state.items.findIndex(x => String(x.id) === String(editingId));
+            if (idx !== -1) {
+              const nextItem = Object.assign({}, state.items[idx], payload);
+              if (!payload.emoji) delete nextItem.emoji;
+              if (!payload.upper) delete nextItem.upper;
+              state.items[idx] = nextItem;
+            }
+          } else {
+            if (state.items.length >= MAX_ITEMS) {
+              toast("Maximale Anzahl an Einträgen (10.000) erreicht");
+              return;
+            }
+            state.items.unshift(Object.assign({ id: nextItemId() }, payload));
+          }
+          if (payload.sub && payload.sub !== "Alle" && payload.type) {
+            const sk = subTypeKey(payload.main, payload.sub);
+            if (!isPlainObj(state.subTypes)) state.subTypes = {};
+            if (!state.subTypes[sk]) safeMapSet(state.subTypes, sk, [payload.type]);
+            else if (state.subTypes[sk].indexOf(payload.type) === -1) state.subTypes[sk].push(payload.type);
+          }
+          state.activeMain = payload.main;
+          save(); closeModal("itemModal"); render(); toast("Eintrag gespeichert");
+        } finally { savingItem = false; }
       };
 
       document.getElementById("deleteItemBtn").onclick = ev => {
@@ -1813,10 +1932,6 @@
         save(); render();
         toast(state.statusAccents ? "Status-Rahmen aktiviert" : "Status-Rahmen deaktiviert");
       };
-      const ALLOWED_SUBSTYLES = new Set([
-        "playstation","xbox","nintendo","retro-crt","platin","hgss","dp",
-        "ps-case","xbox-case","ds-case","wii-case","watch","beauty"
-      ]);
       document.querySelectorAll("[data-set-substyle]").forEach(btn => {
         btn.onclick = () => {
           if (!state.activeSub || state.activeSub === "Alle") return;
@@ -1834,10 +1949,9 @@
         };
       });
 
-      const moreMenu = document.getElementById("moreMenu");
-      const moreMenuBtn = document.getElementById("moreMenuBtn");
       moreMenuBtn.onclick = e => {
         e.stopPropagation();
+        setAddMenuOpen(false);
         setMoreMenuOpen(!moreMenu.classList.contains("open"));
       };
       document.addEventListener("click", () => { setMoreMenuOpen(false); setAddMenuOpen(false); });
@@ -1971,7 +2085,7 @@
 
       document.getElementById("mgMainRenameBtn").onclick = () => {
         const oldName = document.getElementById("mgMainSel").value;
-        const newName = document.getElementById("mgMainName").value.trim();
+        const newName = document.getElementById("mgMainName").value.trim().slice(0, 60);
         if (!oldName || !newName || oldName === newName || !isSafeKey(newName)) return;
         if (getMainCategories().some(m => m.toLowerCase() === newName.toLowerCase() && m !== oldName)) {
           toast("Hauptkategorie existiert bereits"); return;
@@ -2026,7 +2140,7 @@
       document.getElementById("mgUpperRenameBtn").onclick = () => {
         const curMain = document.getElementById("mgMainSel").value;
         const oldUpper = document.getElementById("mgUpperSel").value;
-        const newUpper = document.getElementById("mgUpperName").value.trim();
+        const newUpper = document.getElementById("mgUpperName").value.trim().slice(0, 80);
         if (!curMain || !oldUpper || !newUpper || oldUpper === newUpper || !isSafeKey(newUpper)) return;
         state.items.forEach(i => {
           if (i.main === curMain && (i.upper || "").trim() === oldUpper) i.upper = newUpper;
@@ -2051,7 +2165,7 @@
       document.getElementById("mgSubRenameBtn").onclick = () => {
         const curMain = document.getElementById("mgMainSel").value;
         const oldSub = document.getElementById("mgSubSel").value;
-        const newSub = document.getElementById("mgSubName").value.trim();
+        const newSub = document.getElementById("mgSubName").value.trim().slice(0, 80);
         if (!curMain || !oldSub || !newSub || oldSub === newSub || !isSafeKey(newSub)) return;
         if (state.items.filter(i => i.main === curMain).map(i => i.sub).some(s => s.toLowerCase() === newSub.toLowerCase() && s !== oldSub)) {
           toast("Unterkategorie existiert bereits"); return;
@@ -2085,8 +2199,8 @@
         const curMain = document.getElementById("mgMainSel").value;
         const curSub = document.getElementById("mgSubSel").value;
         const oldType = document.getElementById("mgTypeSel").value;
-        const newType = document.getElementById("mgTypeName").value.trim();
-        if (!oldType || !newType || oldType === newType) return;
+        const newType = document.getElementById("mgTypeName").value.trim().slice(0, 60);
+        if (!oldType || !newType || oldType === newType || !isSafeKey(newType)) return;
         if (curSub && curSub !== "Alle") {
           const sk = subTypeKey(curMain, curSub);
           const list = (state.subTypes && state.subTypes[sk]) || [];
@@ -2169,11 +2283,11 @@
         let subTypeCount = Object.keys(state.subTypes).length;
         items.forEach(it => {
           const cleanMain = String(it.main || "").trim().slice(0, 60);
-          const cleanSub = String(it.sub || "").trim().slice(0, 60);
+          const cleanSub = String(it.sub || "").trim().slice(0, 80);
           const cleanType = String(it.type || "").trim().slice(0, 60);
-          if (cleanSub && cleanSub !== "Alle" && cleanType) {
+          if (cleanSub && cleanSub !== "Alle" && cleanType && isSafeKey(cleanMain) && isSafeKey(cleanSub)) {
             const sk = subTypeKey(cleanMain, cleanSub);
-            if (!state.subTypes[sk] && subTypeCount < 400) {
+            if (!state.subTypes[sk] && subTypeCount < MAX_IMPORT_META_KEYS) {
               safeMapSet(state.subTypes, sk, [cleanType]);
               subTypeCount++;
             } else if (Array.isArray(state.subTypes[sk]) && state.subTypes[sk].length < 40 && state.subTypes[sk].indexOf(cleanType) === -1) {
@@ -2201,17 +2315,17 @@
           try {
             const parsed = JSON.parse(trimmed);
             if (Array.isArray(parsed)) {
-              const imported = parsed.filter(x => isPlainObj(x) && String(x.name || "").trim()).map(x => normalizeItem(x, state.activeMain));
+              const imported = parsed.slice(0, MAX_IMPORT_ITEMS).filter(x => isPlainObj(x) && String(x.name || "").trim()).map(x => normalizeItem(x, state.activeMain));
               if (!imported.length) { toast("JSON-Array leer"); return false; }
               const seen = new Set(state.items.map(itemDedupKey));
               const uniqueImported = imported.filter(it => { const k = itemDedupKey(it); if (seen.has(k)) return false; seen.add(k); return true; });
               const skipped = imported.length - uniqueImported.length;
+              if (uniqueImported.length + state.items.length > MAX_ITEMS) {
+                toast("Import überschreitet das Limit von 10.000 Einträgen."); return false;
+              }
               const candidateState = Object.assign({}, state, { items: uniqueImported.concat(state.items) });
               const quotaCheck = estimateStateFitsStorage(candidateState);
               if (!quotaCheck.ok) { toast(quotaCheck.reason); return false; }
-              if (uniqueImported.length + state.items.length > 10000) {
-                toast("Import überschreitet das Limit von 10.000 Einträgen."); return false;
-              }
               const snapArr = cloneStateSnapshot();
               try {
                 mergeImportedMeta(uniqueImported);
@@ -2228,59 +2342,50 @@
               toast("JSON enthält keine gültige items-Liste"); return false;
             }
             const def = cloneDefault();
-            const normItems = parsed.items.filter(x => isPlainObj(x) && String(x.name || "").trim()).map(x => normalizeItem(x, def.activeMain));
+            const normItems = parsed.items.slice(0, MAX_ITEMS).filter(x => isPlainObj(x) && String(x.name || "").trim()).map(x => normalizeItem(x, def.activeMain));
             const seenFull = new Set();
             const dedupFullItems = normItems.filter(it => { const k = itemDedupKey(it); if (seenFull.has(k)) return false; seenFull.add(k); return true; });
             const fullSkipped = normItems.length - dedupFullItems.length;
-            const prevMain = state.activeMain, prevUpper = state.activeUpper, prevSub = state.activeSub, prevType = state.activeType, prevStatus = state.statusFilter, prevBackup = state.lastBackup;
+            const prevBackup = state.lastBackup;
 
             const parsedDeletedMains = Array.isArray(parsed.deletedMains)
-              ? parsed.deletedMains.filter(m => typeof m === "string" && m.trim() && isSafeKey(m.trim())).map(m => m.trim())
+              ? Array.from(new Set(parsed.deletedMains.filter(m => typeof m === "string" && m.trim() && isSafeKey(m.trim())).map(m => m.trim().slice(0, 60)))).slice(0, 80)
               : [];
             const deletedSet = new Set(parsedDeletedMains);
-            const parsedMainIcons = isPlainObj(parsed.mainIcons)
-              ? safeMergeObj({}, parsed.mainIcons)
-              : safeMergeObj({}, def.mainIcons);
-            Object.keys(parsedMainIcons).forEach(k => { if (deletedSet.has(k)) delete parsedMainIcons[k]; });
-
-            const parsedSubTypes = Object.create(null);
-            if (isPlainObj(parsed.subTypes)) {
-              Object.keys(parsed.subTypes).forEach(k => {
-                if (!isSafeKey(k)) return;
-                const mName = k.split("::")[0];
-                if (deletedSet.has(mName)) return;
-                parsedSubTypes[k] = Array.isArray(parsed.subTypes[k]) ? parsed.subTypes[k].slice() : [];
-              });
+            const parsedMainIcons = sanitizeMainIcons(parsed.mainIcons, {});
+            for (const k of Object.keys(parsedMainIcons)) {
+              if (deletedSet.has(k)) delete parsedMainIcons[k];
             }
-
+            const parsedSubTypes = sanitizeSubTypes(parsed.subTypes, deletedSet);
             const mergedTypes = Array.from(new Set(
-              (Array.isArray(parsed.types) ? parsed.types : []).concat(dedupFullItems.map(it => it.type).filter(Boolean))
-            ));
-            const nextMain = (typeof parsed.activeMain === "string" && parsed.activeMain && !deletedSet.has(parsed.activeMain))
-              ? parsed.activeMain
+              (Array.isArray(parsed.types) ? parsed.types.filter(t => typeof t === "string" && t.trim() && isSafeKey(t.trim())).map(t => t.trim().slice(0, 60)) : [])
+                .concat(dedupFullItems.map(it => it.type).filter(Boolean))
+            )).slice(0, 120);
+            const nextMain = (typeof parsed.activeMain === "string" && parsed.activeMain && isSafeKey(parsed.activeMain) && !deletedSet.has(parsed.activeMain))
+              ? parsed.activeMain.slice(0, 60)
               : (dedupFullItems[0] ? dedupFullItems[0].main : (Object.keys(parsedMainIcons)[0] || "Konsolen"));
 
             const nextFullState = safeMergeObj(def, {
               theme: (typeof parsed.theme === "string" && ALLOWED_THEMES.has(parsed.theme)) ? parsed.theme : state.theme,
               statusAccents: typeof parsed.statusAccents === "boolean" ? parsed.statusAccents : state.statusAccents,
               deletedMains: parsedDeletedMains,
-              activeMain: isSafeKey(nextMain) ? nextMain : "Konsolen",
-              activeUpper: (typeof parsed.activeUpper === "string" && parsed.activeUpper) ? parsed.activeUpper : "Alle",
-              activeSub: (typeof parsed.activeSub === "string" && parsed.activeSub) ? parsed.activeSub : "Alle",
-              activeType: (typeof parsed.activeType === "string" && parsed.activeType) ? parsed.activeType : "Alle",
+              activeMain: nextMain,
+              activeUpper: (typeof parsed.activeUpper === "string" && parsed.activeUpper) ? parsed.activeUpper.slice(0, 80) : "Alle",
+              activeSub: (typeof parsed.activeSub === "string" && parsed.activeSub) ? parsed.activeSub.slice(0, 80) : "Alle",
+              activeType: (typeof parsed.activeType === "string" && parsed.activeType) ? parsed.activeType.slice(0, 60) : "Alle",
               statusFilter: ["all","owned","shipping","wishlist"].indexOf(parsed.statusFilter) !== -1 ? parsed.statusFilter : "all",
-              lastBackup: typeof parsed.lastBackup === "string" ? parsed.lastBackup : prevBackup,
+              lastBackup: typeof parsed.lastBackup === "string" ? parsed.lastBackup.slice(0, 80) : prevBackup,
               mainIcons: parsedMainIcons,
-              subStyles: isPlainObj(parsed.subStyles) ? safeMergeObj(AUTO_SUB_STYLES, parsed.subStyles) : safeMergeObj({}, AUTO_SUB_STYLES),
-              subTypes: Object.assign({}, parsedSubTypes),
+              subStyles: safeMergeObj(AUTO_SUB_STYLES, sanitizeSubStyles(parsed.subStyles)),
+              subTypes: parsedSubTypes,
               types: mergedTypes.length ? mergedTypes : def.types.slice(),
               items: dedupFullItems
             });
-            const fullQuota = estimateStateFitsStorage(nextFullState);
-            if (!fullQuota.ok) { toast(fullQuota.reason); return false; }
-            if (nextFullState.items.length > 10000) {
+            if (nextFullState.items.length > MAX_ITEMS) {
               toast("Import überschreitet das Limit von 10.000 Einträgen."); return false;
             }
+            const fullQuota = estimateStateFitsStorage(nextFullState);
+            if (!fullQuota.ok) { toast(fullQuota.reason); return false; }
             const snapFull = cloneStateSnapshot();
             try {
               state = nextFullState;
@@ -2340,7 +2445,7 @@
               emoji: undefined
             }, state.activeMain));
           } else {
-            const unguardCsv = v => (typeof v === "string" && /^[\'=+\-\t\r\n@]/.test(v)) ? v.slice(1) : v;
+            const unguardCsv = v => (typeof v === "string" && /^['=+\-\t\r\n@]/.test(v)) ? v.slice(1) : v;
             const cols = parts.map(unguardCsv);
             const hasUpperCol = cols.length >= 9 || (cols.length === 8 && cols[7] === "");
             const main = cols[0];
@@ -2368,12 +2473,12 @@
         const accepted = [];
         let skippedCsv = 0;
         parsedRows.forEach(it => { const k = itemDedupKey(it); if (seenCsv.has(k)) { skippedCsv++; return; } seenCsv.add(k); accepted.push(it); });
+        if (accepted.length + state.items.length > MAX_ITEMS) {
+          toast("Import überschreitet das Limit von 10.000 Einträgen."); return false;
+        }
         const csvCandidate = Object.assign({}, state, { items: accepted.concat(state.items) });
         const csvQuota = estimateStateFitsStorage(csvCandidate);
         if (!csvQuota.ok) { toast(csvQuota.reason); return false; }
-        if (accepted.length + state.items.length > 10000) {
-          toast("Import überschreitet das Limit von 10.000 Einträgen."); return false;
-        }
         const snapCsv = cloneStateSnapshot();
         try {
           mergeImportedMeta(accepted);
@@ -2450,6 +2555,7 @@
         const msg = (reason && reason.message) ? reason.message : String(reason || "Unbekannt");
         try { toast("Fehler: " + msg); } catch (e) {}
       });
+
       /* Optional KI-Fotoerkennung (nur lokal mit eigenem Gemini API-Key) */
       const AI_KEY_STORAGE = "meine_sammlung_ai_key";
       const AI_MODEL_STORAGE = "meine_sammlung_ai_model";
@@ -2457,8 +2563,16 @@
       let scanImageBase64 = null;
       let scanImageMime = "image/jpeg";
       let scanBatchItems = [];
+      let sessionAiKey = "";
 
-      let sessionAiKey = ""; function getAiKey() { try { if (sessionAiKey) return sessionAiKey; const k = (sessionStorage.getItem(AI_KEY_STORAGE) || "").replace(/[\s\u200B-\u200D\uFEFF]/g, ""); sessionAiKey = k; return k; } catch (e) { return sessionAiKey || ""; } }
+      function getAiKey() {
+        try {
+          if (sessionAiKey) return sessionAiKey;
+          const k = (sessionStorage.getItem(AI_KEY_STORAGE) || "").replace(/[\s\u200B-\u200D\uFEFF]/g, "");
+          sessionAiKey = k;
+          return k;
+        } catch (e) { return sessionAiKey || ""; }
+      }
       function normalizeModelId(raw) {
         let m = String(raw || "").trim().replace(/^models\//i, "");
         m = m.replace(/[^A-Za-z0-9._-]/g, "");
@@ -2549,7 +2663,9 @@
 
       const clearAiKeyBtn = document.getElementById("clearAiKeyBtn");
       if (clearAiKeyBtn) clearAiKeyBtn.onclick = () => {
-        sessionAiKey = ""; try { sessionStorage.removeItem(AI_KEY_STORAGE); } catch (e) {} try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e2) {}
+        sessionAiKey = "";
+        try { sessionStorage.removeItem(AI_KEY_STORAGE); } catch (e) {}
+        try { localStorage.removeItem(AI_KEY_STORAGE); } catch (e2) {}
         const keyEl = document.getElementById("aiApiKeyInput");
         if (keyEl) keyEl.value = "";
         toast("API-Key gelöscht");
@@ -2583,7 +2699,11 @@
       if (scanFileInput) scanFileInput.onchange = e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "") || (file.type && !/^image\/(jpeg|png|webp|gif)$/i.test(file.type))) { toast("Nur Raster-Bildformate (JPG, PNG, WEBP) sind erlaubt"); e.target.value = ""; return; }
+        if (file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "") || (file.type && !/^image\/(jpeg|png|webp|gif)$/i.test(file.type))) {
+          toast("Nur Raster-Bildformate (JPG, PNG, WEBP, GIF) sind erlaubt");
+          e.target.value = "";
+          return;
+        }
         if (file.size > 15 * 1024 * 1024) {
           toast("Bild zu groß (> 15 MB) – bitte kleineres Foto wählen");
           e.target.value = "";
@@ -2665,7 +2785,7 @@
           const dupTag = isExactDup ? " · Bereits vorhanden" : (isFuzzyDup ? " · Ähnlicher Eintrag vorhanden" : "");
           return `<label class="ai-item"><input type="checkbox" data-batch-idx="${idx}" ${checkedAttr} />
             <span class="ai-item-body">
-              <span class="ai-item-title">${escapeAttr(it.emoji || defaultThumbEmoji(it))} ${escapeAttr(it.name)}</span>
+              <span class="ai-item-title">${escapeAttr(defaultThumbEmoji(it))} ${escapeAttr(it.name)}</span>
               <span class="ai-item-meta">${escapeAttr(it.main)} · ${escapeAttr(it.upper ? it.upper + " · " : "")}${escapeAttr(it.sub)} · ${escapeAttr(it.type)} · ${fmtPriceRange(it)}${escapeAttr(dupTag)}</span>
             </span></label>`;
         }).join("");
@@ -2683,7 +2803,7 @@
 
       const runScanBtn = document.getElementById("runScanBtn");
 
-      /* ===== Erweiterter KI-Assistent (alle Vorschläge mit Bestätigung) ===== */
+      /* ===== Erweiterter KI-Assistent ===== */
       function extractBalancedJson(text) {
         const startObj = text.indexOf("{");
         const startArr = text.indexOf("[");
@@ -2783,6 +2903,74 @@
         return { text, truncated: Boolean(cand && cand.finishReason === "MAX_TOKENS") };
       }
 
+      async function fetchGeminiWithRetryAndFallback(primaryModel, payload, timeoutMs, apiKey, onStatus) {
+        const delays = [1500, 3000];
+        let lastErr = null;
+        const primaryUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(primaryModel) + ":generateContent";
+        for (let attempt = 0; attempt <= delays.length; attempt++) {
+          try {
+            return await fetchGeminiWithTimeout(primaryUrl, payload, timeoutMs, apiKey);
+          } catch (err) {
+            lastErr = err;
+            const msg = String((err && err.message) || "");
+            if (/abgebrochen/i.test(msg)) throw err;
+            const isTransient = /HTTP (429|503|504)/.test(msg);
+            if (!isTransient || attempt === delays.length) break;
+            const waitSec = delays[attempt] / 1000;
+            if (typeof onStatus === "function") onStatus("Server ausgelastet (" + primaryModel + ") – Wiederholung in " + waitSec + "s …");
+            toast("Server ausgelastet (" + primaryModel + ") – Wiederholung in " + waitSec + "s …");
+            const sig = activeAiController && activeAiController.signal;
+            await new Promise((resolve, reject) => {
+              let settled = false;
+              let onAbort = null;
+              const finishResolve = () => {
+                if (settled) return;
+                settled = true;
+                if (sig && onAbort) sig.removeEventListener("abort", onAbort);
+                resolve();
+              };
+              const finishReject = err => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(t);
+                if (sig && onAbort) sig.removeEventListener("abort", onAbort);
+                reject(err);
+              };
+              const t = setTimeout(finishResolve, delays[attempt]);
+              onAbort = () => finishReject(new Error("KI-Anfrage abgebrochen."));
+              if (sig) {
+                if (sig.aborted) { finishReject(new Error("KI-Anfrage abgebrochen.")); return; }
+                sig.addEventListener("abort", onAbort, { once: true });
+              }
+            });
+          }
+        }
+        const msg = String((lastErr && lastErr.message) || "");
+        const fallbackModel = primaryModel === "gemini-3-flash-preview" ? "gemini-2.5-flash" : "gemini-3-flash-preview";
+        if (primaryModel !== fallbackModel && /HTTP (404|429|503|504)/.test(msg)) {
+          const fbUrl = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(fallbackModel) + ":generateContent";
+          if (typeof onStatus === "function") onStatus("Wechsle auf Fallback-Modell " + fallbackModel + " …");
+          try {
+            const fbData = await fetchGeminiWithTimeout(fbUrl, payload, timeoutMs, apiKey);
+            toast("Fallback auf " + fallbackModel + " genutzt");
+            return fbData;
+          } catch (fbErr) {
+            const fbMsg = String((fbErr && fbErr.message) || "");
+            if (payload && payload.generationConfig && payload.generationConfig.responseMimeType && /HTTP 400/.test(fbMsg)) {
+              const relaxedPayload = Object.assign({}, payload, {
+                generationConfig: Object.assign({}, payload.generationConfig)
+              });
+              delete relaxedPayload.generationConfig.responseMimeType;
+              const fbData2 = await fetchGeminiWithTimeout(fbUrl, relaxedPayload, timeoutMs, apiKey);
+              toast("Fallback auf " + fallbackModel + " genutzt");
+              return fbData2;
+            }
+            throw fbErr;
+          }
+        }
+        throw lastErr;
+      }
+
       async function callGeminiJson(promptText, imageObj) {
         const apiKey = getAiKey();
         if (!apiKey) throw new Error("Bitte zuerst unter „KI-Einstellungen“ deinen Gemini API-Key speichern.");
@@ -2795,19 +2983,7 @@
           contents: [{ parts }],
           generationConfig: { responseMimeType: "application/json", temperature: 0.2 }
         };
-        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
-        let data;
-        try {
-          data = await fetchGeminiWithTimeout(url, payload, 35000, apiKey);
-        } catch (err) {
-          if (model === "gemini-2.5-flash" && err && /HTTP 404/.test(err.message || "")) {
-            const fbUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent";
-            data = await fetchGeminiWithTimeout(fbUrl, payload, 35000, apiKey);
-            toast("Modell gemini-2.5-flash nicht verfügbar → gemini-3-flash-preview genutzt");
-          } else {
-            throw err;
-          }
-        }
+        const data = await fetchGeminiWithRetryAndFallback(model, payload, 35000, apiKey);
         const extracted = extractGeminiText(data);
         const rawText = extracted.text;
         if (extracted.truncated) {
@@ -2833,19 +3009,7 @@
           contents: [{ parts: [{ text: promptText }] }],
           generationConfig: { temperature: 0.35 }
         };
-        const url = "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent";
-        let data;
-        try {
-          data = await fetchGeminiWithTimeout(url, payload, 30000, apiKey);
-        } catch (err) {
-          if (model === "gemini-2.5-flash" && err && /HTTP 404/.test(err.message || "")) {
-            const fbUrl = "https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent";
-            data = await fetchGeminiWithTimeout(fbUrl, payload, 30000, apiKey);
-            toast("Modell gemini-2.5-flash nicht verfügbar → gemini-3-flash-preview genutzt");
-          } else {
-            throw err;
-          }
-        }
+        const data = await fetchGeminiWithRetryAndFallback(model, payload, 30000, apiKey);
         const extracted = extractGeminiText(data);
         if (extracted.truncated) {
           toast("Hinweis: KI-Antwort wurde bei Token-Limit gekürzt");
@@ -2903,11 +3067,12 @@
           + `emoji ist genau ein passendes Emoji. min/max sind geschätzte EUR-Preise (Zahl oder null).`;
         try {
           const res = await callGeminiJson(prompt);
-          if (res && typeof res.name === "string" && res.name.trim()) document.getElementById("fName").value = res.name.trim().slice(0, 160);
-          if (res && typeof res.main === "string" && mains.indexOf(res.main) !== -1) document.getElementById("fMain").value = res.main;
-          if (res && res.upper != null) document.getElementById("fUpper").value = String(res.upper).trim().slice(0, 80);
-          if (res && typeof res.sub === "string" && res.sub.trim()) document.getElementById("fSub").value = res.sub.trim().slice(0, 80);
+          if (!isAiSeqCurrent(aiSeq)) return;
           const safeRes = isPlainObj(res) ? res : {};
+          if (typeof safeRes.name === "string" && safeRes.name.trim()) document.getElementById("fName").value = safeRes.name.trim().slice(0, 160);
+          if (typeof safeRes.main === "string" && mains.indexOf(safeRes.main) !== -1) document.getElementById("fMain").value = safeRes.main;
+          if (safeRes.upper != null) document.getElementById("fUpper").value = String(safeRes.upper).trim().slice(0, 80);
+          if (typeof safeRes.sub === "string" && safeRes.sub.trim()) document.getElementById("fSub").value = safeRes.sub.trim().slice(0, 80);
           populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, typeof safeRes.type === "string" ? safeRes.type.trim().slice(0, 60) : null);
           const pMin = (safeRes.min != null && Number.isFinite(Number(safeRes.min)) && Number(safeRes.min) >= 0) ? Number(safeRes.min) : null;
           const pMax = (safeRes.max != null && Number.isFinite(Number(safeRes.max)) && Number(safeRes.max) >= 0) ? Number(safeRes.max) : null;
@@ -2920,7 +3085,7 @@
             if (pMax != null) document.getElementById("fMax").value = pMax;
           }
           if (safeRes.emoji) {
-            const em = sanitizeEmoji(safeRes.emoji);
+            const em = sanitizeEmojiStrict(safeRes.emoji);
             if (em) { document.getElementById("fEmoji").value = ""; document.getElementById("fEmojiCustom").value = em; }
           }
           if (hint) hint.textContent = "Vorgeschlagen – bitte prüfen & speichern.";
@@ -2954,6 +3119,9 @@
         activeAiSeq = seq;
         setAiBusy(btnId, cancelId, true);
         return seq;
+      }
+      function isAiSeqCurrent(seq) {
+        return seq === aiRequestSeq && seq === activeAiSeq;
       }
       function endAiBusy(btnId, cancelId, seq) {
         if (seq !== aiRequestSeq || seq !== activeAiSeq) return;
@@ -2996,22 +3164,23 @@
               + "min und max sind geschätzte Marktpreise in EUR (Zahl oder null).";
             try {
               const rawParsed = await callGeminiJson(prompt, { base64: scanImageBase64, mime: scanImageMime });
+              if (!isAiSeqCurrent(scanSeq)) return;
               const parsed = isPlainObj(rawParsed) ? rawParsed : {};
               closeModal("scanModal");
               openEditor(null, openAddBtn || document.getElementById("openAddBtn"));
-              if (parsed && parsed.name) document.getElementById("fName").value = String(parsed.name).trim();
-              if (parsed && parsed.main && mains.indexOf(parsed.main) !== -1) {
+              if (parsed.name) document.getElementById("fName").value = String(parsed.name).trim().slice(0, 160);
+              if (parsed.main && mains.indexOf(parsed.main) !== -1) {
                 document.getElementById("fMain").value = parsed.main;
               }
-              if (parsed && parsed.upper != null) document.getElementById("fUpper").value = String(parsed.upper).trim();
-              if (parsed && parsed.sub) document.getElementById("fSub").value = String(parsed.sub).trim();
+              if (parsed.upper != null) document.getElementById("fUpper").value = String(parsed.upper).trim().slice(0, 80);
+              if (parsed.sub) document.getElementById("fSub").value = String(parsed.sub).trim().slice(0, 80);
               populateEditorTypes(
                 document.getElementById("fMain").value,
                 document.getElementById("fSub").value,
-                parsed && parsed.type ? String(parsed.type).trim() : null
+                parsed.type ? String(parsed.type).trim().slice(0, 60) : null
               );
-              const sMin = (parsed && parsed.min != null && Number.isFinite(Number(parsed.min)) && Number(parsed.min) >= 0) ? Number(parsed.min) : null;
-              const sMax = (parsed && parsed.max != null && Number.isFinite(Number(parsed.max)) && Number(parsed.max) >= 0) ? Number(parsed.max) : null;
+              const sMin = (parsed.min != null && Number.isFinite(Number(parsed.min)) && Number(parsed.min) >= 0) ? Number(parsed.min) : null;
+              const sMax = (parsed.max != null && Number.isFinite(Number(parsed.max)) && Number(parsed.max) >= 0) ? Number(parsed.max) : null;
               if (sMin != null && sMax != null && sMax < sMin) {
                 document.getElementById("fMin").value = sMax;
                 document.getElementById("fMax").value = sMin;
@@ -3034,9 +3203,10 @@
             + "main bevorzugt aus: " + mains.join(", ") + ". upper ist die optionale Oberkategorie/Marke (z.B. PlayStation, Nintendo, Xbox). min/max in EUR oder null.";
           try {
             const rawArr = await callGeminiJson(prompt, { base64: scanImageBase64, mime: scanImageMime });
+            if (!isAiSeqCurrent(scanSeq)) return;
             const arr = Array.isArray(rawArr) ? rawArr : (isPlainObj(rawArr) && Array.isArray(rawArr.items) ? rawArr.items : []);
             scanBatchItems = arr
-              .filter(x => x && String(x.name || "").trim())
+              .filter(x => isPlainObj(x) && String(x.name || "").trim())
               .map(x => {
                 const it = normalizeItem(x, state.activeMain);
                 if (it.min != null && it.max != null && it.max < it.min) {
@@ -3056,6 +3226,7 @@
           }
         };
       }
+
       function applyPickedCandidates(selector, sourceList, modalId, toastSuffix, dedupExisting) {
         const picked = [];
         const seen = dedupExisting ? new Set(state.items.map(itemDedupKey)) : null;
@@ -3076,7 +3247,7 @@
           toast(skipped ? `Alle ${skipped} Einträge bereits vorhanden` : "Nichts ausgewählt");
           return;
         }
-        if (picked.length + state.items.length > 10000) {
+        if (picked.length + state.items.length > MAX_ITEMS) {
           toast("Import überschreitet das Limit von 10.000 Einträgen."); return;
         }
         const pickedCandidate = Object.assign({}, state, { items: picked.concat(state.items) });
@@ -3113,11 +3284,12 @@
         const prompt = "Wandle folgende unsortierten Sammlungs-Notizen in ein JSON-Array ohne Markdown um: "
           + '[{"name":"","main":"","upper":"","sub":"","type":"","status":"wishlist|shipping|owned","emoji":"","min":null,"max":null}]. '
           + "main bevorzugt aus: " + mains.join(", ") + ". upper ist die optionale Oberkategorie/Marke (z.B. PlayStation, Nintendo, Xbox). "
-          + "Notizen:\n" + raw;
+          + "Notizen:\n" + raw.slice(0, 8000);
         try {
           const rawImp = await callGeminiJson(prompt);
+          if (!isAiSeqCurrent(impSeq)) return;
           const arr = Array.isArray(rawImp) ? rawImp : (isPlainObj(rawImp) && Array.isArray(rawImp.items) ? rawImp.items : []);
-          aiImportCandidates = arr.filter(x => x && String(x.name || "").trim()).map(x => normalizeItem(x, state.activeMain));
+          aiImportCandidates = arr.filter(x => isPlainObj(x) && String(x.name || "").trim()).map(x => normalizeItem(x, state.activeMain));
           if (!aiImportCandidates.length) { if (status) status.textContent = "Keine Einträge erkannt."; }
           else {
             const impExistingExact = new Set(state.items.map(itemDedupKey));
@@ -3131,7 +3303,7 @@
               const dupNote = exDup ? " · Bereits vorhanden" : (fzDup ? " · Ähnlich vorhanden" : "");
               return `<label class="ai-item"><input type="checkbox" data-imp-idx="${idx}" ${exDup ? "" : "checked"} />
                 <span class="ai-item-body">
-                  <span class="ai-item-title">${escapeAttr(it.emoji || defaultThumbEmoji(it))} ${escapeAttr(it.name)}</span>
+                  <span class="ai-item-title">${escapeAttr(defaultThumbEmoji(it))} ${escapeAttr(it.name)}</span>
                   <span class="ai-item-meta">${escapeAttr(it.main)} · ${escapeAttr(it.upper ? it.upper + " · " : "")}${escapeAttr(it.sub)} · ${escapeAttr(it.type)} · ${escapeAttr(it.status)} · ${fmtPriceRange(it)}${escapeAttr(dupNote)}</span>
                 </span></label>`;
             }).join("");
@@ -3244,25 +3416,27 @@
         const status = document.getElementById("aiCleanupStatus");
         const clnSeq = beginAiBusy("aiDeepAuditBtn", "cancelCleanupAiBtn");
         if (status) status.textContent = "KI prüft Sammlung auf Schreibvarianten & fehlende Emojis …";
-        const compact = state.items.map(i => ({ id: i.id, name: i.name, main: i.main, upper: i.upper || "", sub: i.sub, type: i.type, emoji: i.emoji || "" }));
+        const compact = state.items.slice(0, 500).map(i => ({ id: i.id, name: i.name, main: i.main, upper: i.upper || "", sub: i.sub, type: i.type, emoji: i.emoji || "" }));
         const prompt = "Prüfe diese Sammlungsliste auf (1) fehlende passende Emojis, (2) offensichtliche Schreibvarianten/Abkürzungen die man vereinheitlichen sollte, oder (3) unpassende Typen/Kategorien. "
           + 'Antworte ausschließlich als JSON-Array ohne Markdown (max 12 Vorschläge): [{"id":"","title":"","detail":"","patch":{"emoji":"","name":"","type":"","upper":""}}]. '
           + "Lasse im patch Felder weg, die nicht geändert werden sollen. Liste: " + JSON.stringify(compact);
         try {
           const rawFix = await callGeminiJson(prompt);
+          if (!isAiSeqCurrent(clnSeq)) return;
           const arr = Array.isArray(rawFix) ? rawFix : (isPlainObj(rawFix) && Array.isArray(rawFix.fixes) ? rawFix.fixes : []);
           const fixes = arr.map(x => {
+            if (!isPlainObj(x)) return null;
             const target = state.items.find(it => String(it.id) === String(x.id));
-            if (!target || !x.patch) return null;
+            if (!target || !isPlainObj(x.patch)) return null;
             const targetId = String(target.id);
-            const safePatch = isPlainObj(x.patch) ? Object.assign({}, x.patch) : {};
+            const safePatch = Object.assign({}, x.patch);
             return {
-              title: String(x.title || target.name),
-              detail: String(x.detail || ""),
+              title: String(x.title || target.name).slice(0, 120),
+              detail: String(x.detail || "").slice(0, 240),
               apply: () => {
                 const curTarget = state.items.find(it => String(it.id) === targetId);
                 if (!curTarget) return;
-                if (safePatch.emoji) { const em = sanitizeEmoji(safePatch.emoji); if (em) curTarget.emoji = em; }
+                if (safePatch.emoji) { const em = sanitizeEmojiStrict(safePatch.emoji); if (em) curTarget.emoji = em; }
                 if (safePatch.name && String(safePatch.name).trim()) curTarget.name = String(safePatch.name).trim().slice(0, 160);
                 if (safePatch.type && String(safePatch.type).trim()) curTarget.type = String(safePatch.type).trim().slice(0, 60);
                 if (safePatch.upper && String(safePatch.upper).trim()) curTarget.upper = String(safePatch.upper).trim().slice(0, 80);
@@ -3330,12 +3504,13 @@
         const advSeq = beginAiBusy("aiAdvisorRunBtn", "cancelAdvisorAiBtn");
         out.textContent = "Erstelle Auswertung …";
         out.classList.remove("is-hidden");
-        const openItems = state.items.filter(i => i.status !== "owned").map(i => ({ name: i.name, main: i.main, upper: i.upper || "", sub: i.sub, status: i.status, min: i.min, max: i.max }));
+        const openItems = state.items.filter(i => i.status !== "owned").slice(0, 300).map(i => ({ name: i.name, main: i.main, upper: i.upper || "", sub: i.sub, status: i.status, min: i.min, max: i.max }));
         const prompt = `Du bist ein sachlicher Sammlungs-Berater. Beantworte die Frage kurz und strukturiert auf Deutsch (nur Klartext mit • Punkten, ohne Markdown-Überschriften). `
           + (budget != null ? `Budget: max. ${budget} EUR. ` : "")
           + `Frage: ${q}\nOffene Einträge: ${JSON.stringify(openItems)}`;
         try {
           const text = await callGeminiText(prompt);
+          if (!isAiSeqCurrent(advSeq)) return;
           out.textContent = text.trim() || "Keine Antwort erhalten.";
         } catch (err) {
           out.textContent = "Fehler: " + (err && err.message ? err.message : "Unbekannt");
@@ -3352,10 +3527,11 @@
         const normSeq = beginAiBusy("aiNormRunBtn", "cancelNormAiBtn");
         out.textContent = "Normalisiere …"; out.classList.remove("is-hidden");
         links.classList.add("is-hidden");
-        const prompt = `Normalisiere diesen Sammlerartikel (z.B. Pokémon-Karte, Videospiel, Edition): "${raw}". `
+        const prompt = `Normalisiere diesen Sammlerartikel (z.B. Pokémon-Karte, Videospiel, Edition): "${raw.slice(0, 240)}". `
           + 'Antworte ausschließlich als JSON ohne Markdown: {"cleanName":"","setCode":"","language":"","region":"","searchQuery":"","notes":""}.';
         try {
           const rawNorm = await callGeminiJson(prompt);
+          if (!isAiSeqCurrent(normSeq)) return;
           const r = isPlainObj(rawNorm) ? rawNorm : {};
           out.textContent = [
             "Bereinigter Name: " + (r.cleanName || "-"),
