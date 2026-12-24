@@ -1,0 +1,1987 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Meine Sammlung</title>
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Meine Sammlung" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232563eb'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='88' font-weight='900' fill='%23ffffff'%3EMS%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232563eb'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='-apple-system,sans-serif' font-size='88' font-weight='900' fill='%23ffffff'%3EMS%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Meine%20Sammlung%22%2C%22short_name%22%3A%22Sammlung%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b111a%22%2C%22theme_color%22%3A%22%232563eb%22%2C%22start_url%22%3A%22.%22%7D" />
+  <style>
+    :root {
+      --bg: #0c0e13;
+      --surface: #141821;
+      --surface-2: #1c2230;
+      --surface-3: #252d3f;
+      --text: #f3f6fb;
+      --muted: #93a0b8;
+      --border: rgba(255, 255, 255, 0.09);
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --accent-text: #ffffff;
+      --ok: #22c55e;
+      --ship: #f59e0b;
+      --wish: #ef4444;
+      --card-bg: #131926;
+      --thumb-grad: linear-gradient(160deg, var(--surface-2), var(--surface));
+      --radius: 16px;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Globale Basis-Themes */
+    body[data-theme="retro"] {
+      --bg: #120c1d; --surface: #1c132c; --surface-2: #281b3e; --surface-3: #372554;
+      --text: #fdf4ff; --muted: #d8b4fe; --border: rgba(244, 114, 182, 0.35);
+      --accent: #f472b6; --accent-soft: rgba(244, 114, 182, 0.22); --accent-text: #190914;
+      --card-bg: #191129; --font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --thumb-grad: repeating-linear-gradient(0deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 2px, transparent 2px, transparent 5px), linear-gradient(145deg, #2e1065, #9d174d 62%, #0f172a);
+    }
+    body[data-theme="retro"]:not([data-status-accents="on"]) .item-card {
+      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.16), 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    body[data-theme="retro"] .summary-card {
+      background: linear-gradient(160deg, rgba(244,114,182,0.09), var(--surface));
+    }
+    body[data-theme="console"] {
+      --bg: #0b111a; --surface: #121b29; --surface-2: #192538; --surface-3: #22324b;
+      --text: #eef4ff; --muted: #8ea3c4; --border: rgba(96, 165, 250, 0.18);
+      --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.22); --accent-text: #ffffff;
+      --card-bg: #101928;
+    }
+    body[data-theme="pokemon"] {
+      --bg: #140d10; --surface: #1f1419; --surface-2: #2c1b23; --surface-3: #3a232e;
+      --text: #fff4f6; --muted: #d1a3b0; --border: rgba(250, 204, 21, 0.22);
+      --accent: #eab308; --accent-soft: rgba(234, 179, 8, 0.2); --accent-text: #141008;
+      --card-bg: #1d1218;
+    }
+    body[data-theme="cards"] {
+      --bg: #0a1411; --surface: #11211c; --surface-2: #182e27; --surface-3: #213d34;
+      --text: #e8f7f2; --muted: #8ebcb0; --border: rgba(45, 212, 191, 0.22);
+      --accent: #14b8a6; --accent-soft: rgba(20, 184, 166, 0.2); --accent-text: #061310;
+      --card-bg: #0f201b;
+    }
+    body[data-theme="synthwave"] {
+      --bg: #0d081c; --surface: #170e2f; --surface-2: #241547; --surface-3: #331e61;
+      --text: #fdf2ff; --muted: #d8a7ff; --border: rgba(232, 121, 249, 0.34);
+      --accent: #e879f9; --accent-soft: rgba(232, 121, 249, 0.22); --accent-text: #19051f;
+      --card-bg: #140c29;
+      --thumb-grad: linear-gradient(155deg, #2e1065, #701a75 58%, #0ea5e9 140%);
+    }
+    body[data-theme="oled"] {
+      --bg: #000000; --surface: #0b0b0e; --surface-2: #14141a; --surface-3: #1e1e26;
+      --text: #ffffff; --muted: #9ca3af; --border: rgba(255, 255, 255, 0.14);
+      --accent: #60a5fa; --accent-soft: rgba(96, 165, 250, 0.2); --accent-text: #07111e;
+      --card-bg: #09090c;
+    }
+    body[data-theme="forest"] {
+      --bg: #09130e; --surface: #102118; --surface-2: #173023; --surface-3: #204230;
+      --text: #ecfdf5; --muted: #86efac; --border: rgba(74, 222, 128, 0.24);
+      --accent: #22c55e; --accent-soft: rgba(34, 197, 94, 0.2); --accent-text: #05180c;
+      --card-bg: #0e1e16;
+    }
+    body[data-theme="sunset"] {
+      --bg: #180d12; --surface: #26141b; --surface-2: #361c26; --surface-3: #4a2634;
+      --text: #fff1f2; --muted: #fda4af; --border: rgba(251, 113, 133, 0.28);
+      --accent: #fb7185; --accent-soft: rgba(251, 113, 133, 0.22); --accent-text: #22060c;
+      --card-bg: #221218;
+    }
+    body[data-theme="ocean"] {
+      --bg: #07131d; --surface: #0d2030; --surface-2: #143047; --surface-3: #1c4261;
+      --text: #e0f2fe; --muted: #7dd3fc; --border: rgba(56, 189, 248, 0.25);
+      --accent: #0ea5e9; --accent-soft: rgba(14, 165, 233, 0.22); --accent-text: #04121c;
+      --card-bg: #0b1c2b;
+    }
+    body[data-theme="amber"] {
+      --bg: #141009; --surface: #211a0f; --surface-2: #302516; --surface-3: #42331e;
+      --text: #fefce8; --muted: #fcd34d; --border: rgba(245, 158, 11, 0.28);
+      --accent: #f59e0b; --accent-soft: rgba(245, 158, 11, 0.22); --accent-text: #1c1203;
+      --card-bg: #1d170d;
+    }
+    body[data-theme="paper"] {
+      --bg: #f4f1ea; --surface: #fbf9f5; --surface-2: #ece7dd; --surface-3: #dfd8ca;
+      --text: #1c1917; --muted: #57534e; --border: rgba(28, 25, 23, 0.14);
+      --accent: #0f766e; --accent-soft: rgba(15, 118, 110, 0.14); --accent-text: #ffffff;
+      --card-bg: #ffffff;
+    }
+    body[data-theme="royal"] {
+      --bg: #0f0c1d; --surface: #191430; --surface-2: #241d45; --surface-3: #31275c;
+      --text: #f5f3ff; --muted: #c4b5fd; --border: rgba(167, 139, 250, 0.28);
+      --accent: #8b5cf6; --accent-soft: rgba(139, 92, 246, 0.22); --accent-text: #ffffff;
+      --card-bg: #16112b;
+    }
+
+    /* Unterkategorie-Stile (überschreiben Akzente, Karten & Thumbnails sobald aktiv) */
+    [data-substyle="playstation"] {
+      --accent: #1d4ed8; --accent-soft: rgba(29, 78, 216, 0.24); --accent-text: #ffffff;
+      --border: rgba(59, 130, 246, 0.35); --card-bg: #0e1930;
+      --thumb-grad: linear-gradient(145deg, #0b1938, #1e3a8a 65%, #0f172a);
+    }
+    [data-substyle="xbox"] {
+      --accent: #16a34a; --accent-soft: rgba(22, 163, 74, 0.24); --accent-text: #ffffff;
+      --border: rgba(34, 197, 94, 0.35); --card-bg: #0d1f14;
+      --thumb-grad: linear-gradient(145deg, #071a0e, #14532d 65%, #0f172a);
+    }
+    [data-substyle="nintendo"] {
+      --accent: #e11d48; --accent-soft: rgba(225, 29, 72, 0.24); --accent-text: #ffffff;
+      --border: rgba(244, 63, 94, 0.35); --card-bg: #221018;
+      --thumb-grad: linear-gradient(145deg, #2a0a16, #9f1239 65%, #171222);
+    }
+    [data-substyle="retro-crt"] {
+      --accent: #f43f5e; --accent-soft: rgba(244, 63, 94, 0.24); --accent-text: #ffffff;
+      --border: rgba(251, 113, 133, 0.45); --card-bg: #171026;
+      --thumb-grad: repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 2px, transparent 2px, transparent 5px), linear-gradient(145deg, #3b0764, #831843);
+      --font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    [data-substyle="platin"] {
+      --accent: #cbd5e1; --accent-soft: rgba(203, 213, 225, 0.22); --accent-text: #0f172a;
+      --border: rgba(226, 232, 240, 0.42); --card-bg: #161c26;
+      --thumb-grad: linear-gradient(135deg, #1e293b, #64748b 48%, #cbd5e1 78%, #334155);
+    }
+    [data-substyle="hgss"] {
+      --accent: #eab308; --accent-soft: rgba(234, 179, 8, 0.22); --accent-text: #141008;
+      --border: rgba(234, 179, 8, 0.4); --card-bg: #1f1a10;
+      --thumb-grad: linear-gradient(145deg, #422006, #a16207 60%, #1e3a8a);
+    }
+    [data-substyle="dp"] {
+      --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.22); --accent-text: #08131d;
+      --border: rgba(56, 189, 248, 0.38); --card-bg: #101b29;
+      --thumb-grad: linear-gradient(145deg, #0c4a6e, #4c1d95 70%, #0f172a);
+    }
+    [data-substyle="ps-case"] {
+      --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.24); --accent-text: #ffffff;
+      --border: rgba(96, 165, 250, 0.42); --card-bg: #0c1830;
+      --thumb-grad: linear-gradient(180deg, #1d4ed8 0 24px, #0f172a 24px 100%);
+    }
+    [data-substyle="xbox-case"] {
+      --accent: #22c55e; --accent-soft: rgba(34, 197, 94, 0.24); --accent-text: #06150b;
+      --border: rgba(74, 222, 128, 0.42); --card-bg: #0c1e14;
+      --thumb-grad: linear-gradient(180deg, #15803d 0 24px, #09150e 24px 100%);
+    }
+    [data-substyle="ds-case"] {
+      --accent: #e2e8f0; --accent-soft: rgba(226, 232, 240, 0.22); --accent-text: #0f172a;
+      --border: rgba(203, 213, 225, 0.42); --card-bg: #181c24;
+      --thumb-grad: linear-gradient(180deg, #cbd5e1 0 22px, #1e293b 22px 100%);
+    }
+    [data-substyle="wii-case"] {
+      --accent: #38bdf8; --accent-soft: rgba(56, 189, 248, 0.22); --accent-text: #07131c;
+      --border: rgba(125, 211, 252, 0.42); --card-bg: #161d26;
+      --thumb-grad: linear-gradient(180deg, #e2e8f0 0 22px, #0f172a 22px 100%);
+    }
+    [data-substyle="watch"] {
+      --accent: #f59e0b; --accent-soft: rgba(245, 158, 11, 0.24); --accent-text: #1a1204;
+      --border: rgba(251, 191, 36, 0.4); --card-bg: #1b1610;
+      --thumb-grad: radial-gradient(circle at 50% 50%, rgba(251,191,36,0.28), #111827 72%);
+    }
+    [data-substyle="beauty"] {
+      --accent: #f472b6; --accent-soft: rgba(244, 114, 182, 0.22); --accent-text: #1f0915;
+      --border: rgba(244, 114, 182, 0.35); --card-bg: #21131c;
+      --thumb-grad: linear-gradient(145deg, #4a1936, #9d174d 65%, #1e1620);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+
+    .app {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      min-height: 44px; position: relative; z-index: 400;
+      background: var(--bg);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em; cursor: pointer; user-select: none; }
+    .brand:hover .brand-badge { transform: scale(1.04); }
+    .brand-badge {
+      width: 32px; height: 32px; border-radius: 10px; background: var(--accent);
+      color: var(--accent-text); display: grid; place-items: center; font-size: 0.95rem; font-weight: 900;
+    }
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 8px 13px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn.primary { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+
+    .chips-row {
+      display: flex; align-items: center; gap: 8px; overflow-x: auto;
+      scrollbar-width: none; padding: 2px 0;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .row-label {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+      color: var(--muted); text-transform: uppercase; flex-shrink: 0; margin-right: 2px;
+    }
+
+    .chip {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      border-radius: 999px; padding: 7px 13px; font-size: 0.84rem; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0; display: inline-flex;
+      align-items: center; gap: 6px;
+    }
+    .chip.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
+    .chip.dashed { border-style: dashed; color: var(--muted); }
+
+
+    .search-wrap {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 8px 12px;
+    }
+    .search-wrap input {
+      flex: 1; min-width: 0; background: transparent; border: none; color: var(--text);
+      font-size: 0.92rem; font-family: inherit; outline: none;
+    }
+    .search-wrap input::placeholder { color: var(--muted); }
+    .search-clear {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 9px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .search-clear:hover { color: var(--text); }
+
+    .cat-tiles {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px;
+    }
+    @media (min-width: 720px) { .cat-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; } }
+    .cat-tile {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 7px; cursor: pointer;
+      text-align: left; color: var(--text); transition: border-color 0.18s ease, transform 0.12s ease;
+    }
+    .cat-tile:hover { border-color: var(--accent); }
+    .cat-tile:active { transform: scale(0.98); }
+    .cat-tile.active {
+      border-color: var(--accent);
+      background: linear-gradient(160deg, var(--accent-soft), var(--surface));
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .cat-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .cat-tile-name { font-weight: 800; font-size: 0.96rem; display: flex; align-items: center; gap: 7px; }
+    .cat-tile-pct { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .cat-tile-counts { font-size: 0.76rem; color: var(--muted); display: flex; gap: 7px; flex-wrap: wrap; }
+    .cat-tile-price { font-size: 0.84rem; font-weight: 700; color: var(--text); }
+
+    .summary-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 11px 14px; display: flex; flex-direction: column; gap: 7px;
+    }
+    .summary-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .summary-title { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.98rem; flex-wrap: wrap; }
+    .counts { display: inline-flex; align-items: center; gap: 5px; font-size: 0.82rem; color: var(--muted); flex-wrap: wrap; }
+    .status-filter-btn {
+      background: var(--surface-2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 999px; padding: 3px 8px; font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; line-height: 1.2;
+    }
+    .status-filter-btn.active {
+      background: var(--accent); color: var(--accent-text); border-color: transparent;
+    }
+    .summary-mid { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; }
+    .price-pill { font-weight: 700; color: var(--text); }
+    .progress-track { height: 7px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--ok); border-radius: 999px; transition: width 0.25s ease; }
+    .summary-foot { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--muted); flex-wrap: wrap; gap: 8px; }
+    .link-btn { background: none; border: none; color: var(--muted); font-size: 0.78rem; cursor: pointer; padding: 0; }
+    .link-btn:hover { color: var(--text); }
+
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } }
+    @media (min-width: 920px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; } }
+
+    .item-card {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; display: flex; flex-direction: column; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    body[data-status-accents="on"] .item-card[data-status="owned"],
+    body[data-status-accents="on"] .item-card[data-substyle][data-status="owned"] {
+      border-color: rgba(34, 197, 94, 0.58);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.22), 0 8px 22px rgba(34, 197, 94, 0.12);
+    }
+    body[data-status-accents="on"] .item-card[data-status="shipping"],
+    body[data-status-accents="on"] .item-card[data-substyle][data-status="shipping"] {
+      border-color: rgba(245, 158, 11, 0.65);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.26), 0 8px 22px rgba(245, 158, 11, 0.14);
+    }
+    body[data-status-accents="on"] .item-card[data-status="wishlist"],
+    body[data-status-accents="on"] .item-card[data-substyle][data-status="wishlist"] {
+      border-color: rgba(239, 68, 68, 0.55);
+      box-shadow: 0 0 0 1px rgba(239, 68, 68, 0.2), 0 8px 22px rgba(239, 68, 68, 0.11);
+    }
+    .status-pill {
+      display: none; align-items: center; gap: 3px; font-size: 0.64rem; font-weight: 700;
+      padding: 1px 6px; border-radius: 999px; border: 1px solid transparent;
+    }
+    body[data-status-accents="on"] .status-pill { display: inline-flex; flex-shrink: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    body[data-status-accents="on"] .item-card[data-status="owned"] .status-pill {
+      color: #86efac; background: rgba(34, 197, 94, 0.15); border-color: rgba(34, 197, 94, 0.38);
+    }
+    body[data-status-accents="on"] .item-card[data-status="shipping"] .status-pill {
+      color: #fcd34d; background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.42);
+    }
+    body[data-status-accents="on"] .item-card[data-status="wishlist"] .status-pill {
+      color: #fca5a5; background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.38);
+    }
+    .thumb {
+      position: relative; height: 84px; background: var(--thumb-grad);
+      display: grid; place-items: center; overflow: hidden; cursor: pointer;
+    }
+    .thumb-emoji { font-size: 2rem; opacity: 0.95; user-select: none; }
+    .sub-tag {
+      position: absolute; top: 5px; left: 5px; background: rgba(10, 13, 20, 0.8); color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 6px; padding: 1px 5px;
+      font-size: 0.6rem; font-weight: 700; max-width: calc(100% - 10px); overflow: hidden;
+      text-overflow: ellipsis; white-space: nowrap; line-height: 1.3;
+    }
+    .card-body { padding: 10px 10px 11px; display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; }
+    .item-title { font-weight: 700; font-size: 0.9rem; line-height: 1.26; cursor: pointer; overflow-wrap: anywhere; }
+    .item-type { font-size: 0.74rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-footer { margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; align-items: stretch; gap: 5px; }
+    .card-footer-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-width: 0; }
+    .price-label { font-size: 0.78rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .compare-group { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .compare-link {
+      font-size: 0.7rem; font-weight: 700; text-decoration: none; padding: 5px 6px;
+      border-radius: 7px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .compare-link.idealo { background: var(--accent-soft); border-color: transparent; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.68); display: none;
+      align-items: center; justify-content: center;
+      padding: calc(14px + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: min(560px, 100%); max-height: 92vh; overflow-y: auto; background: var(--surface);
+      color: var(--text); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid .full { grid-column: 1 / -1; }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 0.78rem; color: var(--muted); }
+    .field input, .field select, textarea.import-area {
+      width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px; font-size: 0.9rem; font-family: inherit;
+    }
+    textarea.import-area { min-height: 140px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+    .modal-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--surface-3); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 16px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 1000;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .empty { background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); padding: 28px; text-align: center; color: var(--muted); }
+    @supports (padding-top: env(safe-area-inset-top)) {
+      body::before {
+        content: "";
+        position: fixed;
+        top: 0; left: 0; right: 0;
+        height: env(safe-area-inset-top, 0px);
+        background: var(--bg);
+        z-index: 300;
+        pointer-events: none;
+      }
+    }
+  </style>
+</head>
+<body data-theme="console">
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-badge">MS</span>
+        <span>Meine Sammlung</span>
+      </div>
+      <div class="top-actions" style="position:relative;">
+        <button type="button" class="btn primary" id="openAddBtn">+ Neu</button>
+        <button type="button" class="btn" id="moreMenuBtn" aria-label="Mehr Aktionen">⋮</button>
+        <div id="moreMenu" style="display:none; position:absolute; right:0; top:44px; background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:6px; min-width:165px; z-index:500; box-shadow:0 12px 30px rgba(0,0,0,0.45);">
+          <button type="button" class="btn" id="openThemeBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">🎨 Stile</button>
+          <button type="button" class="btn" id="manageBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">✎ Verwalten</button>
+          <button type="button" class="btn" id="backupBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↓ Backup (JSON)</button>
+          <button type="button" class="btn" id="exportCsvBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↓ Export (CSV)</button>
+          <button type="button" class="btn" id="importBtn" style="width:100%; justify-content:flex-start; border-radius:9px; border:none; background:transparent;">↑ Import</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="chips-row" id="mainCatRow"></div>
+<div class="chips-row" id="subCatRow"></div>
+    <div class="chips-row" id="typeRow"></div>
+
+    <section class="summary-card" id="summaryCard"></section>
+    <div class="search-wrap" id="searchWrap" style="display:none;">
+      <span aria-hidden="true">🔍</span>
+      <input type="search" id="homeSearchInput" placeholder="Sammlung durchsuchen (Name, Unterkategorie, Typ)..." autocomplete="off" />
+      <button type="button" class="search-clear" id="homeSearchClear" style="display:none;">✕</button>
+    </div>
+    <section class="cat-tiles" id="catTiles"></section>
+    <section class="grid" id="cardsGrid"></section>
+  </div>
+
+  <!-- Design & Unterkategorie-Stil Modal -->
+  <div class="modal-backdrop" id="themeModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head"><strong>Designs &amp; Unterkategorie-Stil</strong><button type="button" class="btn" data-close="themeModal">✕</button></div>
+      <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Basis-Design (Hauptkategorie)</div>
+      <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-bottom:14px;">
+        <button type="button" class="btn" data-set-theme="console">Konsolen</button>
+        <button type="button" class="btn" data-set-theme="retro">Retro</button>
+        <button type="button" class="btn" data-set-theme="pokemon">Pokémon</button>
+        <button type="button" class="btn" data-set-theme="cards">Karten</button>
+        <button type="button" class="btn" data-set-theme="synthwave">Synthwave</button>
+        <button type="button" class="btn" data-set-theme="oled">OLED Schwarz</button>
+        <button type="button" class="btn" data-set-theme="forest">Wald</button>
+        <button type="button" class="btn" data-set-theme="sunset">Sunset</button>
+        <button type="button" class="btn" data-set-theme="ocean">Ozean</button>
+        <button type="button" class="btn" data-set-theme="amber">Amber</button>
+        <button type="button" class="btn" data-set-theme="paper">Papier (Hell)</button>
+        <button type="button" class="btn" data-set-theme="royal">Royal Violett</button>
+        <button type="button" class="btn" data-set-theme="default">Clean Dark</button>
+      </div>
+      <div style="border-top:1px solid var(--border); padding-top:12px; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <div style="font-size:0.85rem; font-weight:700;">Status-Rahmen &amp; Glow</div>
+          <div style="font-size:0.75rem; color:var(--muted);">✅ Grün · 🚚 Amber · ❌ Rot auf Karten</div>
+        </div>
+        <button type="button" class="btn" id="toggleStatusAccentsBtn">Aus</button>
+      </div>
+      <div id="subStyleBox" style="border-top:1px solid var(--border); padding-top:12px;">
+        <div style="font-size:0.8rem; color:var(--muted); margin-bottom:8px;">Stil für Unterkategorie: <strong id="subStyleTarget">Alle</strong></div>
+        <div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:8px;">
+          <button type="button" class="btn" data-set-substyle="">Standard (wie Hauptkategorie)</button>
+          <button type="button" class="btn" data-set-substyle="playstation">PlayStation Stil</button>
+          <button type="button" class="btn" data-set-substyle="xbox">Xbox Stil</button>
+          <button type="button" class="btn" data-set-substyle="nintendo">Nintendo Stil</button>
+          <button type="button" class="btn" data-set-substyle="retro-crt">Retro CRT Stil</button>
+          <button type="button" class="btn" data-set-substyle="platin">Pokémon Platin Stil</button>
+          <button type="button" class="btn" data-set-substyle="hgss">HGSS Gold/Silber Stil</button>
+          <button type="button" class="btn" data-set-substyle="dp">Diamant/Perl Stil</button>
+          <button type="button" class="btn" data-set-substyle="beauty">Beauty / Kosmetik Stil</button>
+          <button type="button" class="btn" data-set-substyle="ps-case">PlayStation Hülle</button>
+          <button type="button" class="btn" data-set-substyle="xbox-case">Xbox Hülle</button>
+          <button type="button" class="btn" data-set-substyle="ds-case">DS Hülle</button>
+          <button type="button" class="btn" data-set-substyle="wii-case">Wii Hülle</button>
+          <button type="button" class="btn" data-set-substyle="watch">Uhr / Edition</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Category / Type Modal -->
+  <div class="modal-backdrop" id="catModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head"><strong id="catModalTitle">Neu anlegen</strong><button type="button" class="btn" data-close="catModal">✕</button></div>
+      <form id="catForm">
+        <div class="form-grid">
+          <label class="field full">Name<input id="catNameInput" required placeholder="z. B. LEGO oder Steelbook" /></label>
+          <label class="field full" id="catIconField">Emoji (optional)<input id="catIconInput" value="📦" /></label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" data-close="catModal">Abbrechen</button>
+          <button type="submit" class="btn primary">Anlegen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import Modal -->
+  <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head"><strong>JSON / CSV Import</strong><button type="button" class="btn" data-close="importModal">✕</button></div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <label class="btn" style="justify-content:center;">
+          Datei auswählen (.json / .csv)
+          <input type="file" id="fileInput" accept=".json,.csv,text/csv,application/json" style="display:none;" />
+        </label>
+        <label class="field">Oder JSON / CSV-Text einfügen (Hauptkategorie;Unterkategorie;Typ;Name;Status;Min;Max)
+          <textarea class="import-area" id="importText" placeholder="Konsolen;PS1;Spiel;Silent Hill;wishlist;90;160"></textarea>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close="importModal">Abbrechen</button>
+        <button type="button" class="btn primary" id="runImportBtn">Importieren</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Item Modal -->
+  <div class="modal-backdrop" id="itemModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head"><strong id="itemModalTitle">Neuer Eintrag</strong><button type="button" class="btn" data-close="itemModal">✕</button></div>
+      <form id="itemForm">
+        <div class="form-grid">
+          <label class="field full">Name<input id="fName" required placeholder="z. B. Silent Hill" /></label>
+          <label class="field">Hauptkategorie<select id="fMain"></select></label>
+          <label class="field">Unterkategorie<input id="fSub" required placeholder="z. B. PS1" /></label>
+          <label class="field">Typ<select id="fType"></select></label>
+          <label class="field">Status
+            <select id="fStatus">
+              <option value="wishlist">❌ Fehlt</option>
+              <option value="shipping">🚚 Bestellt / Vorbestellt</option>
+              <option value="owned">✅ Hab ich</option>
+            </select>
+          </label>
+          <label class="field">Min Preis (€)<input id="fMin" type="number" min="0" step="0.5" placeholder="z. B. 90" /></label>
+          <label class="field">Max Preis (€)<input id="fMax" type="number" min="0" step="0.5" placeholder="z. B. 160" /></label>
+          <label class="field">Emoji / Symbol
+            <select id="fEmoji">
+              <option value="">Auto (je nach Kategorie)</option>
+              <option value="🎮">🎮 Controller</option>
+              <option value="💿">💿 PlayStation Hülle / Disc</option>
+              <option value="🟢">🟢 Xbox Hülle</option>
+              <option value="📕">📕 DS Hülle</option>
+              <option value="📀">📀 Wii Hülle</option>
+              <option value="🕹️">🕹️ Switch / Retro</option>
+              <option value="⌚">⌚ Uhr</option>
+              <option value="🃏">🃏 Karte</option>
+              <option value="🗿">🗿 Amiibo / Figur</option>
+              <option value="🧴">🧴 Kosmetik / Parfum</option>
+              <option value="✨">✨ Special Edition</option>
+            </select>
+          </label>
+          <label class="field">Eigenes Emoji<input id="fEmojiCustom" placeholder="z. B. 🎁 oder 🏆" maxlength="16" /></label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn" id="deleteItemBtn" style="color:var(--wish); display:none;">Löschen</button>
+          <div style="display:flex; gap:8px; margin-left:auto;">
+            <button type="button" class="btn" data-close="itemModal">Abbrechen</button>
+            <button type="submit" class="btn primary">Speichern</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Manage Categories & Types Modal -->
+  <div class="modal-backdrop" id="manageModal" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head"><strong>Kategorien &amp; Typen verwalten</strong><button type="button" class="btn" data-close="manageModal">✕</button></div>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div style="border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Hauptkategorie umbenennen / löschen</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="mgMainSel" style="flex:1; min-width:160px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;"></select>
+            <input id="mgMainName" placeholder="Neuer Name" style="flex:1; min-width:140px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;" />
+            <button type="button" class="btn primary" id="mgMainRenameBtn">Umbenennen</button>
+            <button type="button" class="btn" id="mgMainDeleteBtn" style="color:var(--wish);">Löschen</button>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Unterkategorie (in <strong id="mgSubMainLabel"></strong>) umbenennen / löschen</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="mgSubSel" style="flex:1; min-width:160px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;"></select>
+            <input id="mgSubName" placeholder="Neuer Name" style="flex:1; min-width:140px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;" />
+            <button type="button" class="btn primary" id="mgSubRenameBtn">Umbenennen</button>
+            <button type="button" class="btn" id="mgSubDeleteBtn" style="color:var(--wish);">Löschen</button>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">Typ (<strong id="mgTypeScopeLabel"></strong>) umbenennen / löschen</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="mgTypeSel" style="flex:1; min-width:160px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;"></select>
+            <input id="mgTypeName" placeholder="Neuer Name" style="flex:1; min-width:140px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:10px; padding:8px 10px;" />
+            <button type="button" class="btn primary" id="mgTypeRenameBtn">Umbenennen</button>
+            <button type="button" class="btn" id="mgTypeDeleteBtn" style="color:var(--wish);">Löschen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-box" style="max-width:420px;">
+      <div class="modal-head"><strong>Löschen bestätigen</strong><button type="button" class="btn" data-close="confirmModal">✕</button></div>
+      <p id="confirmText" style="margin:0 0 14px; font-size:0.9rem; color:var(--muted); line-height:1.45;"></p>
+      <div class="modal-actions" style="justify-content:flex-end;">
+        <button type="button" class="btn" data-close="confirmModal">Abbrechen</button>
+        <button type="button" class="btn" id="confirmDeleteBtn" style="background:var(--wish); color:#fff; border-color:transparent;">Endgültig löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "Meine Sammlung";
+
+      const AUTO_SUB_STYLES = {
+        "PS1": "ps-case", "PS2": "ps-case", "PS3": "ps-case", "PS4": "ps-case", "PS5": "ps-case",
+        "Xbox": "xbox-case", "Xbox360": "xbox-case", "Xbox 360": "xbox-case", "Xbox One": "xbox-case",
+        "DS": "ds-case", "Wii": "wii-case",
+        "Nintendo": "nintendo", "Switch": "nintendo", "Switch 2": "nintendo", "GameCube": "nintendo",
+        "Game Boy": "retro-crt", "SNES": "retro-crt", "N64": "retro-crt",
+        "Platin": "platin", "DP & Platin": "platin",
+        "HGSS": "hgss", "HeartGold/SoulSilver": "hgss",
+        "Beauty": "beauty", "Parfum": "beauty"
+      };
+
+      const DEFAULT_STATE = {
+        theme: "console",
+        activeMain: "Konsolen",
+        activeSub: "Alle",
+        activeType: "Alle",
+        statusFilter: "all",
+        lastBackup: null,
+        statusAccents: false,
+        types: ["Spiel", "Zubehör", "Karte", "Parfum", "Pflege"],
+        mainIcons: { "Konsolen": "🎮", "Karten": "🃏", "Zubehör": "🧩", "Kosmetik": "🧴" },
+        subStyles: Object.assign({}, AUTO_SUB_STYLES),
+        subTypes: {
+          "Konsolen::PS1": ["Spiel"],
+          "Konsolen::PS2": ["Spiel", "Zubehör"],
+          "Konsolen::PS3": ["Spiel"],
+          "Konsolen::PS4": ["Spiel"],
+          "Konsolen::PS5": ["Spiel"],
+          "Konsolen::GameCube": ["Spiel"],
+          "Konsolen::Game Boy": ["Spiel"],
+          "Konsolen::DS": ["Spiel"],
+          "Konsolen::Switch 2": ["Spiel"],
+          "Karten::HGSS": ["Karte"],
+          "Karten::DP & Platin": ["Karte"],
+          "Karten::Promo & V": ["Karte"],
+          "Zubehör::Amiibo": ["Zubehör"],
+          "Zubehör::Power-Up Bänder": ["Zubehör"],
+          "Kosmetik::Beauty": ["Pflege"],
+          "Kosmetik::Parfum": ["Parfum"]
+        },
+        items: [
+          { id: "1", main: "Konsolen", sub: "PS1", type: "Spiel", status: "wishlist", min: 90, max: 160, name: "Silent Hill" },
+          { id: "2", main: "Konsolen", sub: "PS1", type: "Spiel", status: "wishlist", min: 10, max: 20, name: "Croc 2" },
+          { id: "3", main: "Konsolen", sub: "PS1", type: "Spiel", status: "owned", min: null, max: null, name: "Rayman" },
+          { id: "4", main: "Konsolen", sub: "PS2", type: "Spiel", status: "wishlist", min: 16, max: 30, name: "Akte-X" },
+          { id: "5", main: "Konsolen", sub: "PS2", type: "Spiel", status: "wishlist", min: 10, max: 20, name: "Family Guy" },
+          { id: "6", main: "Konsolen", sub: "PS2", type: "Spiel", status: "owned", min: null, max: null, name: "Resident Evil 4" },
+          { id: "7", main: "Konsolen", sub: "PS3", type: "Spiel", status: "wishlist", min: 8, max: 18, name: "Fear" },
+          { id: "8", main: "Konsolen", sub: "PS3", type: "Spiel", status: "wishlist", min: 25, max: 45, name: "Silent Hill HD Coll." },
+          { id: "9", main: "Konsolen", sub: "PS4", type: "Spiel", status: "shipping", min: null, max: null, name: "Kin.Hear.All in One" },
+          { id: "10", main: "Konsolen", sub: "PS4", type: "Spiel", status: "wishlist", min: 60, max: 99, name: "Final Fantasy 1-6" },
+          { id: "11", main: "Konsolen", sub: "PS5", type: "Spiel", status: "shipping", min: null, max: null, name: "Forza Horizon 6" },
+          { id: "12", main: "Konsolen", sub: "GameCube", type: "Spiel", status: "wishlist", min: 80, max: 150, name: "Four Swords Adv." },
+          { id: "13", main: "Konsolen", sub: "Game Boy", type: "Spiel", status: "wishlist", min: 110, max: 180, name: "Pok. Smaragd" },
+          { id: "14", main: "Konsolen", sub: "DS", type: "Spiel", status: "wishlist", min: 70, max: 115, name: "Pok. Team Him" },
+          { id: "15", main: "Konsolen", sub: "Switch 2", type: "Spiel", status: "wishlist", min: 50, max: 70, name: "Hyr. Warr. 2" },
+          { id: "101", main: "Karten", sub: "HGSS", type: "Karte", status: "wishlist", min: 50, max: 379, name: "Garados (HS 123)" },
+          { id: "102", main: "Karten", sub: "HGSS", type: "Karte", status: "wishlist", min: 25, max: 175, name: "Lugia (HGSS 02)" },
+          { id: "103", main: "Karten", sub: "DP & Platin", type: "Karte", status: "shipping", min: 77, max: 200, name: "Libelldra LV.X (RR 105)" },
+          { id: "104", main: "Karten", sub: "DP & Platin", type: "Karte", status: "wishlist", min: 285, max: 900, name: "Relaxo LV.X (RR 111)" },
+          { id: "105", main: "Karten", sub: "Promo & V", type: "Karte", status: "wishlist", min: 7, max: 10, name: "Kangama (DRI 204) JP" },
+          { id: "201", main: "Zubehör", sub: "Amiibo", type: "Zubehör", status: "owned", min: null, max: null, name: "Tulin (Zelda TotK)" },
+          { id: "202", main: "Zubehör", sub: "Amiibo", type: "Zubehör", status: "owned", min: null, max: null, name: "Mineru Konstrukt" },
+          { id: "203", main: "Zubehör", sub: "Amiibo", type: "Zubehör", status: "wishlist", min: null, max: null, name: "Metroid" },
+          { id: "204", main: "Zubehör", sub: "Power-Up Bänder", type: "Zubehör", status: "owned", min: 100, max: 100, name: "5th Anniversary Band" },
+          { id: "301", main: "Kosmetik", sub: "Beauty", type: "Pflege", status: "wishlist", min: null, max: null, name: "Spanische Aloe Vera" },
+          { id: "302", main: "Kosmetik", sub: "Parfum", type: "Parfum", status: "wishlist", min: null, max: null, name: "Lacoste Blau" },
+          { id: "303", main: "Kosmetik", sub: "Parfum", type: "Parfum", status: "wishlist", min: null, max: null, name: "Hugo Boss Bottled" },
+          { id: "304", main: "Kosmetik", sub: "Parfum", type: "Parfum", status: "wishlist", min: null, max: null, name: "Dior Sauvage" }
+        ]
+      };
+
+      function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return cloneDefault();
+          const def = cloneDefault();
+          return Object.assign(def, parsed, {
+            statusAccents: typeof parsed.statusAccents === "boolean" ? parsed.statusAccents : false,
+            mainIcons: (parsed.mainIcons && typeof parsed.mainIcons === "object" && !Array.isArray(parsed.mainIcons))
+              ? Object.assign({}, def.mainIcons, parsed.mainIcons) : def.mainIcons,
+            subStyles: (parsed.subStyles && typeof parsed.subStyles === "object" && !Array.isArray(parsed.subStyles))
+              ? Object.assign({}, def.subStyles, parsed.subStyles) : def.subStyles,
+            subTypes: (parsed.subTypes && typeof parsed.subTypes === "object" && !Array.isArray(parsed.subTypes))
+              ? Object.assign({}, def.subTypes, parsed.subTypes) : def.subTypes,
+            types: Array.isArray(parsed.types) && parsed.types.length ? parsed.types : def.types,
+            items: Array.isArray(parsed.items) ? parsed.items.filter(x => x && typeof x === "object" && String(x.name || "").trim()).map((x, idx) => {
+              const normP = v => {
+                if (v == null || v === "") return null;
+                const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
+                return Number.isFinite(n) ? n : null;
+              };
+              return Object.assign({}, x, {
+                id: (String(x.id || "").trim() ? String(x.id).trim() : String(Date.now() * 1000 + idx + 1)),
+                main: String(x.main || def.activeMain).trim() || def.activeMain,
+                sub: String(x.sub || "Allgemein").trim() || "Allgemein",
+                type: String(x.type || "Spiel").trim() || "Spiel",
+                status: ["owned", "shipping", "wishlist"].indexOf(x.status) !== -1 ? x.status : "wishlist",
+                min: normP(x.min),
+                max: normP(x.max),
+                name: String(x.name).trim(),
+                img: undefined,
+                url: undefined,
+                note: undefined
+              });
+            }) : def.items
+          });
+        } catch (e) { return cloneDefault(); }
+      }
+      function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { toast("Speicher voll – Änderungen evtl. nicht dauerhaft"); } }
+
+      let itemIdSeq = 0;
+      function nextItemId() {
+        if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+          return crypto.randomUUID();
+        }
+        return Date.now() * 1000 + (++itemIdSeq);
+      }
+
+      let state = loadState();
+      let editingId = null;
+      let expandedMain = null;
+      let homeSearchQuery = "";
+      let catMode = "main";
+      let pendingDelete = null;
+      let manageDraftMain = null;
+      let manageDraftSub = null;
+
+      function escapeAttr(val) {
+        return String(val == null ? "" : val)
+          .replace(/&/g, "&amp;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg; el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function openModal(id) { document.getElementById(id).classList.add("open"); }
+      function closeModal(id) {
+        if (id === "confirmModal") pendingDelete = null;
+        document.getElementById(id).classList.remove("open");
+      }
+      function getMainCategories() {
+        return Array.from(new Set(Object.keys(state.mainIcons || {}).concat(state.items.map(i => i.main))));
+      }
+      function fmtEur(v) { return v.toLocaleString("de-DE", { maximumFractionDigits: 0 }) + " €"; }
+      function fmtPriceRange(it) {
+        if (it.min == null && it.max == null) return "k. A.";
+        if (it.min != null && it.max != null && it.min !== it.max) return it.min + "–" + it.max + " €";
+        return (it.min != null ? it.min : it.max) + " €";
+      }
+      function defaultThumbEmoji(it) {
+        if (it && it.emoji) return it.emoji;
+        const sub = (it.sub || "").toLowerCase();
+        if (sub.indexOf("uhr") !== -1 || sub.indexOf("watch") !== -1) return "⌚";
+        if (sub.indexOf("ps") === 0 || sub.indexOf("playstation") !== -1) return "💿";
+        if (sub.indexOf("xbox") !== -1) return "🟢";
+        if (sub === "ds" || sub.indexOf("3ds") !== -1) return "📕";
+        if (sub.indexOf("wii") !== -1) return "📀";
+        if (it.type === "Karte" || it.main === "Karten") return "🃏";
+        if (it.type === "Parfum" || it.type === "Pflege" || it.main === "Kosmetik") return "🧴";
+        if (sub.indexOf("amiibo") !== -1) return "🗿";
+        return "🎮";
+      }
+
+      function subStyleKey(main, sub) {
+        return String(main || "") + "::" + String(sub || "");
+      }
+      function getSubStyle(sub, main) {
+        if (!sub || sub === "Alle") return "";
+        const scopedKey = subStyleKey(main || state.activeMain, sub);
+        if (state.subStyles && Object.prototype.hasOwnProperty.call(state.subStyles, scopedKey)) {
+          return state.subStyles[scopedKey];
+        }
+        if (state.subStyles && Object.prototype.hasOwnProperty.call(state.subStyles, sub)) {
+          return state.subStyles[sub];
+        }
+        return AUTO_SUB_STYLES[sub] || "";
+      }
+      function subTypeKey(main, sub) {
+        return String(main || "") + "::" + String(sub || "");
+      }
+      function getTypesForScope(main, sub, scopeItems) {
+        const itemTypes = (scopeItems || []).map(i => i.type).filter(Boolean);
+        if (sub && sub !== "Alle") {
+          const key = subTypeKey(main, sub);
+          const custom = (state.subTypes && Array.isArray(state.subTypes[key])) ? state.subTypes[key] : [];
+          return Array.from(new Set(custom.concat(itemTypes)));
+        }
+        return Array.from(new Set((state.types || []).concat(state.items.filter(i => i.main === main).map(i => i.type))));
+      }
+
+      const THEME_COLORS = {
+        console: "#0b111a",
+        retro: "#120c1d",
+        pokemon: "#140d10",
+        cards: "#0a1411",
+        synthwave: "#0d081c",
+        oled: "#000000",
+        forest: "#09130e",
+        sunset: "#180d12",
+        ocean: "#07131d",
+        amber: "#141009",
+        paper: "#f4f1ea",
+        royal: "#0f0c1d",
+        default: "#0c0e13"
+      };
+
+      function syncThemeColor() {
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (!meta) return;
+        const key = state.theme || "default";
+        meta.setAttribute("content", THEME_COLORS[key] || THEME_COLORS.default);
+      }
+
+      function render() {
+        document.body.dataset.theme = state.theme === "default" ? "" : state.theme;
+        syncThemeColor();
+        document.body.dataset.statusAccents = state.statusAccents ? "on" : "off";
+        const accentBtn = document.getElementById("toggleStatusAccentsBtn");
+        if (accentBtn) {
+          accentBtn.textContent = state.statusAccents ? "An" : "Aus";
+          accentBtn.classList.toggle("primary", Boolean(state.statusAccents));
+        }
+        const mains = getMainCategories();
+        if (mains.indexOf(state.activeMain) === -1) state.activeMain = mains[0] || "Konsolen";
+
+        const mainRow = document.getElementById("mainCatRow");
+        mainRow.innerHTML = mains.map(m => {
+          const icon = (state.mainIcons && state.mainIcons[m]) || "📁";
+          return `<button type="button" class="chip ${m === state.activeMain ? "active" : ""}" data-main="${escapeAttr(m)}">${escapeAttr(icon)} ${escapeAttr(m)}</button>`;
+        }).join("") + `<button type="button" class="chip dashed" id="addMainBtn">+ Hauptkategorie</button>`;
+
+        mainRow.querySelectorAll("[data-main]").forEach(btn => {
+          btn.onclick = () => {
+            const clickedMain = btn.dataset.main;
+            if (state.activeMain === clickedMain) {
+              expandedMain = expandedMain === clickedMain ? null : clickedMain;
+            } else {
+              state.activeMain = clickedMain;
+              state.activeSub = "Alle";
+              state.activeType = "Alle";
+              state.statusFilter = "all";
+              expandedMain = clickedMain;
+            }
+            save(); render();
+          };
+        });
+
+        document.getElementById("addMainBtn").onclick = () => {
+          catMode = "main";
+          document.getElementById("catModalTitle").textContent = "Neue Hauptkategorie";
+          document.getElementById("catIconField").style.display = "flex";
+          document.getElementById("catNameInput").value = "";
+          document.getElementById("catIconInput").value = "📦";
+          openModal("catModal");
+        };
+
+        const mainItems = state.items.filter(i => i.main === state.activeMain);
+        const subs = ["Alle"].concat(Array.from(new Set(mainItems.map(i => i.sub))));
+        if (subs.indexOf(state.activeSub) === -1) state.activeSub = "Alle";
+
+        const activeSubStyle = getSubStyle(state.activeSub, state.activeMain);
+        document.body.dataset.substyle = activeSubStyle;
+
+        const showSubAndType = expandedMain === state.activeMain;
+        const subRow = document.getElementById("subCatRow");
+        subRow.style.display = showSubAndType ? "flex" : "none";
+        subRow.innerHTML = `<span class="row-label">Unter:</span>` + subs.map(s =>
+          `<button type="button" class="chip ${s === state.activeSub ? "active" : ""}" data-sub="${escapeAttr(s)}">${escapeAttr(s)}</button>`
+        ).join("");
+        subRow.querySelectorAll("[data-sub]").forEach(btn => {
+          btn.onclick = () => {
+            state.activeSub = btn.dataset.sub;
+            if (state.activeSub === "Alle") state.statusFilter = "all";
+            const nextScope = state.activeSub !== "Alle" ? mainItems.filter(i => i.sub === state.activeSub) : mainItems;
+            const nextTypes = ["Alle"].concat(getTypesForScope(state.activeMain, state.activeSub, nextScope));
+            if (nextTypes.indexOf(state.activeType) === -1) state.activeType = "Alle";
+            save(); render();
+          };
+        });
+
+        const inSubEarly = state.activeSub !== "Alle";
+        const scopeItemsEarly = inSubEarly ? mainItems.filter(i => i.sub === state.activeSub) : mainItems;
+        const scopedTypes = getTypesForScope(state.activeMain, state.activeSub, scopeItemsEarly);
+        const types = ["Alle"].concat(scopedTypes);
+        if (types.indexOf(state.activeType) === -1) state.activeType = "Alle";
+        const typeRow = document.getElementById("typeRow");
+        typeRow.style.display = showSubAndType ? "flex" : "none";
+        typeRow.innerHTML = `<span class="row-label">Typ:</span>` + types.map(t =>
+          `<button type="button" class="chip ${t === state.activeType ? "active" : ""}" data-type="${escapeAttr(t)}">${escapeAttr(t)}</button>`
+        ).join("") + `<button type="button" class="chip dashed" id="addTypeChip">+ Typ</button>`;
+
+        typeRow.querySelectorAll("[data-type]").forEach(btn => {
+          btn.onclick = () => { state.activeType = btn.dataset.type; save(); render(); };
+        });
+        document.getElementById("addTypeChip").onclick = () => {
+          catMode = "type";
+          document.getElementById("catModalTitle").textContent = "Neuer Typ";
+          document.getElementById("catIconField").style.display = "none";
+          document.getElementById("catNameInput").value = "";
+          openModal("catModal");
+        };
+
+        const inSub = state.activeSub !== "Alle";
+        const scopeItems = !showSubAndType
+          ? state.items
+          : (inSub ? mainItems.filter(i => i.sub === state.activeSub) : mainItems);
+        const owned = scopeItems.filter(i => i.status === "owned").length;
+        const shipping = scopeItems.filter(i => i.status === "shipping").length;
+        const missing = scopeItems.filter(i => i.status === "wishlist").length;
+        const openItems = scopeItems.filter(i => i.status !== "owned");
+        const openMin = openItems.reduce((s, i) => s + (i.min || 0), 0);
+        const openMax = openItems.reduce((s, i) => s + (i.max || 0), 0);
+        const pct = scopeItems.length ? Math.round((owned / scopeItems.length) * 100) : 0;
+        const activeFilter = inSub ? state.statusFilter : "all";
+        const summaryHeading = !showSubAndType
+          ? "Gesamte Sammlung"
+          : ((state.mainIcons && state.mainIcons[state.activeMain]) || "📁") + " " + state.activeMain + (inSub ? " · " + state.activeSub : "");
+
+        document.getElementById("summaryCard").innerHTML = `
+          <div class="summary-top">
+            <div class="summary-title">
+              <span>${escapeAttr(summaryHeading)}</span>
+              <span class="counts">
+                <button type="button" class="status-filter-btn ${activeFilter === "all" ? "active" : ""}" data-status="all">Alle ${scopeItems.length}</button>
+                <button type="button" class="status-filter-btn ${activeFilter === "wishlist" ? "active" : ""}" data-status="wishlist">❌ ${missing}</button>
+                <button type="button" class="status-filter-btn ${activeFilter === "shipping" ? "active" : ""}" data-status="shipping">🚚 ${shipping}</button>
+                <button type="button" class="status-filter-btn ${activeFilter === "owned" ? "active" : ""}" data-status="owned">✅ ${owned}</button>
+              </span>
+            </div>
+
+          </div>
+          <div class="summary-mid">
+            <div>${!showSubAndType ? "Gesamtpreis offen" : "Offen"}: <span class="price-pill">${fmtEur(openMin)}–${fmtEur(openMax)}</span> <span style="color:var(--muted); margin-left:6px;">${pct}%</span></div>
+            <div style="display:flex; align-items:center; gap:8px; font-size:0.78rem; color:var(--muted);">
+              <span>${!showSubAndType ? "Hauptkategorie antippen zum Öffnen" : (activeSubStyle ? "Stil: " + escapeAttr(activeSubStyle) : "Nur diese Kategorie")}</span>
+              ${showSubAndType ? `<button type="button" class="link-btn" id="backToHomeBtn">Startseite</button>` : ""}
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div class="summary-foot">
+            <span>Letztes Backup: ${escapeAttr(state.lastBackup || "noch keines")}</span>
+          </div>
+        `;
+
+        const backBtn = document.getElementById("backToHomeBtn");
+        if (backBtn) {
+          backBtn.onclick = () => {
+            expandedMain = null;
+            state.activeSub = "Alle";
+            state.activeType = "Alle";
+            state.statusFilter = "all";
+            save();
+            render();
+          };
+        }
+        document.querySelectorAll("#summaryCard .status-filter-btn").forEach(btn => {
+          btn.onclick = () => {
+            const nextStatus = btn.dataset.status || "all";
+            if (!inSub && nextStatus !== "all") {
+              toast("Status-Filter gilt in Unterkategorien – zeige alle");
+            }
+            state.statusFilter = nextStatus;
+            save();
+            render();
+          };
+        });
+
+        document.getElementById("openThemeBtn").onclick = () => {
+          moreMenu.style.display = "none";
+          document.getElementById("subStyleTarget").textContent = inSub ? state.activeSub : "Keine Unterkategorie gewählt";
+          document.getElementById("subStyleBox").style.opacity = inSub ? "1" : "0.5";
+          openModal("themeModal");
+        };
+
+        const searchWrap = document.getElementById("searchWrap");
+        const searchInput = document.getElementById("homeSearchInput");
+        const searchClear = document.getElementById("homeSearchClear");
+        const catTiles = document.getElementById("catTiles");
+        const grid = document.getElementById("cardsGrid");
+
+        if (!showSubAndType) {
+          searchWrap.style.display = "flex";
+          if (searchInput.value !== homeSearchQuery) searchInput.value = homeSearchQuery;
+          searchClear.style.display = homeSearchQuery ? "inline-flex" : "none";
+          searchInput.oninput = () => {
+            homeSearchQuery = searchInput.value;
+            render();
+          };
+          searchClear.onclick = () => {
+            homeSearchQuery = "";
+            searchInput.value = "";
+            render();
+          };
+
+          catTiles.style.display = "grid";
+          catTiles.innerHTML = mains.map(m => {
+            const mItems = state.items.filter(i => i.main === m);
+            const mOwned = mItems.filter(i => i.status === "owned").length;
+            const mShip = mItems.filter(i => i.status === "shipping").length;
+            const mWish = mItems.filter(i => i.status === "wishlist").length;
+            const mOpen = mItems.filter(i => i.status !== "owned");
+            const mMin = mOpen.reduce((s, i) => s + (i.min || 0), 0);
+            const mMax = mOpen.reduce((s, i) => s + (i.max || 0), 0);
+            const mPct = mItems.length ? Math.round((mOwned / mItems.length) * 100) : 0;
+            const icon = (state.mainIcons && state.mainIcons[m]) || "📁";
+            const isCurrentMain = m === state.activeMain;
+            return `<button type="button" class="cat-tile ${isCurrentMain ? "active" : ""}" data-open-main="${escapeAttr(m)}">
+              <div class="cat-tile-top">
+                <span class="cat-tile-name"><span>${escapeAttr(icon)}</span><span>${escapeAttr(m)}</span></span>
+                <span class="cat-tile-pct">${mPct}%</span>
+              </div>
+              <div class="cat-tile-counts">
+                <span>❌ ${mWish}</span>
+                <span>🚚 ${mShip}</span>
+                <span>✅ ${mOwned}</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${mPct}%"></div></div>
+              <div class="cat-tile-price">${fmtEur(mMin)}–${fmtEur(mMax)}</div>
+            </button>`;
+          }).join("");
+          catTiles.querySelectorAll("[data-open-main]").forEach(btn => {
+            btn.onclick = () => {
+              state.activeMain = btn.dataset.openMain;
+              state.activeSub = "Alle";
+              state.activeType = "Alle";
+              state.statusFilter = "all";
+              expandedMain = state.activeMain;
+              save(); render();
+            };
+          });
+
+          const q = homeSearchQuery.trim().toLowerCase();
+          if (!q) {
+            grid.style.display = "none";
+            grid.innerHTML = "";
+            return;
+          }
+          grid.style.display = "";
+          const filtered = state.items.filter(it =>
+            String(it.name || "").toLowerCase().includes(q) ||
+            String(it.sub || "").toLowerCase().includes(q) ||
+            String(it.type || "").toLowerCase().includes(q) ||
+            String(it.main || "").toLowerCase().includes(q)
+          );
+          if (!filtered.length) {
+            grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">Keine Treffer für „${escapeAttr(homeSearchQuery.trim())}“.</div>`;
+            return;
+          }
+          grid.innerHTML = filtered.map(it => {
+            const enc = encodeURIComponent(it.name);
+            const idealoUrl = "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc;
+            const ebayUrl = "https://www.ebay.de/sch/i.html?_nkw=" + enc;
+            const cardStyle = getSubStyle(it.sub, it.main);
+            const stLabel = it.status === "owned" ? "✅ Hab ich" : it.status === "shipping" ? "🚚 Bestellt" : "❌ Fehlt";
+            const attrs = [
+              `data-status="${escapeAttr(it.status)}"`,
+              cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""
+            ].filter(Boolean).join(" ");
+            return `<article class="item-card" ${attrs}>
+              <div class="thumb" data-cycle="${escapeAttr(it.id)}" title="Status wechseln">
+                <span class="thumb-emoji">${escapeAttr(defaultThumbEmoji(it))}</span>
+                <span class="sub-tag">${escapeAttr(it.sub)}</span>
+              </div>
+              <div class="card-body">
+                <div class="item-title" data-edit="${escapeAttr(it.id)}">${escapeAttr(it.name)}</div>
+                <div class="item-type">${escapeAttr(it.type)}</div>
+                <div class="card-footer">
+                  <div class="card-footer-top">
+                    <span class="price-label">${fmtPriceRange(it)}</span>
+                    <span class="status-pill">${stLabel}</span>
+                  </div>
+                  <div class="compare-group">
+                    <a class="compare-link idealo" href="${escapeAttr(idealoUrl)}" target="_blank" rel="noopener noreferrer">Idealo</a>
+                    <a class="compare-link" href="${escapeAttr(ebayUrl)}" target="_blank" rel="noopener noreferrer">eBay</a>
+                  </div>
+                </div>
+              </div>
+            </article>`;
+          }).join("");
+          const findItemByAttrIdS = rawId => state.items.find(x => String(x.id) === String(rawId));
+          grid.querySelectorAll("[data-cycle]").forEach(btn => {
+            btn.onclick = () => {
+              const it = findItemByAttrIdS(btn.dataset.cycle);
+              if (!it) return;
+              const order = ["wishlist", "shipping", "owned"];
+              it.status = order[(order.indexOf(it.status) + 1) % order.length];
+              save(); render();
+            };
+          });
+          grid.querySelectorAll("[data-edit]").forEach(el => {
+            el.onclick = () => {
+              const it = findItemByAttrIdS(el.dataset.edit);
+              if (!it) return;
+              openEditor(it.id);
+            };
+          });
+          return;
+        }
+
+        searchWrap.style.display = "none";
+        catTiles.style.display = "none";
+        catTiles.innerHTML = "";
+        grid.style.display = "";
+
+        const filtered = scopeItems.filter(it => {
+          if (inSub && state.statusFilter !== "all" && it.status !== state.statusFilter) return false;
+          if (state.activeType !== "Alle" && it.type !== state.activeType) return false;
+          return true;
+        });
+
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="empty" style="grid-column:1/-1;">Keine Einträge für diesen Filter gefunden.</div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(it => {
+          const enc = encodeURIComponent(it.name);
+          const idealoUrl = "https://www.idealo.de/preisvergleich/MainSearchProductCategory.html?q=" + enc;
+          const ebayUrl = "https://www.ebay.de/sch/i.html?_nkw=" + enc;
+          const cardStyle = getSubStyle(it.sub, it.main);
+          const stLabel = it.status === "owned" ? "✅ Hab ich" : it.status === "shipping" ? "🚚 Bestellt" : "❌ Fehlt";
+          const attrs = [
+            `data-status="${escapeAttr(it.status)}"`,
+            cardStyle ? `data-substyle="${escapeAttr(cardStyle)}"` : ""
+          ].filter(Boolean).join(" ");
+          return `<article class="item-card" ${attrs}>
+            <div class="thumb" data-cycle="${escapeAttr(it.id)}" title="Status wechseln">
+              <span class="thumb-emoji">${escapeAttr(defaultThumbEmoji(it))}</span>
+              <span class="sub-tag">${escapeAttr(it.sub)}</span>
+            </div>
+            <div class="card-body">
+              <div class="item-title" data-edit="${escapeAttr(it.id)}">${escapeAttr(it.name)}</div>
+              <div class="item-type">${escapeAttr(it.type)}</div>
+              <div class="card-footer">
+                <div class="card-footer-top">
+                  <span class="price-label">${fmtPriceRange(it)}</span>
+                  <span class="status-pill">${stLabel}</span>
+                </div>
+                <div class="compare-group">
+                  <a class="compare-link idealo" href="${escapeAttr(idealoUrl)}" target="_blank" rel="noopener noreferrer">Idealo</a>
+                  <a class="compare-link" href="${escapeAttr(ebayUrl)}" target="_blank" rel="noopener noreferrer">eBay</a>
+                </div>
+              </div>
+            </div>
+          </article>`;
+        }).join("");
+
+        const findItemByAttrId = rawId => {
+          const s = String(rawId);
+          return state.items.find(x => String(x.id) === s);
+        };
+        grid.querySelectorAll("[data-cycle]").forEach(btn => {
+          btn.onclick = () => {
+            const it = findItemByAttrId(btn.dataset.cycle);
+            if (!it) return;
+            const order = ["wishlist", "shipping", "owned"];
+            it.status = order[(order.indexOf(it.status) + 1) % order.length];
+            save(); render();
+          };
+        });
+        grid.querySelectorAll("[data-edit]").forEach(el => {
+          el.onclick = () => {
+            const it = findItemByAttrId(el.dataset.edit);
+            if (!it) return;
+            openEditor(it.id);
+          };
+        });
+      }
+
+      function populateEditorTypes(targetMain, targetSub, preferredType) {
+        const typeSel = document.getElementById("fType");
+        const subClean = (targetSub || "").trim();
+        const subItems = state.items.filter(x => x.main === targetMain && (!subClean || subClean === "Alle" || x.sub === subClean));
+        const editorTypes = Array.from(new Set(
+          getTypesForScope(targetMain, subClean || "Alle", subItems)
+            .concat(preferredType ? [preferredType] : [])
+            .concat(state.types || [])
+        ));
+        typeSel.innerHTML = editorTypes.map(t => `<option value="${escapeAttr(t)}">${escapeAttr(t)}</option>`).join("");
+        if (preferredType && editorTypes.indexOf(preferredType) !== -1) {
+          typeSel.value = preferredType;
+        }
+      }
+
+      function openEditor(id) {
+        editingId = id;
+        const mainSel = document.getElementById("fMain");
+        mainSel.innerHTML = getMainCategories().map(m => `<option value="${escapeAttr(m)}">${escapeAttr(m)}</option>`).join("");
+        const currentItem = id != null ? state.items.find(x => String(x.id) === String(id)) : null;
+        const targetMain = currentItem ? currentItem.main : state.activeMain;
+        const targetSub = currentItem ? currentItem.sub : state.activeSub;
+
+        const delBtn = document.getElementById("deleteItemBtn");
+        if (id != null) {
+          const it = state.items.find(x => String(x.id) === String(id));
+          if (!it) return;
+          document.getElementById("itemModalTitle").textContent = "Eintrag bearbeiten";
+          document.getElementById("fName").value = it.name;
+          mainSel.value = it.main;
+          document.getElementById("fSub").value = it.sub;
+          populateEditorTypes(it.main, it.sub, it.type);
+          document.getElementById("fStatus").value = it.status;
+          document.getElementById("fMin").value = it.min != null ? it.min : "";
+          document.getElementById("fMax").value = it.max != null ? it.max : "";
+          const presetEmojis = ["🎮","💿","🟢","📕","📀","🕹️","⌚","🃏","🗿","🧴","✨"];
+          if (it.emoji && presetEmojis.indexOf(it.emoji) !== -1) {
+            document.getElementById("fEmoji").value = it.emoji;
+            document.getElementById("fEmojiCustom").value = "";
+          } else {
+            document.getElementById("fEmoji").value = "";
+            document.getElementById("fEmojiCustom").value = it.emoji || "";
+          }
+          delBtn.style.display = "inline-flex";
+        } else {
+          document.getElementById("itemModalTitle").textContent = "Neuer Eintrag";
+          document.getElementById("itemForm").reset();
+          document.getElementById("fEmoji").value = "";
+          document.getElementById("fEmojiCustom").value = "";
+          mainSel.value = state.activeMain;
+          const initSub = state.activeSub !== "Alle" ? state.activeSub : "";
+          document.getElementById("fSub").value = initSub;
+          populateEditorTypes(state.activeMain, initSub, null);
+          delBtn.style.display = "none";
+        }
+        openModal("itemModal");
+      }
+
+      document.getElementById("openAddBtn").onclick = () => openEditor(null);
+      document.getElementById("fMain").onchange = () => {
+        const typeSel = document.getElementById("fType");
+        populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, typeSel.value);
+      };
+      document.getElementById("fSub").oninput = () => {
+        const typeSel = document.getElementById("fType");
+        populateEditorTypes(document.getElementById("fMain").value, document.getElementById("fSub").value, typeSel.value);
+      };
+      document.getElementById("catForm").onsubmit = e => {
+        e.preventDefault();
+        const name = document.getElementById("catNameInput").value.trim();
+        if (!name) return;
+        if (catMode === "main") {
+          state.mainIcons[name] = (document.getElementById("catIconInput").value || "📦").trim();
+          state.activeMain = name; state.activeSub = "Alle"; state.activeType = "Alle"; expandedMain = name;
+        } else {
+          if (state.types.indexOf(name) === -1) state.types.push(name);
+          if (state.activeSub && state.activeSub !== "Alle") {
+            const key = subTypeKey(state.activeMain, state.activeSub);
+            if (!state.subTypes) state.subTypes = {};
+            const list = Array.isArray(state.subTypes[key]) ? state.subTypes[key] : [];
+            if (list.indexOf(name) === -1) list.push(name);
+            state.subTypes[key] = list;
+          }
+          state.activeType = name;
+        }
+        save(); closeModal("catModal"); render(); toast("Gespeichert");
+      };
+
+      document.getElementById("itemForm").onsubmit = e => {
+        e.preventDefault();
+        const minV = document.getElementById("fMin").value;
+        const maxV = document.getElementById("fMax").value;
+        const payload = {
+          name: document.getElementById("fName").value.trim(),
+          main: document.getElementById("fMain").value,
+          sub: document.getElementById("fSub").value.trim(),
+          type: document.getElementById("fType").value,
+          status: document.getElementById("fStatus").value,
+          min: (minV === "" || !Number.isFinite(Number(minV))) ? null : Number(minV),
+          max: (maxV === "" || !Number.isFinite(Number(maxV))) ? null : Number(maxV),
+          emoji: (document.getElementById("fEmojiCustom").value.trim() || document.getElementById("fEmoji").value || undefined),
+        };
+        if (payload.min != null && payload.max != null && payload.max < payload.min) {
+          toast("Max-Preis darf nicht kleiner als Min-Preis sein");
+          return;
+        }
+        if (editingId != null) {
+          const idx = state.items.findIndex(x => String(x.id) === String(editingId));
+          if (idx !== -1) state.items[idx] = Object.assign({}, state.items[idx], payload);
+        } else {
+          state.items.unshift(Object.assign({ id: nextItemId() }, payload));
+        }
+        if (payload.sub && payload.sub !== "Alle" && payload.type) {
+          const sk = subTypeKey(payload.main, payload.sub);
+          if (!state.subTypes) state.subTypes = {};
+          if (!state.subTypes[sk]) state.subTypes[sk] = [payload.type];
+          else if (state.subTypes[sk].indexOf(payload.type) === -1) state.subTypes[sk].push(payload.type);
+        }
+        state.activeMain = payload.main;
+        save(); closeModal("itemModal"); render(); toast("Eintrag gespeichert");
+      };
+
+      document.getElementById("deleteItemBtn").onclick = () => {
+        if (editingId == null) return;
+        const targetId = editingId;
+        const it = state.items.find(x => String(x.id) === String(targetId));
+        const label = it ? `„${it.name}“` : "diesen Eintrag";
+        askDeleteConfirm(
+          `${label} endgültig löschen?`,
+          () => {
+            state.items = state.items.filter(x => String(x.id) !== String(targetId));
+            save(); closeModal("itemModal"); render(); toast("Gelöscht");
+          }
+        );
+      };
+
+      document.querySelectorAll("[data-close]").forEach(btn => { btn.onclick = () => closeModal(btn.dataset.close); });
+      document.querySelectorAll(".modal-backdrop").forEach(bd => { bd.onclick = e => { if (e.target === bd) { if (bd.id === "confirmModal") pendingDelete = null; bd.classList.remove("open"); } }; });
+
+      document.querySelectorAll("[data-set-theme]").forEach(btn => {
+        btn.onclick = () => { state.theme = btn.dataset.setTheme; save(); closeModal("themeModal"); render(); toast("Basis-Design geändert"); };
+      });
+      document.getElementById("toggleStatusAccentsBtn").onclick = () => {
+        state.statusAccents = !state.statusAccents;
+        save();
+        render();
+        toast(state.statusAccents ? "Status-Rahmen aktiviert" : "Status-Rahmen deaktiviert");
+      };
+      document.querySelectorAll("[data-set-substyle]").forEach(btn => {
+        btn.onclick = () => {
+          if (state.activeSub === "Alle") return;
+          const styleKey = btn.dataset.setSubstyle;
+          const scopedKey = subStyleKey(state.activeMain, state.activeSub);
+          if (styleKey) state.subStyles[scopedKey] = styleKey;
+          else {
+            delete state.subStyles[scopedKey];
+            delete state.subStyles[state.activeSub];
+          }
+          save(); closeModal("themeModal"); render(); toast("Unterkategorie-Stil gespeichert");
+        };
+      });
+
+      document.getElementById("backupBtn").onclick = async () => {
+        moreMenu.style.display = "none";
+        const now = new Date();
+        const stamp = now.toLocaleDateString("de-DE") + ", " + now.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+        const previewState = Object.assign({}, state, { lastBackup: stamp });
+        const json = JSON.stringify(previewState, null, 2);
+        let downloaded = false;
+        let copied = false;
+        try {
+          const blob = new Blob([json], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "meine-sammlung-backup.json";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          downloaded = true;
+        } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(json);
+            copied = true;
+          } catch (e) {}
+        }
+        if (downloaded || copied) {
+          state.lastBackup = stamp;
+          save();
+          render();
+          toast(downloaded && copied ? "Backup heruntergeladen & kopiert" : (downloaded ? "Backup heruntergeladen" : "Backup in Zwischenablage kopiert"));
+        } else {
+          toast("Backup fehlgeschlagen");
+        }
+      };
+
+      const moreMenu = document.getElementById("moreMenu");
+      const moreMenuBtn = document.getElementById("moreMenuBtn");
+      moreMenuBtn.onclick = e => {
+        e.stopPropagation();
+        moreMenu.style.display = moreMenu.style.display === "block" ? "none" : "block";
+      };
+      document.addEventListener("click", () => { if (moreMenu) moreMenu.style.display = "none"; });
+      document.getElementById("exportCsvBtn").onclick = async () => {
+        moreMenu.style.display = "none";
+        const escCsv = v => {
+          const s = String(v == null ? "" : v);
+          return /[";\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+        };
+        const header = ["Hauptkategorie","Unterkategorie","Typ","Name","Status","Min","Max","Emoji"].join(";");
+        const rows = state.items.map(it => [
+          it.main, it.sub, it.type, it.name, it.status,
+          it.min != null ? it.min : "", it.max != null ? it.max : "",
+          it.emoji || ""
+        ].map(escCsv).join(";"));
+        const csv = "\uFEFF" + [header].concat(rows).join("\r\n");
+        let downloaded = false;
+        let copied = false;
+        try {
+          const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url; a.download = "meine-sammlung.csv";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+          downloaded = true;
+        } catch (e) {}
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(csv);
+            copied = true;
+          } catch (e) {}
+        }
+        if (downloaded || copied) {
+          toast(downloaded && copied ? "CSV exportiert & kopiert" : (downloaded ? "CSV exportiert" : "CSV in Zwischenablage kopiert"));
+        } else {
+          toast("CSV-Export fehlgeschlagen");
+        }
+      };
+      document.getElementById("importBtn").onclick = () => { moreMenu.style.display = "none"; document.getElementById("importText").value = ""; openModal("importModal"); };
+      function populateManageModal(resetDraft) {
+        const mains = getMainCategories();
+        if (resetDraft || !manageDraftMain || mains.indexOf(manageDraftMain) === -1) {
+          manageDraftMain = mains.indexOf(state.activeMain) !== -1 ? state.activeMain : (mains[0] || "");
+          manageDraftSub = state.activeSub;
+        }
+        const mgMainSel = document.getElementById("mgMainSel");
+        mgMainSel.innerHTML = mains.map(m => `<option value="${escapeAttr(m)}">${escapeAttr(m)}</option>`).join("");
+        mgMainSel.value = manageDraftMain;
+        document.getElementById("mgMainName").value = "";
+
+        const curMain = mgMainSel.value;
+        document.getElementById("mgSubMainLabel").textContent = curMain;
+        const subs = Array.from(new Set(state.items.filter(i => i.main === curMain).map(i => i.sub).concat(
+          Object.keys(state.subTypes || {}).filter(k => k.indexOf(curMain + "::") === 0).map(k => k.slice(curMain.length + 2))
+        )));
+        const mgSubSel = document.getElementById("mgSubSel");
+        mgSubSel.innerHTML = subs.length ? subs.map(s => `<option value="${escapeAttr(s)}">${escapeAttr(s)}</option>`).join("") : `<option value="">(keine)</option>`;
+        if (manageDraftSub && subs.indexOf(manageDraftSub) !== -1) mgSubSel.value = manageDraftSub;
+        manageDraftSub = mgSubSel.value || "Alle";
+        document.getElementById("mgSubName").value = "";
+
+        const curSub = mgSubSel.value;
+        const inSub = curSub && curSub !== "Alle";
+        document.getElementById("mgTypeScopeLabel").textContent = inSub ? (curMain + " · " + curSub) : "Global";
+        const typeList = inSub
+          ? Array.from(new Set((state.subTypes && state.subTypes[subTypeKey(curMain, curSub)]) || []))
+          : Array.from(new Set(state.types || []));
+        const mgTypeSel = document.getElementById("mgTypeSel");
+        mgTypeSel.innerHTML = typeList.length ? typeList.map(t => `<option value="${escapeAttr(t)}">${escapeAttr(t)}</option>`).join("") : `<option value="">(keine)</option>`;
+        document.getElementById("mgTypeName").value = "";
+      }
+
+      document.getElementById("manageBtn").onclick = () => {
+        moreMenu.style.display = "none";
+        populateManageModal(true);
+        openModal("manageModal");
+      };
+      document.getElementById("mgMainSel").onchange = () => {
+        manageDraftMain = document.getElementById("mgMainSel").value;
+        manageDraftSub = "Alle";
+        populateManageModal(false);
+      };
+      document.getElementById("mgSubSel").onchange = () => {
+        manageDraftSub = document.getElementById("mgSubSel").value || "Alle";
+        populateManageModal(false);
+      };
+
+      function askDeleteConfirm(message, action) {
+        pendingDelete = action;
+        document.getElementById("confirmText").textContent = message;
+        openModal("confirmModal");
+      }
+      document.getElementById("confirmDeleteBtn").onclick = () => {
+        if (typeof pendingDelete === "function") pendingDelete();
+        pendingDelete = null;
+        closeModal("confirmModal");
+      };
+
+      document.getElementById("mgMainRenameBtn").onclick = () => {
+        const oldName = document.getElementById("mgMainSel").value;
+        const newName = document.getElementById("mgMainName").value.trim();
+        if (!oldName || !newName || oldName === newName) return;
+        const existing = getMainCategories();
+        if (existing.some(m => m.toLowerCase() === newName.toLowerCase() && m !== oldName)) {
+          toast("Hauptkategorie existiert bereits");
+          return;
+        }
+        state.items.forEach(i => { if (i.main === oldName) i.main = newName; });
+        if (state.mainIcons && Object.prototype.hasOwnProperty.call(state.mainIcons, oldName)) {
+          state.mainIcons[newName] = state.mainIcons[oldName];
+          delete state.mainIcons[oldName];
+        }
+        const nextSubTypes = {};
+        Object.keys(state.subTypes || {}).forEach(k => {
+          if (k.indexOf(oldName + "::") === 0) nextSubTypes[newName + "::" + k.slice(oldName.length + 2)] = state.subTypes[k];
+          else nextSubTypes[k] = state.subTypes[k];
+        });
+        state.subTypes = nextSubTypes;
+        const nextSubStyles = {};
+        Object.keys(state.subStyles || {}).forEach(k => {
+          if (k.indexOf(oldName + "::") === 0) nextSubStyles[newName + "::" + k.slice(oldName.length + 2)] = state.subStyles[k];
+          else nextSubStyles[k] = state.subStyles[k];
+        });
+        state.subStyles = nextSubStyles;
+        if (state.activeMain === oldName) state.activeMain = newName;
+        manageDraftMain = newName;
+        save(); render(); populateManageModal(false); toast("Hauptkategorie umbenannt");
+      };
+      document.getElementById("mgMainDeleteBtn").onclick = () => {
+        const target = document.getElementById("mgMainSel").value;
+        if (!target) return;
+        const count = state.items.filter(i => i.main === target).length;
+        askDeleteConfirm(
+          `Hauptkategorie „${target}“ inklusive ${count} Einträgen endgültig löschen?`,
+          () => {
+            state.items = state.items.filter(i => i.main !== target);
+            if (state.mainIcons) delete state.mainIcons[target];
+            Object.keys(state.subTypes || {}).forEach(k => { if (k.indexOf(target + "::") === 0) delete state.subTypes[k]; });
+            const removedSubs = new Set(
+              Object.keys(state.subStyles || {})
+                .filter(k => k.indexOf(target + "::") === 0)
+                .map(k => k.slice(target.length + 2))
+            );
+            Object.keys(state.subStyles || {}).forEach(k => {
+              if (k.indexOf(target + "::") === 0) delete state.subStyles[k];
+            });
+            const stillUsedSubs = new Set(state.items.map(i => i.sub));
+            removedSubs.forEach(s => {
+              if (!stillUsedSubs.has(s) && Object.prototype.hasOwnProperty.call(state.subStyles, s)) {
+                delete state.subStyles[s];
+              }
+            });
+            const left = getMainCategories();
+            if (state.activeMain === target) {
+              state.activeMain = left[0] || "Konsolen";
+              state.activeSub = "Alle";
+            }
+            if (manageDraftMain === target) {
+              manageDraftMain = left[0] || "Konsolen";
+              manageDraftSub = "Alle";
+            }
+            save(); render(); populateManageModal(false); toast("Hauptkategorie gelöscht");
+          }
+        );
+      };
+
+      document.getElementById("mgSubRenameBtn").onclick = () => {
+        const curMain = document.getElementById("mgMainSel").value;
+        const oldSub = document.getElementById("mgSubSel").value;
+        const newSub = document.getElementById("mgSubName").value.trim();
+        if (!curMain || !oldSub || !newSub || oldSub === newSub) return;
+        const existingSubs = state.items.filter(i => i.main === curMain).map(i => i.sub);
+        if (existingSubs.some(s => s.toLowerCase() === newSub.toLowerCase() && s !== oldSub)) {
+          toast("Unterkategorie existiert bereits");
+          return;
+        }
+        state.items.forEach(i => { if (i.main === curMain && i.sub === oldSub) i.sub = newSub; });
+        const oldKey = subTypeKey(curMain, oldSub);
+        const newKey = subTypeKey(curMain, newSub);
+        if (state.subTypes && Object.prototype.hasOwnProperty.call(state.subTypes, oldKey)) {
+          state.subTypes[newKey] = state.subTypes[oldKey];
+          delete state.subTypes[oldKey];
+        }
+        const oldStyleKey = subStyleKey(curMain, oldSub);
+        const newStyleKey = subStyleKey(curMain, newSub);
+        if (state.subStyles && Object.prototype.hasOwnProperty.call(state.subStyles, oldStyleKey)) {
+          state.subStyles[newStyleKey] = state.subStyles[oldStyleKey];
+          delete state.subStyles[oldStyleKey];
+        }
+        if (state.activeMain === curMain && state.activeSub === oldSub) state.activeSub = newSub;
+        if (manageDraftMain === curMain && manageDraftSub === oldSub) manageDraftSub = newSub;
+        save(); render(); populateManageModal(false); toast("Unterkategorie umbenannt");
+      };
+      document.getElementById("mgSubDeleteBtn").onclick = () => {
+        const curMain = document.getElementById("mgMainSel").value;
+        const oldSub = document.getElementById("mgSubSel").value;
+        if (!curMain || !oldSub) return;
+        const count = state.items.filter(i => i.main === curMain && i.sub === oldSub).length;
+        askDeleteConfirm(
+          `Unterkategorie „${oldSub}“ (${curMain}) inklusive ${count} Einträgen endgültig löschen?`,
+          () => {
+            state.items = state.items.filter(i => !(i.main === curMain && i.sub === oldSub));
+            if (state.subTypes) delete state.subTypes[subTypeKey(curMain, oldSub)];
+            if (state.subStyles) delete state.subStyles[subStyleKey(curMain, oldSub)];
+            if (state.activeMain === curMain && state.activeSub === oldSub) state.activeSub = "Alle";
+            if (manageDraftMain === curMain && manageDraftSub === oldSub) manageDraftSub = "Alle";
+            save(); render(); populateManageModal(false); toast("Unterkategorie gelöscht");
+          }
+        );
+      };
+
+      document.getElementById("mgTypeRenameBtn").onclick = () => {
+        const curMain = document.getElementById("mgMainSel").value;
+        const curSub = document.getElementById("mgSubSel").value;
+        const oldType = document.getElementById("mgTypeSel").value;
+        const newType = document.getElementById("mgTypeName").value.trim();
+        if (!oldType || !newType || oldType === newType) return;
+        if (curSub && curSub !== "Alle") {
+          const sk = subTypeKey(curMain, curSub);
+          const list = (state.subTypes && state.subTypes[sk]) || [];
+          state.subTypes[sk] = Array.from(new Set(list.map(t => t === oldType ? newType : t)));
+          state.items.forEach(i => { if (i.main === curMain && i.sub === curSub && i.type === oldType) i.type = newType; });
+        } else {
+          state.types = Array.from(new Set((state.types || []).map(t => t === oldType ? newType : t)));
+          state.items.forEach(i => { if (i.main === curMain && i.type === oldType) i.type = newType; });
+        }
+        if (state.activeType === oldType) state.activeType = newType;
+        save(); render(); populateManageModal(false); toast("Typ umbenannt");
+      };
+      document.getElementById("mgTypeDeleteBtn").onclick = () => {
+        const curMain = document.getElementById("mgMainSel").value;
+        const curSub = document.getElementById("mgSubSel").value;
+        const targetType = document.getElementById("mgTypeSel").value;
+        if (!targetType) return;
+        askDeleteConfirm(
+          `Typ „${targetType}“ löschen und betroffene Einträge auf „Allgemein“ setzen?`,
+          () => {
+            const scoped = Boolean(curSub && curSub !== "Alle");
+            let migrated = 0;
+            if (scoped) {
+              const sk = subTypeKey(curMain, curSub);
+              if (!state.subTypes || typeof state.subTypes !== "object" || Array.isArray(state.subTypes)) state.subTypes = {};
+              state.subTypes[sk] = (Array.isArray(state.subTypes[sk]) ? state.subTypes[sk] : []).filter(t => t !== targetType);
+              state.items.forEach(i => { if (i.main === curMain && i.sub === curSub && i.type === targetType) { i.type = "Allgemein"; migrated++; } });
+            } else {
+              state.types = (state.types || []).filter(t => t !== targetType);
+              state.items.forEach(i => { if (i.main === curMain && i.type === targetType) { i.type = "Allgemein"; migrated++; } });
+            }
+            if (migrated && state.types.indexOf("Allgemein") === -1) state.types.push("Allgemein");
+            save(); render(); populateManageModal(false);
+            toast(migrated ? `Typ gelöscht (${migrated} auf Allgemein)` : "Typ gelöscht");
+          }
+        );
+      };
+
+      function mapNotionStatus(raw) {
+        const s = String(raw || "").toLowerCase();
+        if (s.indexOf("habe") !== -1 || s.indexOf("owned") !== -1 || s.indexOf("✅") !== -1) return "owned";
+        if (s.indexOf("bestellt") !== -1 || s.indexOf("shipping") !== -1 || s.indexOf("🚚") !== -1) return "shipping";
+        return "wishlist";
+      }
+      function mapNotionMain(sub, typ) {
+        const c = String(sub || "").toLowerCase();
+        const t = String(typ || "").toLowerCase();
+        if (c === "beauty" || c === "parfum" || c === "pflege" || c === "kosmetik" || t.indexOf("parfum") !== -1) return "Kosmetik";
+        if (t.indexOf("karte") !== -1 || c.indexOf("hgss") !== -1 || c.indexOf("platin") !== -1 || c.indexOf("karten") !== -1) return "Karten";
+        if (c.indexOf("amiibo") !== -1 || t.indexOf("figur") !== -1 || t.indexOf("zubehör") !== -1) return "Zubehör";
+        return "Konsolen";
+      }
+      function applyImportText(text) {
+        const trimmed = String(text || "").replace(/^\uFEFF/, "").trim();
+        if (!trimmed) { toast("Kein Import-Text vorhanden"); return false; }
+        if (trimmed[0] === "{" || trimmed[0] === "[") {
+          try {
+            const parsed = JSON.parse(trimmed);
+            if (Array.isArray(parsed)) {
+              const normPriceArr = v => {
+                if (v == null || v === "") return null;
+                const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
+                return Number.isFinite(n) ? n : null;
+              };
+              const imported = parsed.filter(x => x && String(x.name || "").trim()).map((x, idx) => ({
+                id: (String(x.id || "").trim() ? String(x.id).trim() : String(Date.now() * 1000 + idx + 1)),
+                main: String(x.main || state.activeMain).trim() || state.activeMain,
+                sub: String(x.sub || "Allgemein").trim() || "Allgemein",
+                type: String(x.type || "Spiel").trim() || "Spiel",
+                status: ["owned", "shipping", "wishlist"].indexOf(x.status) !== -1 ? x.status : "wishlist",
+                min: normPriceArr(x.min),
+                max: normPriceArr(x.max),
+                name: String(x.name).trim(),
+                emoji: x.emoji ? (String(x.emoji).trim().slice(0, 16) || undefined) : undefined
+              }));
+              if (!imported.length) { toast("JSON-Array leer"); return false; }
+              const seen = new Set(state.items.map(i => `${(i.main||"").toLowerCase()}::${(i.sub||"").toLowerCase()}::${(i.type||"").toLowerCase()}::${(i.name||"").toLowerCase()}`));
+              const uniqueImported = imported.filter(it => {
+                const k = `${it.main.toLowerCase()}::${it.sub.toLowerCase()}::${it.type.toLowerCase()}::${it.name.toLowerCase()}`;
+                if (seen.has(k)) return false;
+                seen.add(k);
+                return true;
+              });
+              const skipped = imported.length - uniqueImported.length;
+              if (!state.subTypes || typeof state.subTypes !== "object" || Array.isArray(state.subTypes)) state.subTypes = {};
+              if (!state.mainIcons || typeof state.mainIcons !== "object" || Array.isArray(state.mainIcons)) state.mainIcons = {};
+              if (!Array.isArray(state.types)) state.types = [];
+              uniqueImported.forEach(it => {
+                if (it.sub && it.sub !== "Alle" && it.type) {
+                  const sk = subTypeKey(it.main, it.sub);
+                  if (!state.subTypes[sk]) state.subTypes[sk] = [it.type];
+                  else if (state.subTypes[sk].indexOf(it.type) === -1) state.subTypes[sk].push(it.type);
+                }
+                if (it.main && !Object.prototype.hasOwnProperty.call(state.mainIcons, it.main)) {
+                  state.mainIcons[it.main] = "📁";
+                }
+                if (it.type && state.types.indexOf(it.type) === -1) {
+                  state.types.push(it.type);
+                }
+              });
+              state.items = uniqueImported.concat(state.items);
+              save(); render();
+              toast(skipped ? `${uniqueImported.length} importiert (${skipped} Duplikate übersprungen)` : (uniqueImported.length + " Einträge importiert"));
+              return true;
+            }
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !Array.isArray(parsed.items)) {
+              toast("JSON enthält keine gültige items-Liste");
+              return false;
+            }
+            const def = cloneDefault();
+            const isPlainObj = v => v && typeof v === "object" && !Array.isArray(v);
+            const normPrice = v => {
+              if (v == null || v === "") return null;
+              const n = typeof v === "number" ? v : Number(String(v).replace(",", ".").trim());
+              return Number.isFinite(n) ? n : null;
+            };
+            const normItems = parsed.items
+              .filter(x => x && typeof x === "object" && String(x.name || "").trim())
+              .map((x, idx) => ({
+                id: (String(x.id || "").trim() ? String(x.id).trim() : String(Date.now() * 1000 + idx + 1)),
+                main: String(x.main || def.activeMain).trim() || def.activeMain,
+                sub: String(x.sub || "Allgemein").trim() || "Allgemein",
+                type: String(x.type || "Spiel").trim() || "Spiel",
+                status: ["owned", "shipping", "wishlist"].indexOf(x.status) !== -1 ? x.status : "wishlist",
+                min: normPrice(x.min),
+                max: normPrice(x.max),
+                name: String(x.name).trim(),
+                emoji: x.emoji ? (String(x.emoji).trim().slice(0, 16) || undefined) : undefined
+              }));
+            const seenFull = new Set();
+            const dedupFullItems = normItems.filter(it => {
+              const k = `${it.main.toLowerCase()}::${it.sub.toLowerCase()}::${it.type.toLowerCase()}::${it.name.toLowerCase()}`;
+              if (seenFull.has(k)) return false;
+              seenFull.add(k);
+              return true;
+            });
+            const fullSkipped = normItems.length - dedupFullItems.length;
+            const prevMain = state.activeMain;
+            const prevSub = state.activeSub;
+            const prevType = state.activeType;
+            const prevStatus = state.statusFilter;
+            const prevBackup = state.lastBackup;
+            const mergedTypes = Array.from(new Set(
+              (state.types || [])
+                .concat(Array.isArray(parsed.types) ? parsed.types : [])
+                .concat(def.types)
+            ));
+            const mergedSubTypes = Object.assign({}, def.subTypes);
+            if (isPlainObj(state.subTypes)) {
+              Object.keys(state.subTypes).forEach(k => {
+                mergedSubTypes[k] = Array.from(new Set(mergedSubTypes[k] || []).concat(Array.isArray(state.subTypes[k]) ? state.subTypes[k] : []));
+              });
+            }
+            if (isPlainObj(parsed.subTypes)) {
+              Object.keys(parsed.subTypes).forEach(k => {
+                mergedSubTypes[k] = Array.from(new Set(mergedSubTypes[k] || []).concat(Array.isArray(parsed.subTypes[k]) ? parsed.subTypes[k] : []));
+              });
+            }
+            state = Object.assign(def, parsed, {
+              theme: (typeof parsed.theme === "string" && parsed.theme) ? parsed.theme : state.theme,
+              activeMain: prevMain,
+              activeSub: prevSub,
+              activeType: prevType,
+              statusFilter: prevStatus,
+              lastBackup: parsed.lastBackup || prevBackup,
+              mainIcons: Object.assign(
+                {},
+                def.mainIcons,
+                isPlainObj(state.mainIcons) ? state.mainIcons : {},
+                isPlainObj(parsed.mainIcons) ? parsed.mainIcons : {}
+              ),
+              subStyles: Object.assign(
+                {},
+                def.subStyles,
+                isPlainObj(state.subStyles) ? state.subStyles : {},
+                isPlainObj(parsed.subStyles) ? parsed.subStyles : {}
+              ),
+              subTypes: mergedSubTypes,
+              types: mergedTypes,
+              items: dedupFullItems
+            });
+            save(); render();
+            toast(fullSkipped ? `JSON importiert (${fullSkipped} Duplikate entfernt)` : "JSON importiert");
+            return true;
+          } catch (err) {
+            toast("Ungültiges JSON");
+            return false;
+          }
+        }
+        function parseCsvRecords(input) {
+          const records = [];
+          let row = [];
+          let cur = "";
+          let inQ = false;
+          let delim = null;
+          for (let i = 0; i < input.length; i++) {
+            const ch = input[i];
+            if (!delim && (ch === ";" || ch === "\t" || ch === ",")) {
+              delim = ch;
+            }
+            if (ch === '"') {
+              if (inQ && input[i + 1] === '"') { cur += '"'; i++; }
+              else inQ = !inQ;
+            } else if (!inQ && delim && ch === delim) {
+              row.push(cur.trim());
+              cur = "";
+            } else if (!inQ && (ch === "\r" || ch === "\n")) {
+              if (ch === "\r" && input[i + 1] === "\n") i++;
+              row.push(cur.trim());
+              if (row.some(cell => cell !== "")) {
+                records.push({ cells: row, delim: delim || ";" });
+              }
+              row = [];
+              cur = "";
+              delim = null;
+            } else {
+              cur += ch;
+            }
+          }
+          if (cur.length || row.length) {
+            row.push(cur.trim());
+            if (row.some(cell => cell !== "")) {
+              records.push({ cells: row, delim: delim || ";" });
+            }
+          }
+          return records;
+        }
+        const records = parseCsvRecords(trimmed);
+        const parsedRows = [];
+        const nextId = nextItemId;
+        const parseNum = v => {
+          if (v == null || String(v).trim() === "") return null;
+          const n = Number(String(v).replace(",", ".").trim());
+          return Number.isFinite(n) ? n : null;
+        };
+        for (let i = 0; i < records.length; i++) {
+          const delim = records[i].delim;
+          const parts = records[i].cells;
+          const h0 = (parts[0] || "").toLowerCase();
+          if (i === 0 && (h0.indexOf("haupt") === 0 || h0 === "titel")) continue;
+          if (delim === "," && parts.length >= 4 && (parts[3].indexOf("Fehlt") !== -1 || parts[3].indexOf("Habe") !== -1 || parts[3].indexOf("Bestellt") !== -1 || parts[3].indexOf("✅") !== -1 || parts[3].indexOf("❌") !== -1 || parts[3].indexOf("🚚") !== -1)) {
+            const [title, cat, typ, stRaw, minP, maxP, emojiLegacy] = parts;
+            if (!title) continue;
+            const main = mapNotionMain(cat, typ);
+            const finalSub = cat || "Allgemein";
+            const finalType = (typ && typ.toLowerCase() !== "sonstiges") ? typ : (main === "Karten" ? "Karte" : main === "Kosmetik" ? "Parfum" : main === "Zubehör" ? "Zubehör" : "Spiel");
+            const emojiVal = parts.length >= 10 ? parts[8] : (parts.length >= 8 ? parts[7] : emojiLegacy);
+            parsedRows.push({
+              id: nextId(),
+              main,
+              sub: finalSub,
+              type: finalType,
+              status: mapNotionStatus(stRaw),
+              min: parseNum(minP),
+              max: parseNum(maxP),
+              name: title,
+              emoji: emojiVal ? (String(emojiVal).trim().slice(0, 16) || undefined) : undefined
+            });
+          } else {
+            const [main, sub, type, name, status, min, max, emojiLegacy] = parts;
+            if (!name) continue;
+            const finalMain = main || state.activeMain;
+            const finalSub = sub || "Allgemein";
+            const finalType = type || "Spiel";
+            const emojiVal = parts.length >= 11 ? parts[9] : (parts.length >= 8 ? parts[7] : emojiLegacy);
+            parsedRows.push({
+              id: nextId(), main: finalMain, sub: finalSub, type: finalType,
+              status: ["owned", "shipping", "wishlist"].indexOf(status) !== -1 ? status : "wishlist",
+              min: parseNum(min), max: parseNum(max), name,
+              emoji: emojiVal ? (String(emojiVal).trim().slice(0, 16) || undefined) : undefined
+            });
+          }
+        }
+        if (!parsedRows.length) { toast("Keine gültigen CSV-Zeilen gefunden"); return false; }
+        const seenCsv = new Set(state.items.map(i => `${(i.main||"").toLowerCase()}::${(i.sub||"").toLowerCase()}::${(i.type||"").toLowerCase()}::${(i.name||"").toLowerCase()}`));
+        const accepted = [];
+        let skippedCsv = 0;
+        parsedRows.forEach(it => {
+          const k = `${(it.main||"").toLowerCase()}::${(it.sub||"").toLowerCase()}::${(it.type||"").toLowerCase()}::${(it.name||"").toLowerCase()}`;
+          if (seenCsv.has(k)) { skippedCsv++; return; }
+          seenCsv.add(k);
+          accepted.push(it);
+        });
+        state.items = state.items.concat(accepted);
+        if (!state.subTypes || typeof state.subTypes !== "object" || Array.isArray(state.subTypes)) state.subTypes = {};
+        if (!state.mainIcons || typeof state.mainIcons !== "object" || Array.isArray(state.mainIcons)) state.mainIcons = {};
+        if (!Array.isArray(state.types)) state.types = [];
+        accepted.forEach(it => {
+          if (it.sub && it.sub !== "Alle" && it.type) {
+            const sk = subTypeKey(it.main, it.sub);
+            if (!state.subTypes[sk]) state.subTypes[sk] = [it.type];
+            else if (state.subTypes[sk].indexOf(it.type) === -1) state.subTypes[sk].push(it.type);
+          }
+          if (it.type && state.types.indexOf(it.type) === -1) {
+            state.types.push(it.type);
+          }
+          if (it.main && !Object.prototype.hasOwnProperty.call(state.mainIcons, it.main)) {
+            state.mainIcons[it.main] = "📁";
+          }
+        });
+        save(); render();
+        toast(skippedCsv ? `${accepted.length} importiert (${skippedCsv} Duplikate übersprungen)` : (accepted.length + " Einträge importiert"));
+        return true;
+      }
+
+      document.getElementById("fileInput").onchange = async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const ok = applyImportText(await file.text());
+        if (ok) closeModal("importModal");
+        e.target.value = "";
+      };
+      document.getElementById("runImportBtn").onclick = () => {
+        const ok = applyImportText(document.getElementById("importText").value);
+        if (ok) closeModal("importModal");
+      };
+
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key !== "Escape") return;
+        const openModals = Array.from(document.querySelectorAll(".modal-backdrop.open"));
+        if (openModals.length) {
+          const top = openModals[openModals.length - 1];
+          if (top.id === "confirmModal") pendingDelete = null;
+          top.classList.remove("open");
+        } else if (moreMenu && moreMenu.style.display === "block") {
+          moreMenu.style.display = "none";
+        }
+      });
+      const brandEl = document.querySelector(".brand");
+      if (brandEl) {
+        brandEl.setAttribute("title", "Zur Startseite");
+        brandEl.onclick = () => {
+          expandedMain = null;
+          state.activeSub = "Alle";
+          state.activeType = "Alle";
+          state.statusFilter = "all";
+          homeSearchQuery = "";
+          const sInput = document.getElementById("homeSearchInput");
+          if (sInput) sInput.value = "";
+          save();
+          render();
+        };
+      }
+      window.addEventListener("error", function (ev) {
+        try { toast("JS-Fehler: " + (ev.message || "Unbekannt")); } catch (e) {}
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
