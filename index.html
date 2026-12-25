@@ -667,8 +667,8 @@
               <option value="owned">✅ Hab ich</option>
             </select>
           </label>
-          <label class="field">Min Preis (€)<input id="fMin" type="number" min="0" step="0.5" placeholder="z. B. 90" /></label>
-          <label class="field">Max Preis (€)<input id="fMax" type="number" min="0" step="0.5" placeholder="z. B. 160" /></label>
+          <label class="field" id="fMinWrap">Min Preis (€)<input id="fMin" type="number" min="0" step="0.5" placeholder="z. B. 90" /></label>
+          <label class="field" id="fMaxWrap">Max Preis (€)<input id="fMax" type="number" min="0" step="0.5" placeholder="z. B. 160" /></label>
           <label class="field">Emoji / Symbol
             <select id="fEmoji">
               <option value="">Auto (je nach Kategorie)</option>
@@ -1750,6 +1750,18 @@
         }
       }
 
+      function syncPriceFieldsVisibility() {
+        const isOwned = document.getElementById("fStatus").value === "owned";
+        const minWrap = document.getElementById("fMinWrap");
+        const maxWrap = document.getElementById("fMaxWrap");
+        if (minWrap) minWrap.classList.toggle("is-hidden", isOwned);
+        if (maxWrap) maxWrap.classList.toggle("is-hidden", isOwned);
+        if (isOwned) {
+          document.getElementById("fMin").value = "";
+          document.getElementById("fMax").value = "";
+        }
+      }
+
       function syncUpperSuggestions() {
         const dl = document.getElementById("upperSuggestions");
         if (!dl || typeof state === "undefined" || !state || !Array.isArray(state.items)) return;
@@ -1811,6 +1823,7 @@
           populateEditorTypes(state.activeMain, initSub, null);
           delBtn.classList.add("is-hidden");
         }
+        syncPriceFieldsVisibility();
         openModal("itemModal", triggerEl);
       }
 
@@ -1831,6 +1844,7 @@
         setAddMenuOpen(false);
         openEditor(null, ev.currentTarget);
       };
+      document.getElementById("fStatus").onchange = syncPriceFieldsVisibility;
       document.getElementById("fEmoji").onchange = () => {
         if (document.getElementById("fEmoji").value) {
           document.getElementById("fEmojiCustom").value = "";
@@ -1875,6 +1889,8 @@
         if (savingItem) return;
         savingItem = true;
         try {
+          const statusVal = document.getElementById("fStatus").value;
+          const isOwned = statusVal === "owned";
           const minV = document.getElementById("fMin").value;
           const maxV = document.getElementById("fMax").value;
           const payload = {
@@ -1883,9 +1899,9 @@
             upper: document.getElementById("fUpper").value.trim().slice(0, 80) || undefined,
             sub: document.getElementById("fSub").value.trim().slice(0, 80),
             type: document.getElementById("fType").value.slice(0, 60),
-            status: document.getElementById("fStatus").value,
-            min: normalizePrice(minV),
-            max: normalizePrice(maxV),
+            status: statusVal,
+            min: isOwned ? null : normalizePrice(minV),
+            max: isOwned ? null : normalizePrice(maxV),
             emoji: (function () {
               const custom = sanitizeEmojiStrict(document.getElementById("fEmojiCustom").value);
               const preset = sanitizeEmojiStrict(document.getElementById("fEmoji").value);
